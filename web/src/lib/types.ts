@@ -208,6 +208,8 @@ export interface SugestaoCorpo {
   pecaFixaIds?: number[];
   excluirCategoriaIds?: number[];
   exigirTerceiraPeca?: boolean;
+  temperaturaMaximaC?: number;
+  temperaturaMinimaC?: number;
 }
 
 export interface LookProposto {
@@ -224,4 +226,35 @@ export interface LookProposto {
 export interface Sugestao {
   looks: LookProposto[];
   avisos: string[];
+  /** Explica o efeito da previsão do dia; nulo quando ela não foi enviada. */
+  clima: string | null;
+}
+
+export type OrigemPreferencia = "MANUAL" | "APRENDIDA";
+
+export interface PreferenciaCor {
+  id: number;
+  corAId: number;
+  corBId: number;
+  veredito: Veredito;
+  peso: number;
+  origem: OrigemPreferencia;
+}
+
+/** Par de cores que o app está contando, mas que ainda não virou preferência. */
+export interface ObservacaoCor {
+  corAId: number;
+  corBId: number;
+  peso: number;
+}
+
+export interface Preferencias {
+  preferencias: PreferenciaCor[];
+  emObservacao: ObservacaoCor[];
+}
+
+export interface PreferenciaCorpo {
+  corAId: number;
+  corBId: number;
+  veredito: Veredito;
 }

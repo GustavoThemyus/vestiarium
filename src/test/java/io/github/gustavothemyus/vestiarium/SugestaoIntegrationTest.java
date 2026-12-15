@@ -2,6 +2,7 @@ package io.github.gustavothemyus.vestiarium;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -190,6 +191,33 @@ class SugestaoIntegrationTest {
 
         String exigida = sugerir(token, "{\"ocasiaoIds\":[" + casa + "],\"exigirTerceiraPeca\":true}");
         assertTrue(((List<?>) JsonPath.read(exigida, "$.looks[?(@.comTerceiraPeca==false)]")).isEmpty());
+    }
+
+    @Test
+    void climaPrevistoEmDiaQuenteTiraPecaPesadaEEmDiaFrioPedeTerceiraPeca() throws Exception {
+        String token = registrar();
+        Armario a = armario(token);
+        long casa = ocasiao(token, "Casa");
+
+        // 31 °C: sem o suéter faixa 5 (RF-25)
+        String quente = sugerir(token, "{\"ocasiaoIds\":[" + casa + "],\"temperaturaMaximaC\":31,\"temperaturaMinimaC\":22}");
+        assertFalse(idsDosLooks(quente).isEmpty());
+        idsDosLooks(quente).forEach(ids -> assertFalse(contem(ids, a.blusaPesada()), "suéter em dia de 31 °C"));
+        assertTrue(((String) JsonPath.read(quente, "$.clima")).contains("31"));
+
+        // mínima de 10 °C: todo look sai com terceira peça
+        String frio = sugerir(token, "{\"ocasiaoIds\":[" + casa + "],\"temperaturaMaximaC\":20,\"temperaturaMinimaC\":10}");
+        assertFalse(idsDosLooks(frio).isEmpty());
+        // frio exige faixa efetiva >= 4: ou a base já é quente (suéter) ou a terceira peça completa
+        assertTrue(((List<?>) JsonPath.read(frio, "$.looks[?(@.comTerceiraPeca==false && @.faixaSemTerceira<4)]"))
+                .isEmpty(), "look sem terceira peça só passa se a base já aguenta o frio");
+        assertTrue(((List<?>) JsonPath.read(frio, "$.looks[?(@.comTerceiraPeca==true && @.faixaComTerceira<4)]"))
+                .isEmpty());
+        // dia ameno e sem previsão não mudam nada
+        assertTrue(((String) JsonPath.read(sugerir(token,
+                "{\"ocasiaoIds\":[" + casa + "],\"temperaturaMaximaC\":24,\"temperaturaMinimaC\":18}"), "$.clima"))
+                .contains("ameno"));
+        assertNull(JsonPath.<String>read(sugerir(token, "{\"ocasiaoIds\":[" + casa + "]}"), "$.clima"));
     }
 
     @Test

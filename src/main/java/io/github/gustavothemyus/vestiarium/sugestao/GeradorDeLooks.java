@@ -39,6 +39,9 @@ public final class GeradorDeLooks {
     static final int PONTOS_PAR_POSITIVO = 3;
     static final int PONTOS_PARADA = 1;
     static final int PONTOS_FORMALIDADE_FOLGADA = 1;
+    /** Par de cores recusado até este peso (RN-22) perde 1 ponto: afeta a ordem, nunca elimina. */
+    static final int PESO_QUE_DESCONTA = -2;
+    static final int PONTOS_PAR_RECUSADO = -1;
 
     private static final Comparator<Candidata> PARADA = Comparator
             .comparing(Candidata::ultimoUso, Comparator.nullsFirst(Comparator.naturalOrder()))
@@ -358,6 +361,8 @@ public final class GeradorDeLooks {
                     a.rotulo() + " com " + b.rotulo() + ": você marcou que combinam (+" + PONTOS_PAR_POSITIVO + ")", null);
         }
         String positiva = null;
+        String recusada = null;
+        int recusadoPeso = 0;
         for (Long x : a.cores()) {
             for (Long y : b.cores()) {
                 if (x.equals(y)) {
@@ -368,17 +373,28 @@ public final class GeradorDeLooks {
                     return new Avaliacao(true, 0, null, null);
                 }
                 if (v == Veredito.COMBINA && positiva == null) {
-                    positiva = gosto.nomeDaCor(x) + " com " + gosto.nomeDaCor(y)
-                            + ": você gosta dessa combinação (+" + PONTOS_PAR_POSITIVO + ")";
+                    boolean aprendida = gosto.aprendidas().contains(Gosto.Par.de(x, y));
+                    positiva = gosto.nomeDaCor(x) + " com " + gosto.nomeDaCor(y) + (aprendida
+                            ? ": você costuma usar junto (+" : ": você gosta dessa combinação (+") + PONTOS_PAR_POSITIVO + ")";
+                } else if (v == null) {
+                    Integer peso = gosto.pesos().get(Gosto.Par.de(x, y));
+                    if (peso != null && peso <= PESO_QUE_DESCONTA && (recusada == null || peso < recusadoPeso)) {
+                        recusada = gosto.nomeDaCor(x) + " com " + gosto.nomeDaCor(y) + ": você recusou essa combinação "
+                                + (-peso) + " vez" + (peso == -1 ? "" : "es") + " (" + PONTOS_PAR_RECUSADO + ")";
+                        recusadoPeso = peso;
+                    }
                 }
             }
         }
         String alerta = a.estampada() && b.estampada() // RN-17
                 ? a.rotulo() + " e " + b.rotulo() + " são estampadas: confira se não brigam." : null;
-        if (positiva == null && alerta == null) {
-            return Avaliacao.NEUTRA;
+        if (positiva != null) {
+            return new Avaliacao(false, PONTOS_PAR_POSITIVO, positiva, alerta);
         }
-        return new Avaliacao(false, positiva != null ? PONTOS_PAR_POSITIVO : 0, positiva, alerta);
+        if (recusada != null) { // preferência positiva sempre vence a recusa; aqui não há nenhuma
+            return new Avaliacao(false, PONTOS_PAR_RECUSADO, recusada, alerta);
+        }
+        return alerta == null ? Avaliacao.NEUTRA : new Avaliacao(false, 0, null, alerta);
     }
 
     // ---------- escolha dos 5 ----------

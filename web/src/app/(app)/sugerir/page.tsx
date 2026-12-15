@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Colagem, Miniatura } from "@/components/colagem";
 import { Botao, CabecalhoTela, CLASSE_CARTAO, Carregando, Chip, Erro, Interruptor, Sheet, mensagemDeErro } from "@/components/ui";
-import { useCatalogo, useOcasioes, usePecas, useSalvarLook, useSugerir } from "@/lib/queries";
+import { previsaoDeHoje } from "@/lib/clima";
+import { useCatalogo, useOcasioes, usePecas, useRecusarLook, useSalvarLook, useSugerir } from "@/lib/queries";
 import type { LookProposto, Peca, Sugestao } from "@/lib/types";
 
 function CartaoDoLook({
@@ -125,10 +126,13 @@ export default function Sugerir() {
   const ocasioes = useOcasioes();
   const categorias = useCatalogo("categorias");
   const sugerir = useSugerir();
+  const recusar = useRecusarLook();
 
   const [escolhidas, setEscolhidas] = useState<number[]>([]);
   const [terceira, setTerceira] = useState(false);
   const [semCategorias, setSemCategorias] = useState<number[]>([]);
+  const [clima, setClima] = useState(false);
+  const [avisoClima, setAvisoClima] = useState<string | null>(null);
   const [fixa, setFixa] = useState<Peca | null>(null);
   const [escolhendo, setEscolhendo] = useState(false);
   const [resultado, setResultado] = useState<Sugestao | null>(null);
@@ -138,10 +142,21 @@ export default function Sugerir() {
 
   async function gerar() {
     setErro(null);
+    setAvisoClima(null);
+    let previsao: { maxima: number; minima: number } | null = null;
+    if (clima) {
+      try {
+        previsao = await previsaoDeHoje();
+      } catch (e) {
+        setAvisoClima(`${e instanceof Error ? e.message : "Sem previsão."} Sugeri sem considerar o clima.`);
+      }
+    }
     try {
       setResultado(
         await sugerir.mutateAsync({
           ocasiaoIds: escolhidas,
+          temperaturaMaximaC: previsao?.maxima,
+          temperaturaMinimaC: previsao?.minima,
           pecaFixaIds: fixa ? [fixa.id] : undefined,
           excluirCategoriaIds: semCategorias.length ? semCategorias : undefined,
           exigirTerceiraPeca: terceira || undefined,
@@ -153,8 +168,12 @@ export default function Sugerir() {
     }
   }
 
-  const descartar = (i: number) =>
+  // RN-22: descartar também ensina: as combinações de cor do look recusado perdem 1 na contagem
+  const descartar = (i: number) => {
+    const look = resultado?.looks[i];
+    if (look) recusar.mutate(look.itens.map((p) => p.id));
     setResultado((r) => (r ? { ...r, looks: r.looks.filter((_, j) => j !== i) } : r));
+  };
 
   return (
     <>
@@ -186,6 +205,16 @@ export default function Sugerir() {
             <div className="flex items-center justify-between gap-3">
               <span className="text-base">Exigir terceira peça</span>
               <Interruptor ligado={terceira} onChange={setTerceira} rotulo="Exigir terceira peça" />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-base">Considerar o clima de hoje</span>
+                <Interruptor ligado={clima} onChange={setClima} rotulo="Considerar o clima de hoje" />
+              </div>
+              <p className="text-xs leading-relaxed text-tinta/55">
+                Usa a previsão do dia (Open-Meteo) pela sua localização aproximada. Calor tira peça pesada; frio pede terceira peça.
+              </p>
             </div>
 
             <div className="flex flex-col gap-2">
@@ -226,9 +255,15 @@ export default function Sugerir() {
         </Botao>
         {escolhidas.length === 0 && <p className="px-1 text-xs text-tinta/55">Escolha ao menos uma ocasião.</p>}
         {erro && <Erro mensagem={erro} />}
+        {avisoClima && (
+          <p role="status" className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            {avisoClima}
+          </p>
+        )}
 
         {resultado && (
           <div className="flex flex-col gap-3" aria-live="polite">
+            {resultado.clima && <p className="px-1 text-xs leading-relaxed text-tinta/65">{resultado.clima}.</p>}
             {resultado.looks.length === 0 ? (
               <div className={`${CLASSE_CARTAO} flex flex-col gap-2 p-5`}>
                 <h2 className="text-base font-medium">Nenhum look desta vez</h2>
@@ -248,6 +283,11 @@ export default function Sugerir() {
                   aoDescartar={() => descartar(i)}
                 />
               ))
+            )}
+            {resultado.looks.length > 0 && (
+              <p className="px-1 text-xs leading-relaxed text-tinta/55">
+                Descartar ensina o app: combinações de cor que você recusa perdem pontos nas próximas sugestões.
+              </p>
             )}
           </div>
         )}

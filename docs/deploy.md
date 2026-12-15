@@ -58,6 +58,8 @@ Abra o app no celular, crie a conta, cadastre uma peça com foto e use **Adicion
 ## Observações
 
 - A primeira chamada depois de 15 min parada leva cerca de 30 s (o app mostra o aviso de servidor lento).
-  Um ping de 10 em 10 min resolve, e está previsto na Fase 4.
+  O workflow `.github/workflows/keepalive.yml` chama `/saude` de 10 em 10 min entre 06h e 23h50 (Brasília) e evita isso
+  durante o dia. De madrugada a API hiberna de propósito. Se o GitHub pausar o agendamento (60 dias sem commit),
+  reative em Actions → Manter API acordada → Enable workflow.
 - Para trocar a chave do JWT, mude `JWT_SECRET`: todo mundo precisa entrar de novo.
 - Backup: o Neon gratuito guarda 6 horas de histórico. Para um backup seu, `pg_dump` com a string de conexão.

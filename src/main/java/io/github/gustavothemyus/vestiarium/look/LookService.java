@@ -3,6 +3,7 @@ package io.github.gustavothemyus.vestiarium.look;
 import io.github.gustavothemyus.vestiarium.look.LookRepository.ItemLinha;
 import io.github.gustavothemyus.vestiarium.look.LookRepository.LookLinha;
 import io.github.gustavothemyus.vestiarium.peca.PecaResumo;
+import io.github.gustavothemyus.vestiarium.preferencia.AprendizadoService;
 import io.github.gustavothemyus.vestiarium.peca.PecaService;
 import io.github.gustavothemyus.vestiarium.shared.NegocioException;
 import java.util.ArrayList;
@@ -23,10 +24,12 @@ public class LookService {
 
     private final LookRepository looks;
     private final PecaService pecas;
+    private final AprendizadoService aprendizado;
 
-    public LookService(LookRepository looks, PecaService pecas) {
+    public LookService(LookRepository looks, PecaService pecas, AprendizadoService aprendizado) {
         this.looks = looks;
         this.pecas = pecas;
+        this.aprendizado = aprendizado;
     }
 
     @Transactional(readOnly = true)
@@ -85,7 +88,9 @@ public class LookService {
             throw new NegocioException(HttpStatus.CONFLICT, "LOOK_INCOMPLETO",
                     "Este look perdeu peças. Edite-o antes de usar.", null);
         }
-        pecas.definirDisponibilidadeEmLote(usuarioId, idsDasPecas(id), false);
+        List<Long> ids = idsDasPecas(id);
+        pecas.definirDisponibilidadeEmLote(usuarioId, ids, false);
+        aprendizado.confirmar(usuarioId, ids); // RN-22: look usado reforça os pares de cores dele
         return detalhar(usuarioId, id);
     }
 

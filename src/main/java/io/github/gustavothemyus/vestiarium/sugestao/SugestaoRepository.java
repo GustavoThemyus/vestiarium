@@ -66,6 +66,23 @@ public class SugestaoRepository {
         return r;
     }
 
+    /** Pares que o app aprendeu pelo uso (origem APRENDIDA). */
+    public java.util.Set<Gosto.Par> preferenciasAprendidas(Long usuarioId) {
+        return new java.util.HashSet<>(jdbc.sql("SELECT cor_a_id, cor_b_id FROM preferencia_cor "
+                        + "WHERE usuario_id = :u AND origem = 'APRENDIDA'")
+                .param("u", usuarioId).query((rs, i) -> Gosto.Par.de(rs.getLong(1), rs.getLong(2))).list());
+    }
+
+    /** Contagem do aprendizado por par de cores (RN-22). */
+    public Map<Gosto.Par, Integer> afinidades(Long usuarioId) {
+        Map<Gosto.Par, Integer> r = new HashMap<>();
+        jdbc.sql("SELECT cor_a_id, cor_b_id, peso FROM afinidade_cor WHERE usuario_id = :u AND peso <> 0")
+                .param("u", usuarioId)
+                .query((rs, i) -> Map.entry(Gosto.Par.de(rs.getLong(1), rs.getLong(2)), rs.getInt(3))).list()
+                .forEach(e -> r.put(e.getKey(), e.getValue()));
+        return r;
+    }
+
     public Map<Gosto.Par, Veredito> preferenciasDeCor(Long usuarioId) {
         Map<Gosto.Par, Veredito> r = new HashMap<>();
         jdbc.sql("SELECT cor_a_id, cor_b_id, veredito FROM preferencia_cor WHERE usuario_id = :u")

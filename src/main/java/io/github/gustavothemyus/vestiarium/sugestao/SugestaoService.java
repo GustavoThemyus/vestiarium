@@ -28,6 +28,10 @@ public class SugestaoService {
     /** Estampa "Lisa" ou "Mesclada" é tecido sem desenho: não conta como estampada (RN-17). */
     private static final Set<String> SEM_DESENHO = Set.of("lisa", "mesclada");
 
+    /** Acima disto o dia é quente; abaixo disto, frio (RF-25). Entre os dois o clima não pesa. */
+    static final double TEMPERATURA_QUENTE = 28.0;
+    static final double TEMPERATURA_FRIA = 15.0;
+
     private final SugestaoRepository repo;
     private final OcasiaoRepository ocasioes;
     private final VereditoRepository vereditos;
@@ -44,7 +48,9 @@ public class SugestaoService {
     }
 
     SugestaoResposta sugerir(Long usuarioId, SugestaoRequest req, Random random) {
-        Exigencias exigencias = exigenciasDe(usuarioId, new LinkedHashSet<>(req.ocasiaoIds()));
+        Exigencias doDia = exigenciasDe(usuarioId, new LinkedHashSet<>(req.ocasiaoIds()));
+        String clima = descreverClima(req);
+        Exigencias exigencias = comClima(doDia, req);
         Set<Long> fixas = new HashSet<>(orVazia(req.pecaFixaIds()));
         validarFixas(usuarioId, fixas);
 
@@ -54,7 +60,8 @@ public class SugestaoService {
         Map<Gosto.Par, Veredito> dasPecas = new HashMap<>();
         vereditos.listar(usuarioId, null)
                 .forEach(v -> dasPecas.put(Gosto.Par.de(v.pecaAId(), v.pecaBId()), v.veredito()));
-        Gosto gosto = new Gosto(repo.preferenciasDeCor(usuarioId), dasPecas, cores);
+        Gosto gosto = new Gosto(repo.preferenciasDeCor(usuarioId), dasPecas, cores,
+                repo.preferenciasAprendidas(usuarioId), repo.afinidades(usuarioId));
 
         Restricoes restricoes = new Restricoes(fixas, new HashSet<>(orVazia(req.excluirCategoriaIds())),
                 Boolean.TRUE.equals(req.exigirTerceiraPeca()));
@@ -65,7 +72,31 @@ public class SugestaoService {
                         c.corPrimariaId(), c.fotoUrl(), true)).toList(),
                 l.pontuacao(), l.motivos(), l.alertas(), l.formalidade(), l.faixaSemTerceira(),
                 l.faixaComTerceira(), l.comTerceiraPeca())).toList();
-        return new SugestaoResposta(looks, r.avisos());
+        return new SugestaoResposta(looks, r.avisos(), clima);
+    }
+
+    /** RF-25: calor pede base leve, frio pede peças quentes. Soma ao que as ocasiões já exigem. */
+    private Exigencias comClima(Exigencias e, SugestaoRequest req) {
+        boolean quente = req.temperaturaMaximaC() != null && req.temperaturaMaximaC() >= TEMPERATURA_QUENTE;
+        boolean frio = req.temperaturaMinimaC() != null && req.temperaturaMinimaC() <= TEMPERATURA_FRIA;
+        return new Exigencias(e.formalidadeMinima(), e.calcadoFechado(), e.categoriasProibidas(),
+                e.frio() || frio, e.quente() || quente);
+    }
+
+    private String descreverClima(SugestaoRequest req) {
+        Double max = req.temperaturaMaximaC();
+        Double min = req.temperaturaMinimaC();
+        if (max == null && min == null) {
+            return null;
+        }
+        List<String> partes = new ArrayList<>();
+        if (max != null && max >= TEMPERATURA_QUENTE) {
+            partes.add("máxima de " + Math.round(max) + " °C: só base leve");
+        }
+        if (min != null && min <= TEMPERATURA_FRIA) {
+            partes.add("mínima de " + Math.round(min) + " °C: pede terceira peça quente");
+        }
+        return partes.isEmpty() ? "Clima ameno: sem exigência extra" : "Clima do dia, " + String.join("; ", partes);
     }
 
     /** RN-24: o dia com várias ocasiões soma as exigências de todas, então o look atende todas ao mesmo tempo. */

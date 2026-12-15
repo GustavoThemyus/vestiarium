@@ -8,5 +8,8 @@ public record SugestaoRequest(
         @NotEmpty(message = "Escolha ao menos uma ocasião") List<Long> ocasiaoIds,
         List<Long> pecaFixaIds,
         List<Long> excluirCategoriaIds,
-        Boolean exigirTerceiraPeca) {
+        Boolean exigirTerceiraPeca,
+        /** RF-25 (opcional): previsão do dia, em graus. O app envia quando ela liga "considerar o clima". */
+        Double temperaturaMaximaC,
+        Double temperaturaMinimaC) {
 }

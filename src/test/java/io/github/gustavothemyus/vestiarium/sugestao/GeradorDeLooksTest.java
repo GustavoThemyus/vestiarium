@@ -240,6 +240,61 @@ class GeradorDeLooksTest {
         assertTrue(contem(r.looks().get(0), topoBranco), "branco com azul vem primeiro (RF-30)");
     }
 
+    // ---------- aprendizado (RN-22, RN-23) ----------
+
+    static Gosto gostoComPesos(Map<Gosto.Par, Veredito> cores, java.util.Set<Gosto.Par> aprendidas,
+                               Map<Gosto.Par, Integer> pesos) {
+        return new Gosto(cores, Map.of(), Map.of(BRANCO, "Branco", AZUL, "Azul", PRETO, "Preto", VERMELHO, "Vermelho",
+                VINHO, "Vinho", MARINHO, "Azul-marinho"), aprendidas, pesos);
+    }
+
+    @Test
+    void parAprendidoPontuaComoPreferenciaEMostraQueFoiAprendido() {
+        List<Candidata> p = basico(BRANCO, AZUL);
+        var par = Gosto.Par.de(BRANCO, AZUL);
+
+        LookSugerido l = gerar(p, QUALQUER, gostoComPesos(cor(BRANCO, AZUL, Veredito.COMBINA), Set.of(par), Map.of()),
+                Restricoes.nenhuma()).looks().get(0);
+
+        assertTrue(l.motivos().stream().anyMatch(m -> m.contains("costuma usar junto") && m.contains("+3")),
+                l.motivos().toString());
+    }
+
+    @Test
+    void parRecusadoVariasVezesPerdeUmPontoMasNaoEhEliminado() {
+        Candidata topoBranco = peca(Slot.TOPO, BLUSA, BRANCO, 3, 2);
+        Candidata topoVinho = peca(Slot.TOPO, BLUSA, VINHO, 3, 2);
+        Candidata base = peca(Slot.BASE, CALCA, AZUL, 3, 2);
+        List<Candidata> p = new ArrayList<>(List.of(topoBranco, topoVinho, base, peca(Slot.CALCADO, TENIS, PRETO, 3, 2)));
+        var pesos = Map.of(Gosto.Par.de(BRANCO, AZUL), -2);
+
+        Resultado r = gerar(p, QUALQUER, gostoComPesos(Map.of(), Set.of(), pesos), Restricoes.nenhuma());
+
+        assertEquals(2, r.looks().size(), "recusa não elimina (só 'não gosta' marcado por ela elimina)");
+        assertTrue(contem(r.looks().get(0), topoVinho), "o par recusado vai para o fim");
+        LookSugerido recusado = r.looks().get(1);
+        assertEquals(r.looks().get(0).pontuacao() + GeradorDeLooks.PONTOS_PAR_RECUSADO, recusado.pontuacao(),
+                "o desconto é de 1 ponto e só neste look");
+        assertTrue(recusado.motivos().stream().anyMatch(m -> m.contains("recusou essa combinação 2 vezes") && m.contains("-1")),
+                recusado.motivos().toString());
+    }
+
+    @Test
+    void recusaPoucaNaoDescontaENemPesaQuandoElaGostaDoPar() {
+        List<Candidata> p = basico(BRANCO, AZUL);
+        var par = Gosto.Par.de(BRANCO, AZUL);
+
+        LookSugerido umaRecusa = gerar(p, QUALQUER, gostoComPesos(Map.of(), Set.of(), Map.of(par, -1)),
+                Restricoes.nenhuma()).looks().get(0);
+        assertTrue(umaRecusa.motivos().stream().noneMatch(m -> m.contains("recusou")), "uma recusa só não pesa");
+
+        LookSugerido gostaERecusou = gerar(p, QUALQUER,
+                gostoComPesos(cor(BRANCO, AZUL, Veredito.COMBINA), Set.of(), Map.of(par, -4)),
+                Restricoes.nenhuma()).looks().get(0);
+        assertTrue(gostaERecusou.motivos().stream().noneMatch(m -> m.contains("recusou")),
+                "o que ela marcou como gosto vence a contagem de recusa");
+    }
+
     // ---------- clima e terceira peça (RN-13 a RN-15, RN-24) ----------
 
     @Test

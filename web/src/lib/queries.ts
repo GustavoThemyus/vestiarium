@@ -3,6 +3,9 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import type {
+  PreferenciaCor,
+  PreferenciaCorpo,
+  Preferencias,
   AgendaDia,
   CatalogoCorpo,
   Estatistica,
@@ -224,6 +227,35 @@ export function useSalvarLook() {
 export function useSugerir() {
   return useMutation({
     mutationFn: (corpo: SugestaoCorpo) => api<Sugestao>("/sugestoes", { metodo: "POST", corpo }),
+  });
+}
+
+/** RN-22: "não gostei" de um look sugerido. Silencioso: a tela não espera resposta. */
+export function useRecusarLook() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (pecaIds: number[]) => api<void>("/sugestoes/recusar", { metodo: "POST", corpo: { pecaIds } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferencias"] }),
+  });
+}
+
+export function usePreferencias() {
+  return useQuery({ queryKey: ["preferencias"], queryFn: () => api<Preferencias>("/preferencias/cores") });
+}
+
+export function useMarcarPreferencia() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (corpo: PreferenciaCorpo) => api<PreferenciaCor>("/preferencias/cores", { metodo: "POST", corpo }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferencias"] }),
+  });
+}
+
+export function useRemoverPreferencia() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/preferencias/cores/${id}`, { metodo: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferencias"] }),
   });
 }
 

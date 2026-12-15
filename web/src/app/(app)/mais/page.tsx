@@ -10,6 +10,7 @@ import { IconeSair, IconeSeta } from "@/components/icones";
 const USO = [
   { href: "/looks", rotulo: "Meus looks", ajuda: "Looks salvos e favoritos" },
   { href: "/estatisticas", rotulo: "Uso das peças", ajuda: "Mais usadas, último uso e nunca usadas" },
+  { href: "/preferencias", rotulo: "Seu gosto de cores", ajuda: "O que combina, o que não, e o que o app aprendeu" },
 ];
 
 const ITENS = [
