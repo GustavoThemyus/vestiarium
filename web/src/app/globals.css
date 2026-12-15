@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-vinho: #722f37;
+  --color-vinho-escuro: #5a252c;
+  --color-creme: #faf6f1;
+  --color-linha: #e7ded4;
+  --color-tinta: #2a2220;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+}
+
+/* Titulos editoriais: serifa leve, como nas referencias */
+.titulo-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+html {
+  background: var(--color-creme);
+  color: var(--color-tinta);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+/* Alvos de toque confortaveis com uma mao (RNF-02) */
+button,
+select,
+input,
+textarea {
+  font: inherit;
+}
+
+.rolagem-horizontal {
+  scrollbar-width: none;
+}
+.rolagem-horizontal::-webkit-scrollbar {
+  display: none;
+}

@@ -1,0 +1,439 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { type Resolver, useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { IconeCamera, IconeImagem } from "@/components/icones";
+import { Botao, Campo, CLASSE_INPUT, Chip, Erro, mensagemDeErro } from "@/components/ui";
+import { corDominante, corMaisProxima } from "@/lib/cor";
+import { prepararFoto } from "@/lib/imagem";
+import { useCatalogo, useCriarEtiqueta, useEnviarFoto, useEtiquetas, useSalvarPeca } from "@/lib/queries";
+import { SLOTS, SLOT_ROTULO, type Peca, type PecaCorpo, type Slot } from "@/lib/types";
+
+const esquema = z.object({
+  categoriaId: z.number("Escolha a categoria"),
+  slot: z.enum(SLOTS).optional(),
+  nome: z.string().max(120, "Nome com no máximo 120 caracteres").optional(),
+  corPrimariaId: z.number().optional(),
+  corSecundariaId: z.number().optional(),
+  estampaId: z.number().optional(),
+  tecidoId: z.number().optional(),
+  comprimentoMangaId: z.number().optional(),
+  formalidade: z.number().min(1).max(5).optional(),
+  faixaTermica: z.number().min(1).max(5).optional(),
+  comprimentoPeca: z.string().max(30).optional(),
+  marca: z.string().max(80).optional(),
+  vesteSozinha: z.boolean(),
+  etiquetaIds: z.array(z.number()),
+});
+type Valores = z.infer<typeof esquema>;
+
+const VAZIO: Partial<Valores> = { vesteSozinha: true, etiquetaIds: [] };
+
+function valoresDe(p: Peca): Partial<Valores> {
+  return {
+    categoriaId: p.categoriaId ?? undefined,
+    slot: p.slot,
+    nome: p.nome ?? "",
+    corPrimariaId: p.corPrimariaId ?? undefined,
+    corSecundariaId: p.corSecundariaId ?? undefined,
+    estampaId: p.estampaId ?? undefined,
+    tecidoId: p.tecidoId ?? undefined,
+    comprimentoMangaId: p.comprimentoMangaId ?? undefined,
+    formalidade: p.formalidade ?? undefined,
+    faixaTermica: p.faixaTermica ?? undefined,
+    comprimentoPeca: p.comprimentoPeca ?? "",
+    marca: p.marca ?? "",
+    vesteSozinha: p.vesteSozinha,
+    etiquetaIds: p.etiquetaIds,
+  };
+}
+
+function Escolha({
+  opcoes,
+  valor,
+  onChange,
+  cor,
+}: {
+  opcoes: { id: number; nome: string; hex?: string }[];
+  valor: number | undefined;
+  onChange: (id: number | undefined) => void;
+  cor?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {opcoes.map((o) => (
+        <Chip key={o.id} ativo={valor === o.id} onClick={() => onChange(valor === o.id ? undefined : o.id)}>
+          {cor && (
+            <span
+              aria-hidden
+              className="mr-2 inline-block h-3.5 w-3.5 rounded-full border border-black/15 align-middle"
+              style={{ backgroundColor: o.hex }}
+            />
+          )}
+          {o.nome}
+        </Chip>
+      ))}
+    </div>
+  );
+}
+
+function Nivel({ valor, onChange }: { valor: number | undefined; onChange: (n: number | undefined) => void }) {
+  return (
+    <div className="flex gap-2">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          onClick={() => onChange(valor === n ? undefined : n)}
+          className={`h-12 flex-1 rounded-full border text-base ${
+            valor === n ? "border-vinho bg-vinho text-white" : "border-linha bg-white"
+          }`}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Cadastro rapido (RF-09, RNF-01): foto, categoria e salvar. Todo o resto fica em "Mais detalhes".
+ * Na criacao ha "Salvar e cadastrar outra" para fazer varias pecas em sequencia (RF-10).
+ */
+export function PecaForm({ peca }: { peca?: Peca }) {
+  const router = useRouter();
+  const editando = !!peca;
+  const categorias = useCatalogo("categorias");
+  const cores = useCatalogo("cores");
+  const estampas = useCatalogo("estampas");
+  const tecidos = useCatalogo("tecidos");
+  const mangas = useCatalogo("comprimentos-manga");
+  const etiquetas = useEtiquetas();
+  const criarEtiqueta = useCriarEtiqueta();
+  const salvar = useSalvarPeca();
+  const enviarFoto = useEnviarFoto();
+
+  const { control, handleSubmit, setValue, register, reset, formState } = useForm<Valores>({
+    resolver: zodResolver(esquema) as Resolver<Valores>,
+    defaultValues: peca ? valoresDe(peca) : VAZIO,
+  });
+  const v = useWatch({ control }) as Partial<Valores>;
+  const set = <K extends keyof Valores>(k: K, valor: Valores[K] | undefined) =>
+    // cast: o RHF nao aceita undefined em campo obrigatorio, mas limpar uma escolha e valido aqui
+    setValue(k, valor as never, { shouldValidate: formState.isSubmitted, shouldDirty: true });
+
+  const [preview, setPreview] = useState<string | null>(peca?.fotoUrl ?? null);
+  const [foto, setFoto] = useState<Blob | null>(null);
+  // se a peca ja foi salva mas a foto falhou, tentar de novo atualiza a mesma peca em vez de duplicar
+  const [salvaId, setSalvaId] = useState<number | null>(null);
+  const [processando, setProcessando] = useState(false);
+  const [corSugerida, setCorSugerida] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [novaEtiqueta, setNovaEtiqueta] = useState("");
+  const camera = useRef<HTMLInputElement>(null);
+  const galeria = useRef<HTMLInputElement>(null);
+
+  const categoriaEscolhida = categorias.data?.find((c) => c.id === v.categoriaId);
+  const slotEfetivo: Slot | undefined = v.slot ?? categoriaEscolhida?.slotPadrao;
+
+  async function aoEscolherFoto(arquivo: File | undefined) {
+    if (!arquivo) return;
+    setErro(null);
+    setProcessando(true);
+    try {
+      const pronta = await prepararFoto(arquivo);
+      setFoto(pronta);
+      setPreview((antigo) => {
+        if (antigo?.startsWith("blob:")) URL.revokeObjectURL(antigo);
+        return URL.createObjectURL(pronta);
+      });
+      const rgb = await corDominante(pronta);
+      const paleta = cores.data ?? [];
+      const sugerida = rgb ? corMaisProxima(rgb, paleta) : null;
+      if (sugerida) {
+        set("corPrimariaId", sugerida.id);
+        setCorSugerida(sugerida.nome);
+      } else {
+        setCorSugerida(null);
+      }
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setProcessando(false);
+    }
+  }
+
+  async function adicionarEtiqueta() {
+    const nome = novaEtiqueta.trim();
+    if (!nome) return;
+    try {
+      const e = await criarEtiqueta.mutateAsync(nome);
+      const atuais = v.etiquetaIds ?? [];
+      if (!atuais.includes(e.id)) set("etiquetaIds", [...atuais, e.id]);
+      setNovaEtiqueta("");
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    }
+  }
+
+  function corpoDe(d: Valores): PecaCorpo {
+    return {
+      categoriaId: d.categoriaId,
+      slot: d.slot ?? categoriaEscolhida?.slotPadrao,
+      nome: d.nome?.trim() || undefined,
+      corPrimariaId: d.corPrimariaId ?? null,
+      corSecundariaId: d.corSecundariaId ?? null,
+      estampaId: d.estampaId ?? null,
+      tecidoId: d.tecidoId ?? null,
+      comprimentoMangaId: d.comprimentoMangaId ?? null,
+      formalidade: d.formalidade ?? null,
+      faixaTermica: d.faixaTermica ?? null,
+      comprimentoPeca: d.comprimentoPeca?.trim() || undefined,
+      marca: d.marca?.trim() || undefined,
+      vesteSozinha: d.vesteSozinha,
+      // a foto nova sobe por POST /pecas/{id}/foto logo apos salvar; aqui so se mantem a atual
+      fotoUrl: peca?.fotoUrl ?? undefined,
+      etiquetaIds: d.etiquetaIds,
+    };
+  }
+
+  const enviar = (outra: boolean) =>
+    handleSubmit(async (dados) => {
+      setErro(null);
+      setAviso(null);
+      try {
+        const salva = await salvar.mutateAsync({ id: peca?.id ?? salvaId ?? undefined, corpo: corpoDe(dados) });
+        if (foto) {
+          setSalvaId(salva.id);
+          try {
+            await enviarFoto.mutateAsync({ id: salva.id, foto });
+          } catch (e) {
+            setErro(`A peça foi salva, mas a foto não subiu: ${mensagemDeErro(e)} Toque em salvar para tentar de novo.`);
+            return;
+          }
+        }
+        setSalvaId(null);
+        setFoto(null);
+        if (outra) {
+          reset(VAZIO);
+          setPreview(null);
+          setCorSugerida(null);
+          setAviso("Peça salva. Pode cadastrar a próxima.");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          router.push(editando ? `/pecas/${peca!.id}` : "/pecas");
+        }
+      } catch (e) {
+        setErro(mensagemDeErro(e));
+      }
+    });
+
+  const corPrimaria = cores.data?.find((c) => c.id === v.corPrimariaId);
+
+  return (
+    <form onSubmit={enviar(false)} className="flex flex-col gap-4 px-5 py-2" noValidate>
+      {aviso && (
+        <p role="status" className="rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-800">
+          {aviso}
+        </p>
+      )}
+
+        <section aria-label="Foto" className="flex flex-col gap-3 rounded-3xl bg-white p-2 pb-4">
+          <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-creme">
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={preview} alt="Prévia da peça" className="h-full w-full object-cover" />
+            ) : (
+              <p className="px-6 text-center text-sm text-tinta/60">
+                {processando ? "Preparando a foto…" : "Fundo liso e luz de janela deixam a colagem mais bonita."}
+              </p>
+            )}
+          </div>
+          <div className="flex gap-2 px-3">
+            <Botao className="flex-1" onClick={() => camera.current?.click()} disabled={processando}>
+              <IconeCamera width={20} height={20} />
+              Tirar foto
+            </Botao>
+            <Botao variante="secundario" className="flex-1" onClick={() => galeria.current?.click()} disabled={processando}>
+              <IconeImagem width={20} height={20} />
+              Galeria
+            </Botao>
+          </div>
+          <input
+            ref={camera}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(e) => {
+              aoEscolherFoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <input
+            ref={galeria}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              aoEscolherFoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <p className="px-5 text-xs text-tinta/55">
+            A foto é recortada em quadrado e reduzida para até 300 KB no seu celular antes de subir.
+          </p>
+        </section>
+
+      <section aria-label="Categoria" className="flex flex-col gap-3 rounded-3xl bg-white p-5">
+        <h2 className="text-base font-medium">Categoria</h2>
+        {categorias.isPending ? (
+          <p className="text-sm text-tinta/60">Carregando categorias…</p>
+        ) : (
+          <Escolha
+            opcoes={categorias.data ?? []}
+            valor={v.categoriaId}
+            onChange={(id) => {
+              set("categoriaId", id);
+              set("slot", undefined);
+            }}
+          />
+        )}
+        {formState.errors.categoriaId && <Erro mensagem={formState.errors.categoriaId.message ?? "Escolha a categoria"} />}
+        {slotEfetivo && <p className="text-xs text-tinta/60">Posição no look: {SLOT_ROTULO[slotEfetivo]}</p>}
+      </section>
+
+      <section aria-label="Cor" className="flex flex-col gap-3 rounded-3xl bg-white p-5">
+        <h2 className="text-base font-medium">Cor principal</h2>
+        {corSugerida && (
+          <p className="text-xs text-tinta/60">Sugerida pela foto: {corSugerida}. Toque em outra para corrigir.</p>
+        )}
+        <Escolha opcoes={cores.data ?? []} valor={v.corPrimariaId} onChange={(id) => set("corPrimariaId", id)} cor />
+      </section>
+
+      <details className="rounded-3xl bg-white p-5">
+        <summary className="flex h-10 cursor-pointer items-center text-base font-medium">Mais detalhes (opcional)</summary>
+        <div className="mt-4 flex flex-col gap-5">
+          <Campo rotulo="Nome">
+            <input {...register("nome")} className={CLASSE_INPUT} placeholder="Ex.: Blusa de seda branca" />
+          </Campo>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Posição no look</h3>
+            <div className="flex flex-wrap gap-2">
+              {SLOTS.map((s) => (
+                <Chip key={s} ativo={slotEfetivo === s} onClick={() => set("slot", s)}>
+                  {SLOT_ROTULO[s]}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Formalidade (1 pijama, 3 casual arrumado, 5 cerimônia)</h3>
+            <Nivel valor={v.formalidade} onChange={(n) => set("formalidade", n)} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Faixa térmica (1 bem ventilada, 5 agasalho pesado)</h3>
+            <Nivel valor={v.faixaTermica} onChange={(n) => set("faixaTermica", n)} />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Cor secundária</h3>
+            <Escolha opcoes={cores.data ?? []} valor={v.corSecundariaId} onChange={(id) => set("corSecundariaId", id)} cor />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Estampa</h3>
+            <Escolha opcoes={estampas.data ?? []} valor={v.estampaId} onChange={(id) => set("estampaId", id)} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Tecido</h3>
+            <Escolha opcoes={tecidos.data ?? []} valor={v.tecidoId} onChange={(id) => set("tecidoId", id)} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Comprimento da manga</h3>
+            <Escolha opcoes={mangas.data ?? []} valor={v.comprimentoMangaId} onChange={(id) => set("comprimentoMangaId", id)} />
+          </div>
+
+          <Campo rotulo="Comprimento da peça">
+            <input {...register("comprimentoPeca")} className={CLASSE_INPUT} placeholder="Ex.: midi" />
+          </Campo>
+          <Campo rotulo="Marca">
+            <input {...register("marca")} className={CLASSE_INPUT} />
+          </Campo>
+
+          <label className="flex h-12 items-center gap-3">
+            <input type="checkbox" {...register("vesteSozinha")} className="h-6 w-6 accent-vinho" />
+            <span className="text-base">Pode ser usada sozinha (desmarque para regata, que pede terceira peça)</span>
+          </label>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-tinta/70">Etiquetas</h3>
+            <div className="flex flex-wrap gap-2">
+              {etiquetas.data?.map((e) => {
+                const ativa = !!v.etiquetaIds?.includes(e.id);
+                return (
+                  <Chip
+                    key={e.id}
+                    ativo={ativa}
+                    onClick={() =>
+                      set(
+                        "etiquetaIds",
+                        ativa ? (v.etiquetaIds ?? []).filter((x) => x !== e.id) : [...(v.etiquetaIds ?? []), e.id],
+                      )
+                    }
+                  >
+                    {e.nome}
+                  </Chip>
+                );
+              })}
+            </div>
+            <div className="flex gap-2">
+              <input
+                value={novaEtiqueta}
+                onChange={(e) => setNovaEtiqueta(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    adicionarEtiqueta();
+                  }
+                }}
+                placeholder="Nova etiqueta (ex.: queridinha)"
+                className={CLASSE_INPUT}
+              />
+              <Botao variante="secundario" onClick={adicionarEtiqueta}>
+                Criar
+              </Botao>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      {erro && <Erro mensagem={erro} />}
+
+      {corPrimaria && !editando && (
+        <p className="text-xs text-tinta/60">Cor escolhida: {corPrimaria.nome}</p>
+      )}
+
+      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] -mx-5 flex gap-2 bg-creme/95 px-5 pb-3 pt-3 backdrop-blur">
+        <Botao type="submit" className="flex-1" disabled={salvar.isPending || enviarFoto.isPending || processando}>
+          {salvar.isPending ? "Salvando…" : "Salvar"}
+        </Botao>
+        {!editando && (
+          <Botao
+            variante="secundario"
+            className="flex-1"
+            disabled={salvar.isPending || enviarFoto.isPending || processando}
+            onClick={enviar(true)}
+          >
+            Salvar e outra
+          </Botao>
+        )}
+      </div>
+    </form>
+  );
+}

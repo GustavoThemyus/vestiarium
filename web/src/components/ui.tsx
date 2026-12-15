@@ -1,0 +1,203 @@
+"use client";
+
+import Link from "next/link";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { IconeFechar, IconeVoltar } from "./icones";
+
+type Variante = "primario" | "secundario" | "perigo" | "fantasma";
+type Tamanho = "normal" | "pequeno";
+
+const VARIANTES: Record<Variante, string> = {
+  primario: "bg-vinho text-white active:bg-vinho-escuro disabled:opacity-50",
+  secundario: "border border-linha bg-white text-tinta active:bg-linha/40 disabled:opacity-50",
+  perigo: "border border-red-300 bg-white text-red-700 active:bg-red-50 disabled:opacity-50",
+  fantasma: "text-vinho active:bg-linha/50 disabled:opacity-50",
+};
+
+const TAMANHOS: Record<Tamanho, string> = {
+  normal: "h-14 px-5 text-[15px]",
+  pequeno: "h-11 px-5 text-sm",
+};
+
+export function Botao({
+  variante = "primario",
+  tamanho = "normal",
+  className = "",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; tamanho?: Tamanho }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`flex min-w-12 items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors ${TAMANHOS[tamanho]} ${VARIANTES[variante]} ${className}`}
+    />
+  );
+}
+
+/** Pilula de filtro/escolha. Ativa = preenchida; inativa = branca com fio. */
+export function Chip({
+  ativo = false,
+  onClick,
+  onRemover,
+  children,
+}: {
+  ativo?: boolean;
+  onClick?: () => void;
+  onRemover?: () => void;
+  children: ReactNode;
+}) {
+  const base = ativo ? "border-vinho bg-vinho text-white" : "border-linha bg-white text-tinta";
+  return (
+    <span className={`inline-flex shrink-0 items-center rounded-full border transition-colors ${base}`}>
+      <button type="button" onClick={onClick} className={`h-10 text-sm ${onRemover ? "pl-4 pr-2" : "px-4"}`}>
+        {children}
+      </button>
+      {onRemover && (
+        <button type="button" onClick={onRemover} aria-label="Remover filtro" className="flex h-10 w-9 items-center justify-center pr-1">
+          <IconeFechar width={16} height={16} />
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** Interruptor acessivel (ativar/desativar valores de catalogo). */
+export function Interruptor({
+  ligado,
+  onChange,
+  rotulo,
+  disabled,
+}: {
+  ligado: boolean;
+  onChange: (v: boolean) => void;
+  rotulo: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={ligado}
+      aria-label={rotulo}
+      disabled={disabled}
+      onClick={() => onChange(!ligado)}
+      className="flex h-11 w-14 shrink-0 items-center justify-center disabled:opacity-50"
+    >
+      <span className={`relative h-7 w-12 rounded-full transition-colors ${ligado ? "bg-vinho" : "bg-linha"}`}>
+        <span
+          className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-all ${ligado ? "left-[1.4rem]" : "left-0.5"}`}
+        />
+      </span>
+    </button>
+  );
+}
+
+export function Campo({ rotulo, erro, children }: { rotulo: string; erro?: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm text-tinta/70">{rotulo}</span>
+      {children}
+      {erro && <span className="mt-1 block text-sm text-red-700">{erro}</span>}
+    </label>
+  );
+}
+
+export const CLASSE_INPUT =
+  "h-14 w-full rounded-2xl border border-linha bg-white px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
+
+/** Superficie padrao: cartao branco grande, sem borda. */
+export const CLASSE_CARTAO = "rounded-3xl bg-white";
+
+export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-tinta/60">
+      <div className="h-7 w-7 animate-spin rounded-full border-[3px] border-linha border-t-vinho" />
+      <p className="text-sm">{texto}</p>
+    </div>
+  );
+}
+
+export function Erro({ mensagem }: { mensagem: string }) {
+  return (
+    <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
+      {mensagem}
+    </p>
+  );
+}
+
+export function Vazio({ titulo, texto, children }: { titulo: string; texto?: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 px-8 py-16 text-center">
+      <p className="titulo-serif text-2xl">{titulo}</p>
+      {texto && <p className="max-w-xs text-sm leading-relaxed text-tinta/60">{texto}</p>}
+      {children}
+    </div>
+  );
+}
+
+export function Sheet({
+  aberto,
+  onFechar,
+  titulo,
+  children,
+}: {
+  aberto: boolean;
+  onFechar: () => void;
+  titulo: string;
+  children: ReactNode;
+}) {
+  if (!aberto) return null;
+  return (
+    <div className="fixed inset-0 z-40 flex items-end bg-tinta/40" onClick={onFechar}>
+      <div
+        role="dialog"
+        aria-label={titulo}
+        className="mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] bg-creme px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-linha" />
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="titulo-serif text-2xl">{titulo}</h2>
+          <button
+            type="button"
+            onClick={onFechar}
+            aria-label="Fechar"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white"
+          >
+            <IconeFechar width={20} height={20} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Cabecalho de tela. Sem `voltar`: titulo grande serifado a esquerda (telas raiz das abas).
+ * Com `voltar`: botao circular, titulo pequeno centralizado (telas internas).
+ */
+export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?: ReactNode; voltar?: string }) {
+  const topo = "pt-[calc(0.75rem+env(safe-area-inset-top))]";
+  if (voltar) {
+    return (
+      <header className={`sticky top-0 z-10 grid grid-cols-[3rem_1fr_3rem] items-center gap-2 bg-creme/95 px-4 pb-3 backdrop-blur ${topo}`}>
+        <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-white">
+          <IconeVoltar width={22} height={22} />
+        </Link>
+        <h1 className="truncate text-center text-base font-medium">{titulo}</h1>
+        <div className="flex justify-end">{acao}</div>
+      </header>
+    );
+  }
+  return (
+    <header className={`sticky top-0 z-10 flex items-center justify-between gap-3 bg-creme/95 px-5 pb-3 backdrop-blur ${topo}`}>
+      <h1 className="titulo-serif text-[1.75rem] leading-tight">{titulo}</h1>
+      {acao}
+    </header>
+  );
+}
+
+export function mensagemDeErro(e: unknown): string {
+  return e instanceof Error ? e.message : "Algo deu errado";
+}

@@ -1,0 +1,190 @@
+export type Slot =
+  | "TOPO"
+  | "BASE"
+  | "PECA_UNICA"
+  | "TERCEIRA_PECA"
+  | "CALCADO"
+  | "BOLSA"
+  | "ACESSORIO";
+
+export const SLOTS: Slot[] = ["TOPO", "BASE", "PECA_UNICA", "TERCEIRA_PECA", "CALCADO", "BOLSA", "ACESSORIO"];
+
+export const SLOT_ROTULO: Record<Slot, string> = {
+  TOPO: "Parte de cima",
+  BASE: "Parte de baixo",
+  PECA_UNICA: "Peça única",
+  TERCEIRA_PECA: "Terceira peça",
+  CALCADO: "Calçado",
+  BOLSA: "Bolsa",
+  ACESSORIO: "Acessório",
+};
+
+/** As cinco rotas de catalogo editaveis (valores sao dela; as rotas sao fixas). */
+export type RotaCatalogo = "categorias" | "cores" | "estampas" | "tecidos" | "comprimentos-manga";
+
+export interface ItemCatalogo {
+  id: number;
+  nome: string;
+  ativo: boolean;
+  slotPadrao?: Slot;
+  hex?: string;
+  neutra?: boolean;
+  ordem?: number;
+}
+
+export interface CatalogoCorpo {
+  nome: string;
+  slotPadrao?: Slot;
+  hex?: string;
+  neutra?: boolean;
+  ordem?: number;
+}
+
+export interface Etiqueta {
+  id: number;
+  nome: string;
+}
+
+export interface Ocasiao {
+  id: number;
+  nome: string;
+  formalidadeMinima: number;
+  exigeCalcadoFechado: boolean;
+  ativo: boolean;
+  categoriasProibidasIds: number[];
+}
+
+export interface OcasiaoCorpo {
+  nome: string;
+  formalidadeMinima: number;
+  exigeCalcadoFechado: boolean;
+  categoriasProibidasIds: number[];
+}
+
+export interface Peca {
+  id: number;
+  nome: string | null;
+  slot: Slot;
+  categoriaId: number | null;
+  formalidade: number | null;
+  faixaTermica: number | null;
+  corPrimariaId: number | null;
+  corSecundariaId: number | null;
+  estampaId: number | null;
+  tecidoId: number | null;
+  comprimentoMangaId: number | null;
+  comprimentoPeca: string | null;
+  marca: string | null;
+  vesteSozinha: boolean;
+  fotoUrl: string | null;
+  disponivel: boolean;
+  vezesUsada: number;
+  ultimoUso: string | null;
+  etiquetaIds: number[];
+  criadaEm: string;
+}
+
+export interface PecaCorpo {
+  nome?: string;
+  categoriaId: number;
+  slot?: Slot;
+  formalidade?: number | null;
+  faixaTermica?: number | null;
+  corPrimariaId?: number | null;
+  corSecundariaId?: number | null;
+  estampaId?: number | null;
+  tecidoId?: number | null;
+  comprimentoMangaId?: number | null;
+  comprimentoPeca?: string;
+  marca?: string;
+  vesteSozinha?: boolean;
+  fotoUrl?: string;
+  etiquetaIds?: number[];
+}
+
+export interface Pagina<T> {
+  itens: T[];
+  pagina: number;
+  tamanho: number;
+  total: number;
+  totalPaginas: number;
+}
+
+/** Filtros da grade (RF-14). Todos opcionais e acumulaveis. */
+export interface FiltroPecas {
+  categoria?: number;
+  slot?: Slot;
+  formalidadeMin?: number;
+  formalidadeMax?: number;
+  faixaTermica?: number;
+  corPrimaria?: number;
+  estampa?: number;
+  tecido?: number;
+  comprimentoManga?: number;
+  etiquetas?: number[];
+  disponivel?: boolean;
+  busca?: string;
+}
+
+// ---------- Fase 2: looks, agenda, vereditos, estatisticas ----------
+
+/** Dados minimos da peca para desenhar um look. */
+export interface PecaResumo {
+  id: number;
+  nome: string | null;
+  slot: Slot;
+  categoriaId: number | null;
+  corPrimariaId: number | null;
+  fotoUrl: string | null;
+  disponivel: boolean;
+}
+
+export interface Look {
+  id: number;
+  nome: string | null;
+  favorito: boolean;
+  incompleto: boolean;
+  ocasiaoIds: number[];
+  itens: PecaResumo[];
+  criadoEm: string;
+}
+
+export interface LookCorpo {
+  nome?: string;
+  ocasiaoIds: number[];
+  pecaIds: number[];
+}
+
+export interface AgendaDia {
+  data: string; // yyyy-MM-dd
+  ocasiaoIds: number[];
+  look: Look | null;
+}
+
+export type Veredito = "COMBINA" | "NAO_COMBINA";
+
+export interface VereditoPar {
+  id: number;
+  pecaA: PecaResumo;
+  pecaB: PecaResumo;
+  veredito: Veredito;
+}
+
+export interface ItemEstatistica {
+  id: number;
+  nome: string | null;
+  categoriaId: number | null;
+  slot: Slot;
+  corPrimariaId: number | null;
+  fotoUrl: string | null;
+  vezesUsada: number;
+  ultimoUso: string | null;
+  nuncaUsada: boolean;
+}
+
+export interface Estatistica {
+  totalPecas: number;
+  nuncaUsadas: number;
+  totalUsos: number;
+  itens: ItemEstatistica[];
+}
