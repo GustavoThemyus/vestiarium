@@ -29,8 +29,12 @@ public class OcasiaoRepository {
                 .param("u", usuarioId)
                 .query((rs, i) -> new OcasiaoResposta(rs.getLong("id"), rs.getString("nome"),
                         rs.getInt("formalidade_minima"), rs.getBoolean("exige_calcado_fechado"),
-                        rs.getBoolean("ativo"), proibidas.getOrDefault(rs.getLong("id"), List.of())))
+                        AmbienteTermico.valueOf(rs.getString("ambiente_termico")), rs.getBoolean("ativo"), proibidas.getOrDefault(rs.getLong("id"), List.of())))
                 .list();
+    }
+
+    private static AmbienteTermico ambiente(OcasiaoRequest r) {
+        return r.ambienteTermico() == null ? AmbienteTermico.NEUTRO : r.ambienteTermico();
     }
 
     public Optional<OcasiaoResposta> buscar(Long usuarioId, Long id) {
@@ -38,18 +42,20 @@ public class OcasiaoRepository {
     }
 
     public Long inserir(Long usuarioId, OcasiaoRequest r) {
-        return jdbc.sql("INSERT INTO ocasiao (usuario_id, nome, formalidade_minima, exige_calcado_fechado) "
-                        + "VALUES (:u, :nome, :f, :c) RETURNING id")
+        return jdbc.sql("INSERT INTO ocasiao (usuario_id, nome, formalidade_minima, exige_calcado_fechado, ambiente_termico) "
+                        + "VALUES (:u, :nome, :f, :c, :t) RETURNING id")
                 .param("u", usuarioId).param("nome", r.nome().trim()).param("f", r.formalidadeMinima())
                 .param("c", Boolean.TRUE.equals(r.exigeCalcadoFechado()))
+                .param("t", ambiente(r).name())
                 .query(Long.class).single();
     }
 
     public int atualizar(Long usuarioId, Long id, OcasiaoRequest r) {
-        return jdbc.sql("UPDATE ocasiao SET nome = :nome, formalidade_minima = :f, exige_calcado_fechado = :c "
-                        + "WHERE usuario_id = :u AND id = :id")
+        return jdbc.sql("UPDATE ocasiao SET nome = :nome, formalidade_minima = :f, exige_calcado_fechado = :c, "
+                        + "ambiente_termico = :t WHERE usuario_id = :u AND id = :id")
                 .param("nome", r.nome().trim()).param("f", r.formalidadeMinima())
                 .param("c", Boolean.TRUE.equals(r.exigeCalcadoFechado()))
+                .param("t", ambiente(r).name())
                 .param("u", usuarioId).param("id", id).update();
     }
 

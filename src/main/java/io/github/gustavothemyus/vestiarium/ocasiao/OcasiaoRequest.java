@@ -13,5 +13,6 @@ public record OcasiaoRequest(
         @NotNull(message = "Informe a formalidade mínima") @Min(value = 1, message = "Formalidade de 1 a 5")
         @Max(value = 5, message = "Formalidade de 1 a 5") Integer formalidadeMinima,
         Boolean exigeCalcadoFechado,
+        AmbienteTermico ambienteTermico,
         List<Long> categoriasProibidasIds) {
 }

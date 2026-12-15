@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 /** Dominio puro das regras de composicao (RN-01 a RN-04). Sem banco, para teste unitario rapido. */
 public final class LookValidador {
 
-    static final int MAX_ACESSORIOS = 3;
+    public static final int MAX_ACESSORIOS = 3;
 
     private LookValidador() {
     }

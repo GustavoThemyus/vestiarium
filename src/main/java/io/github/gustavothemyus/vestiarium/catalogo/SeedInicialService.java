@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.catalogo;
 
+import io.github.gustavothemyus.vestiarium.ocasiao.AmbienteTermico;
 import io.github.gustavothemyus.vestiarium.ocasiao.OcasiaoRepository;
 import io.github.gustavothemyus.vestiarium.ocasiao.OcasiaoRequest;
 import io.github.gustavothemyus.vestiarium.peca.Slot;
@@ -97,12 +98,12 @@ public class SeedInicialService {
         }
 
         // RN-10: escritorio exige formalidade 3, proibe camiseta e exige calcado fechado.
-        Long escritorio = ocasioes.inserir(usuarioId, new OcasiaoRequest("Escritório", 3, true, null));
+        Long escritorio = ocasioes.inserir(usuarioId, new OcasiaoRequest("Escritório", 3, true, AmbienteTermico.FRIO, null));
         ocasioes.substituirProibidas(escritorio, List.of(categoria.get("Camiseta")));
-        ocasioes.inserir(usuarioId, new OcasiaoRequest("Faculdade", 2, false, null));
-        ocasioes.inserir(usuarioId, new OcasiaoRequest("Missa", 3, false, null));
-        ocasioes.inserir(usuarioId, new OcasiaoRequest("Passeio", 2, false, null));
-        ocasioes.inserir(usuarioId, new OcasiaoRequest("Casa", 1, false, null));
+        ocasioes.inserir(usuarioId, new OcasiaoRequest("Faculdade", 2, false, AmbienteTermico.QUENTE, null));
+        ocasioes.inserir(usuarioId, new OcasiaoRequest("Missa", 3, false, AmbienteTermico.NEUTRO, null));
+        ocasioes.inserir(usuarioId, new OcasiaoRequest("Passeio", 2, false, AmbienteTermico.NEUTRO, null));
+        ocasioes.inserir(usuarioId, new OcasiaoRequest("Casa", 1, false, AmbienteTermico.NEUTRO, null));
 
         // Gosto da Fernanda, marcado por ela (origem MANUAL, RN-21).
         par(usuarioId, cor, "Branco", "Azul", Veredito.COMBINA);

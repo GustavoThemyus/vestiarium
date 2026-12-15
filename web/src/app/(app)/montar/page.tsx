@@ -220,7 +220,7 @@ function Montador({ inicial }: { inicial?: Look }) {
           onEscolher={alternarAcessorio}
         />
         <p className="px-1 text-xs text-tinta/55">
-          Sugestão automática pelo seu gosto e pelas ocasiões chega na próxima fase.
+          Sem tempo de montar? Toque em Sugerir: o app propõe looks pelas ocasiões e pelo seu gosto de cores.
         </p>
       </div>
 
@@ -292,9 +292,14 @@ function Tela() {
       <CabecalhoTela
         titulo="Montar"
         acao={
-          <Link href="/looks" className="flex h-11 items-center rounded-full border border-linha bg-white px-5 text-sm">
-            Meus looks
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/looks" className="flex h-11 items-center rounded-full border border-linha bg-white px-5 text-sm">
+              Meus looks
+            </Link>
+            <Link href="/sugerir" className="flex h-11 items-center rounded-full bg-vinho px-5 text-sm font-medium text-white">
+              Sugerir
+            </Link>
+          </div>
         }
       />
       <Montador />

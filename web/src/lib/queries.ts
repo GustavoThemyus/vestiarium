@@ -15,6 +15,8 @@ import type {
   ItemCatalogo,
   Ocasiao,
   OcasiaoCorpo,
+  Sugestao,
+  SugestaoCorpo,
   Pagina,
   Peca,
   PecaCorpo,
@@ -216,6 +218,12 @@ export function useSalvarLook() {
     mutationFn: ({ id, corpo }: { id?: number; corpo: LookCorpo }) =>
       id ? api<Look>(`/looks/${id}`, { metodo: "PUT", corpo }) : api<Look>("/looks", { metodo: "POST", corpo }),
     onSuccess: () => invalidarLooks(qc),
+  });
+}
+
+export function useSugerir() {
+  return useMutation({
+    mutationFn: (corpo: SugestaoCorpo) => api<Sugestao>("/sugestoes", { metodo: "POST", corpo }),
   });
 }
 

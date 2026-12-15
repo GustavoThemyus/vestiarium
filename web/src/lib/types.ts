@@ -45,11 +45,20 @@ export interface Etiqueta {
   nome: string;
 }
 
+export type AmbienteTermico = "FRIO" | "NEUTRO" | "QUENTE";
+
+export const AMBIENTE_ROTULO: Record<AmbienteTermico, string> = {
+  FRIO: "Frio",
+  NEUTRO: "Neutro",
+  QUENTE: "Quente",
+};
+
 export interface Ocasiao {
   id: number;
   nome: string;
   formalidadeMinima: number;
   exigeCalcadoFechado: boolean;
+  ambienteTermico: AmbienteTermico;
   ativo: boolean;
   categoriasProibidasIds: number[];
 }
@@ -58,6 +67,7 @@ export interface OcasiaoCorpo {
   nome: string;
   formalidadeMinima: number;
   exigeCalcadoFechado: boolean;
+  ambienteTermico: AmbienteTermico;
   categoriasProibidasIds: number[];
 }
 
@@ -189,4 +199,29 @@ export interface Estatistica {
   nuncaUsadas: number;
   totalUsos: number;
   itens: ItemEstatistica[];
+}
+
+// ---------- Fase 3: sugestao por regras ----------
+
+export interface SugestaoCorpo {
+  ocasiaoIds: number[];
+  pecaFixaIds?: number[];
+  excluirCategoriaIds?: number[];
+  exigirTerceiraPeca?: boolean;
+}
+
+export interface LookProposto {
+  itens: PecaResumo[];
+  pontuacao: number;
+  motivos: string[];
+  alertas: string[];
+  formalidade: number | null;
+  faixaSemTerceira: number | null;
+  faixaComTerceira: number | null;
+  comTerceiraPeca: boolean;
+}
+
+export interface Sugestao {
+  looks: LookProposto[];
+  avisos: string[];
 }

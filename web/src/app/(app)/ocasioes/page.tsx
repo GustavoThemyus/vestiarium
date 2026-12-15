@@ -16,13 +16,14 @@ import {
   mensagemDeErro,
 } from "@/components/ui";
 import { useAtivarOcasiao, useCatalogo, useOcasioes, useSalvarOcasiao } from "@/lib/queries";
-import type { Ocasiao } from "@/lib/types";
+import { AMBIENTE_ROTULO, type AmbienteTermico, type Ocasiao } from "@/lib/types";
 
 function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () => void }) {
   const categorias = useCatalogo("categorias", true);
   const salvar = useSalvarOcasiao();
   const [nome, setNome] = useState(ocasiao?.nome ?? "");
   const [formalidade, setFormalidade] = useState(ocasiao?.formalidadeMinima ?? 2);
+  const [ambiente, setAmbiente] = useState<AmbienteTermico>(ocasiao?.ambienteTermico ?? "NEUTRO");
   const [fechado, setFechado] = useState(ocasiao?.exigeCalcadoFechado ?? false);
   const [proibidas, setProibidas] = useState<number[]>(ocasiao?.categoriasProibidasIds ?? []);
   const [erro, setErro] = useState<string | null>(null);
@@ -38,6 +39,7 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
           nome: nome.trim(),
           formalidadeMinima: formalidade,
           exigeCalcadoFechado: fechado,
+          ambienteTermico: ambiente,
           categoriasProibidasIds: proibidas,
         },
       });
@@ -68,6 +70,27 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
             </button>
           ))}
         </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-medium text-tinta/80">Como é o ambiente?</h3>
+        <div className="flex gap-2">
+          {(Object.keys(AMBIENTE_ROTULO) as AmbienteTermico[]).map((a) => (
+            <button
+              key={a}
+              type="button"
+              onClick={() => setAmbiente(a)}
+              className={`h-12 flex-1 rounded-full border ${
+                ambiente === a ? "border-vinho bg-vinho text-white" : "border-linha bg-white"
+              }`}
+            >
+              {AMBIENTE_ROTULO[a]}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-tinta/55">
+          Frio pede peças quentes na soma com a terceira peça; quente pede uma base leve. Com duas ocasiões opostas, o
+          app só sugere look com terceira peça.
+        </p>
       </div>
       <label className="flex h-12 items-center gap-3">
         <input type="checkbox" checked={fechado} onChange={(e) => setFechado(e.target.checked)} className="h-6 w-6 accent-vinho" />
@@ -155,6 +178,7 @@ export default function Ocasioes() {
                     {[
                       `formalidade ≥ ${o.formalidadeMinima}`,
                       o.exigeCalcadoFechado && "calçado fechado",
+                      o.ambienteTermico !== "NEUTRO" && `ambiente ${AMBIENTE_ROTULO[o.ambienteTermico].toLowerCase()}`,
                       o.categoriasProibidasIds.length > 0 &&
                         `sem ${o.categoriasProibidasIds
                           .map((id) => categorias.data?.find((c) => c.id === id)?.nome?.toLowerCase())
