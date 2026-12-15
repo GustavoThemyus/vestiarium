@@ -30,6 +30,7 @@ export interface ItemCatalogo {
   hex?: string;
   neutra?: boolean;
   ordem?: number;
+  calcadoAberto?: boolean;
 }
 
 export interface CatalogoCorpo {
@@ -38,6 +39,7 @@ export interface CatalogoCorpo {
   hex?: string;
   neutra?: boolean;
   ordem?: number;
+  calcadoAberto?: boolean;
 }
 
 export interface Etiqueta {
@@ -208,6 +210,7 @@ export interface SugestaoCorpo {
   pecaFixaIds?: number[];
   excluirCategoriaIds?: number[];
   exigirTerceiraPeca?: boolean;
+  incluirAcessorios?: boolean;
   temperaturaMaximaC?: number;
   temperaturaMinimaC?: number;
 }

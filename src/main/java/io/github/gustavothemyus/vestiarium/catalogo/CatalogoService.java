@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.catalogo;
 
+import io.github.gustavothemyus.vestiarium.peca.Slot;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.dao.DuplicateKeyException;
@@ -86,6 +87,9 @@ public class CatalogoService {
                 if (r.slotPadrao() == null) {
                     throw invalido("Informe o slot padrão da categoria", "slotPadrao");
                 }
+                // só calçado pode ser "aberto"; em outro slot o campo não faz sentido
+                boolean aberto = r.slotPadrao() == Slot.CALCADO && Boolean.TRUE.equals(r.calcadoAberto());
+                return new CatalogoRequest(r.nome(), r.slotPadrao(), null, null, null, aberto);
             }
             case COR -> {
                 if (r.hex() == null || !HEX.matcher(r.hex()).matches()) {
@@ -97,7 +101,7 @@ public class CatalogoService {
                     if (!criacao) {
                         throw invalido("Informe a ordem do comprimento", "ordem");
                     }
-                    return new CatalogoRequest(r.nome(), null, null, null, repo.proximaOrdemManga(usuarioId));
+                    return new CatalogoRequest(r.nome(), null, null, null, repo.proximaOrdemManga(usuarioId), null);
                 }
             }
             default -> {

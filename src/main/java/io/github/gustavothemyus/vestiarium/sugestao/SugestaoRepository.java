@@ -17,7 +17,8 @@ public class SugestaoRepository {
     /** Peça com os nomes de catálogo já resolvidos, antes de virar {@link Candidata}. */
     public record PecaLinha(Long id, String nome, Slot slot, Long categoriaId, String categoria, Long corPrimariaId,
                             Long corSecundariaId, Integer formalidade, Integer faixaTermica, String estampa,
-                            boolean vesteSozinha, java.time.LocalDate ultimoUso, int vezesUsada, String fotoUrl) {
+                            boolean vesteSozinha, boolean calcadoAberto, java.time.LocalDate ultimoUso, int vezesUsada,
+                            String fotoUrl) {
     }
 
     private final JdbcClient jdbc;
@@ -29,7 +30,7 @@ public class SugestaoRepository {
     public List<PecaLinha> pecasDisponiveis(Long usuarioId) {
         return jdbc.sql("SELECT p.id, p.nome, p.slot, p.categoria_id, c.nome AS categoria, p.cor_primaria_id, "
                         + "p.cor_secundaria_id, p.formalidade, p.faixa_termica, e.nome AS estampa, p.veste_sozinha, "
-                        + "p.ultimo_uso, p.vezes_usada, p.foto_url "
+                        + "c.calcado_aberto, p.ultimo_uso, p.vezes_usada, p.foto_url "
                         + "FROM peca p LEFT JOIN categoria c ON c.id = p.categoria_id "
                         + "LEFT JOIN estampa e ON e.id = p.estampa_id "
                         + "WHERE p.usuario_id = :u AND p.disponivel")
@@ -40,7 +41,7 @@ public class SugestaoRepository {
                             (Long) rs.getObject("categoria_id"), rs.getString("categoria"),
                             (Long) rs.getObject("cor_primaria_id"), (Long) rs.getObject("cor_secundaria_id"),
                             (Integer) rs.getObject("formalidade"), (Integer) rs.getObject("faixa_termica"),
-                            rs.getString("estampa"), rs.getBoolean("veste_sozinha"),
+                            rs.getString("estampa"), rs.getBoolean("veste_sozinha"), rs.getBoolean("calcado_aberto"),
                             uso == null ? null : uso.toLocalDate(), rs.getInt("vezes_usada"), rs.getString("foto_url"));
                 }).list();
     }

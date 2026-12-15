@@ -64,7 +64,7 @@ public class SugestaoService {
                 repo.preferenciasAprendidas(usuarioId), repo.afinidades(usuarioId));
 
         Restricoes restricoes = new Restricoes(fixas, new HashSet<>(orVazia(req.excluirCategoriaIds())),
-                Boolean.TRUE.equals(req.exigirTerceiraPeca()));
+                Boolean.TRUE.equals(req.exigirTerceiraPeca()), !Boolean.FALSE.equals(req.incluirAcessorios()));
         Resultado r = new GeradorDeLooks(exigencias, gosto, restricoes, random).gerar(candidatas);
 
         List<SugestaoResposta.LookProposto> looks = r.looks().stream().map(l -> new SugestaoResposta.LookProposto(
@@ -145,7 +145,7 @@ public class SugestaoService {
         String rotulo = p.nome() != null && !p.nome().isBlank() || corNome == null ? base
                 : base + " (" + corNome.toLowerCase() + ")";
         boolean estampada = p.estampa() != null && !SEM_DESENHO.contains(semAcento(p.estampa()));
-        boolean aberto = p.slot() == Slot.CALCADO && CalcadoAberto.porNome(p.categoria());
+        boolean aberto = p.slot() == Slot.CALCADO && p.calcadoAberto();
         return new Candidata(p.id(), rotulo, p.slot(), p.categoriaId(), p.corPrimariaId(), p.corSecundariaId(),
                 p.formalidade(), p.faixaTermica(), estampada, p.vesteSozinha(), aberto, p.ultimoUso(),
                 p.vezesUsada(), p.fotoUrl());

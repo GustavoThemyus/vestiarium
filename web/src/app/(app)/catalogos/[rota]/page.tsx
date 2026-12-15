@@ -44,6 +44,7 @@ function FormItem({
   const [slot, setSlot] = useState<Slot | undefined>(item?.slotPadrao);
   const [hex, setHex] = useState(item?.hex ?? "#808080");
   const [neutra, setNeutra] = useState(item?.neutra ?? false);
+  const [aberto, setAberto] = useState(item?.calcadoAberto ?? false);
   const [ordem, setOrdem] = useState(item?.ordem?.toString() ?? "");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -60,6 +61,7 @@ function FormItem({
         slotPadrao: rota === "categorias" ? slot : undefined,
         hex: rota === "cores" ? hex : undefined,
         neutra: rota === "cores" ? neutra : undefined,
+        calcadoAberto: rota === "categorias" && slot === "CALCADO" ? aberto : undefined,
         ordem: rota === "comprimentos-manga" && ordem ? Number(ordem) : undefined,
       });
       aoFechar();
@@ -86,6 +88,17 @@ function FormItem({
               </Chip>
             ))}
           </div>
+          {slot === "CALCADO" && (
+            <label className="mt-1 flex min-h-12 items-start gap-3 py-2">
+              <input type="checkbox" checked={aberto} onChange={(e) => setAberto(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 accent-vinho" />
+              <span className="text-base">
+                Calçado aberto
+                <span className="block text-xs leading-relaxed text-tinta/55">
+                  Sandália, chinelo, rasteira… Ocasiões que exigem calçado fechado, como o escritório, não sugerem estas peças.
+                </span>
+              </span>
+            </label>
+          )}
         </div>
       )}
 
@@ -211,6 +224,7 @@ export default function PaginaCatalogo() {
                     {[
                       item.slotPadrao && SLOT_ROTULO[item.slotPadrao],
                       item.neutra && "neutra",
+                      item.calcadoAberto && "calçado aberto",
                       !item.ativo && "desligada",
                     ]
                       .filter(Boolean)

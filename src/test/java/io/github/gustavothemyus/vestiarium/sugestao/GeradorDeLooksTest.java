@@ -366,6 +366,64 @@ class GeradorDeLooksTest {
         assertFalse(contem(r.looks().get(0), bolsa));
     }
 
+    // ---------- acessórios ----------
+
+    static final Restricoes COM_ACESSORIOS = new Restricoes(Set.of(), Set.of(), false, true);
+    static final long BRINCO = 30;
+
+    @Test
+    void completaOLookComAteDoisAcessoriosEntreOsDisponiveis() {
+        List<Candidata> p = basico(BRANCO, AZUL);
+        for (int i = 0; i < 4; i++) {
+            p.add(peca(Slot.ACESSORIO, BRINCO, MARINHO, 3, null));
+        }
+
+        LookSugerido l = gerar(p, QUALQUER, Gosto.vazio(), COM_ACESSORIOS).looks().get(0);
+
+        assertEquals(GeradorDeLooks.MAX_ACESSORIOS_SUGERIDOS,
+                l.itens().stream().filter(c -> c.slot() == Slot.ACESSORIO).count());
+    }
+
+    @Test
+    void semOPedidoDeAcessoriosNaoSugereNenhum() {
+        List<Candidata> p = basico(BRANCO, AZUL);
+        p.add(peca(Slot.ACESSORIO, BRINCO, MARINHO, 3, null));
+
+        LookSugerido l = gerar(p, QUALQUER, Gosto.vazio(), Restricoes.nenhuma()).looks().get(0);
+
+        assertTrue(l.itens().stream().noneMatch(c -> c.slot() == Slot.ACESSORIO));
+    }
+
+    @Test
+    void acessorioQueNaoCombinaComUmaPecaDoLookNaoEntra() {
+        List<Candidata> p = basico(BRANCO, AZUL);
+        Candidata ruim = peca(Slot.ACESSORIO, BRINCO, VERMELHO, 3, null);
+        Candidata bom = peca(Slot.ACESSORIO, BRINCO, MARINHO, 3, null);
+        p.add(ruim);
+        p.add(bom);
+
+        LookSugerido l = gerar(p, QUALQUER, gosto(Map.of(), cor(p.get(0).id(), ruim.id(), Veredito.NAO_COMBINA)),
+                COM_ACESSORIOS).looks().get(0);
+
+        assertFalse(contem(l, ruim));
+        assertTrue(contem(l, bom));
+    }
+
+    @Test
+    void acessorioFixadoContaNoLimiteEOutroCompletaOLook() {
+        List<Candidata> p = basico(BRANCO, AZUL);
+        Candidata fixo = peca(Slot.ACESSORIO, BRINCO, MARINHO, 3, null);
+        p.add(fixo);
+        p.add(peca(Slot.ACESSORIO, BRINCO, MARINHO, 3, null));
+        p.add(peca(Slot.ACESSORIO, BRINCO, MARINHO, 3, null));
+
+        LookSugerido l = gerar(p, QUALQUER, Gosto.vazio(),
+                new Restricoes(Set.of(fixo.id()), Set.of(), false, true)).looks().get(0);
+
+        assertTrue(contem(l, fixo));
+        assertEquals(2, l.itens().stream().filter(c -> c.slot() == Slot.ACESSORIO).count(), "1 fixado + 1 sugerido");
+    }
+
     // ---------- restrições (RF-24) ----------
 
     @Test

@@ -35,6 +35,9 @@ public class SeedInicialService {
             new CorSeed("Amarelo", "#F6C90E", false), new CorSeed("Laranja", "#F28C28", false),
             new CorSeed("Marrom", "#6F4E37", false), new CorSeed("Roxo", "#7B4FA8", false));
 
+    /** Calçados do seed que são abertos (RN-10); ela marca os dela na tela de categorias. */
+    private static final java.util.Set<String> CALCADOS_ABERTOS = java.util.Set.of("Sandália");
+
     private static final Map<String, Slot> CATEGORIAS = new LinkedHashMap<>();
 
     static {
@@ -83,18 +86,18 @@ public class SeedInicialService {
         Map<String, Long> cor = new LinkedHashMap<>();
         for (CorSeed c : CORES) {
             cor.put(c.nome(), catalogos.inserir(TipoCatalogo.COR, usuarioId,
-                    new CatalogoRequest(c.nome(), null, c.hex(), c.neutra(), null)));
+                    new CatalogoRequest(c.nome(), null, c.hex(), c.neutra(), null, null)));
         }
 
         Map<String, Long> categoria = new LinkedHashMap<>();
         CATEGORIAS.forEach((nome, slot) -> categoria.put(nome, catalogos.inserir(TipoCatalogo.CATEGORIA, usuarioId,
-                new CatalogoRequest(nome, slot, null, null, null))));
+                new CatalogoRequest(nome, slot, null, null, null, CALCADOS_ABERTOS.contains(nome)))));
 
         ESTAMPAS.forEach(n -> catalogos.inserir(TipoCatalogo.ESTAMPA, usuarioId, CatalogoRequest.nome(n)));
         TECIDOS.forEach(n -> catalogos.inserir(TipoCatalogo.TECIDO, usuarioId, CatalogoRequest.nome(n)));
         for (int i = 0; i < MANGAS.size(); i++) {
             catalogos.inserir(TipoCatalogo.COMPRIMENTO_MANGA, usuarioId,
-                    new CatalogoRequest(MANGAS.get(i), null, null, null, i + 1));
+                    new CatalogoRequest(MANGAS.get(i), null, null, null, i + 1, null));
         }
 
         // RN-10: escritorio exige formalidade 3, proibe camiseta e exige calcado fechado.

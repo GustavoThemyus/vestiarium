@@ -39,6 +39,8 @@ public final class GeradorDeLooks {
     static final int PONTOS_PAR_POSITIVO = 3;
     static final int PONTOS_PARADA = 1;
     static final int PONTOS_FORMALIDADE_FOLGADA = 1;
+    /** Acessório é enfeite: o app sugere até 2 por look (o limite de RN-03 é 3, para ela poder fixar mais um). */
+    static final int MAX_ACESSORIOS_SUGERIDOS = 2;
     /** Par de cores recusado até este peso (RN-22) perde 1 ponto: afeta a ordem, nunca elimina. */
     static final int PESO_QUE_DESCONTA = -2;
     static final int PONTOS_PAR_RECUSADO = -1;
@@ -161,6 +163,15 @@ public final class GeradorDeLooks {
             finalistas = finalistas.stream().map(l -> comMelhorBolsa(l, bolsas)).collect(Collectors.toList());
             finalistas.sort(Comparator.comparingInt(LookSugerido::pontuacao).reversed());
         }
+        if (rest.incluirAcessorios()) {
+            List<Candidata> fixados = fixas.getOrDefault(Slot.ACESSORIO, List.of());
+            List<Candidata> acessorios = limitar(porSlot.getOrDefault(Slot.ACESSORIO, List.of())).stream()
+                    .filter(a -> !fixados.contains(a)).toList();
+            if (!acessorios.isEmpty()) {
+                finalistas = finalistas.stream().map(l -> comAcessorios(l, acessorios)).collect(Collectors.toList());
+                finalistas.sort(Comparator.comparingInt(LookSugerido::pontuacao).reversed());
+            }
+        }
         return new Resultado(variar(finalistas), List.of());
     }
 
@@ -268,6 +279,29 @@ public final class GeradorDeLooks {
             }
         }
         return melhor != null ? melhor : base;
+    }
+
+    /** Completa com até {@link #MAX_ACESSORIOS_SUGERIDOS} acessórios que não quebram nenhuma regra, os que mais pontuam. */
+    private LookSugerido comAcessorios(LookSugerido base, List<Candidata> acessorios) {
+        LookSugerido atual = base;
+        long jaTem = base.itens().stream().filter(i -> i.slot() == Slot.ACESSORIO).count();
+        for (long n = jaTem; n < MAX_ACESSORIOS_SUGERIDOS; n++) {
+            LookSugerido melhor = null;
+            for (Candidata a : acessorios) {
+                if (atual.itens().contains(a) || !compativel(atual.itens(), a)) {
+                    continue;
+                }
+                LookSugerido com = montar(somar(atual.itens(), a));
+                if (com != null && (melhor == null || com.pontuacao() > melhor.pontuacao())) {
+                    melhor = com;
+                }
+            }
+            if (melhor == null) {
+                break;
+            }
+            atual = melhor;
+        }
+        return atual;
     }
 
     /** Confere o look inteiro e pontua; null se quebrar dress code, clima ou terceira peça. */

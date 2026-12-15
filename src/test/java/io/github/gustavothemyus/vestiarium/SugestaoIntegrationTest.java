@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -218,6 +219,62 @@ class SugestaoIntegrationTest {
                 "{\"ocasiaoIds\":[" + casa + "],\"temperaturaMaximaC\":24,\"temperaturaMinimaC\":18}"), "$.clima"))
                 .contains("ameno"));
         assertNull(JsonPath.<String>read(sugerir(token, "{\"ocasiaoIds\":[" + casa + "]}"), "$.clima"));
+    }
+
+    @Test
+    void calcadoAbertoVemDoCampoDaCategoriaEnaoDoNome() throws Exception {
+        String token = registrar();
+        Armario a = armario(token);
+        long escritorio = ocasiao(token, "Escritório");
+
+        // categoria com nome que o app nunca reconheceria, marcada como aberta por ela
+        enviar(token, "/catalogos/categorias", "{\"nome\":\"Salto vazado\",\"slotPadrao\":\"CALCADO\",\"calcadoAberto\":true}")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.calcadoAberto").value(true));
+        long vazado = peca(token, "Salto vazado", "Preto", 3, 1);
+        String fixaVazado = sugerir(token, "{\"ocasiaoIds\":[" + escritorio + "],\"pecaFixaIds\":[" + vazado + "]}");
+        assertTrue(idsDosLooks(fixaVazado).isEmpty(), "calçado marcado como aberto não serve para o escritório");
+
+        // a Sandália do seed vem marcada como aberta; desmarcar libera
+        long catSandalia = idDe(token, "categorias", "Sandália");
+        String fixaSandalia = "{\"ocasiaoIds\":[" + escritorio + "],\"pecaFixaIds\":[" + a.sandalia() + "]}";
+        assertTrue(idsDosLooks(sugerir(token, fixaSandalia)).isEmpty());
+        mvc.perform(put("/catalogos/categorias/" + catSandalia).header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nome\":\"Sandália\",\"slotPadrao\":\"CALCADO\",\"calcadoAberto\":false}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.calcadoAberto").value(false));
+        assertFalse(idsDosLooks(sugerir(token, fixaSandalia)).isEmpty(), "sandália marcada como fechada passa");
+    }
+
+    @Test
+    void calcadoAbertoSoValeParaCategoriaDeCalcado() throws Exception {
+        String token = registrar();
+        enviar(token, "/catalogos/categorias", "{\"nome\":\"Colete\",\"slotPadrao\":\"TERCEIRA_PECA\",\"calcadoAberto\":true}")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.calcadoAberto").value(false));
+        String categorias = consultar(token, "/catalogos/categorias").andReturn().getResponse().getContentAsString();
+        assertEquals(true, JsonPath.<List<Boolean>>read(categorias, "$[?(@.nome=='Sandália')].calcadoAberto").get(0));
+        assertEquals(false, JsonPath.<List<Boolean>>read(categorias, "$[?(@.nome=='Tênis')].calcadoAberto").get(0));
+    }
+
+    @Test
+    void acessoriosEntramNoLookPorPadraoEFicamForaQuandoElaDesliga() throws Exception {
+        String token = registrar();
+        armario(token);
+        long casa = ocasiao(token, "Casa");
+        peca(token, "Colar", "Marrom", 3, 1);
+        peca(token, "Óculos", "Preto", 3, 1);
+        peca(token, "Cinto", "Marrom", 3, 1);
+
+        String com = sugerir(token, "{\"ocasiaoIds\":[" + casa + "]}");
+        assertFalse(((List<?>) JsonPath.read(com, "$.looks[?(@.itens[?(@.slot=='ACESSORIO')])]")).isEmpty(),
+                "por padrão os acessórios completam o look");
+        int quantosLooks = ((List<?>) JsonPath.read(com, "$.looks")).size();
+        for (int i = 0; i < quantosLooks; i++) {
+            int acessorios = ((List<?>) JsonPath.read(com, "$.looks[" + i + "].itens[?(@.slot=='ACESSORIO')]")).size();
+            assertTrue(acessorios <= 2, "no máximo 2 acessórios sugeridos");
+        }
+
+        String sem = sugerir(token, "{\"ocasiaoIds\":[" + casa + "],\"incluirAcessorios\":false}");
+        assertTrue(((List<?>) JsonPath.read(sem, "$.looks[*].itens[?(@.slot=='ACESSORIO')]")).isEmpty());
     }
 
     @Test

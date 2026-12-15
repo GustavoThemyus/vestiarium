@@ -9,6 +9,8 @@ public record SugestaoRequest(
         List<Long> pecaFixaIds,
         List<Long> excluirCategoriaIds,
         Boolean exigirTerceiraPeca,
+        /** Completa o look com até 2 acessórios compatíveis. Nulo = sim; false = só o que ela fixar. */
+        Boolean incluirAcessorios,
         /** RF-25 (opcional): previsão do dia, em graus. O app envia quando ela liga "considerar o clima". */
         Double temperaturaMaximaC,
         Double temperaturaMinimaC) {

@@ -131,6 +131,7 @@ export default function Sugerir() {
   const [escolhidas, setEscolhidas] = useState<number[]>([]);
   const [terceira, setTerceira] = useState(false);
   const [semCategorias, setSemCategorias] = useState<number[]>([]);
+  const [acessorios, setAcessorios] = useState(true);
   const [clima, setClima] = useState(false);
   const [avisoClima, setAvisoClima] = useState<string | null>(null);
   const [fixa, setFixa] = useState<Peca | null>(null);
@@ -160,6 +161,7 @@ export default function Sugerir() {
           pecaFixaIds: fixa ? [fixa.id] : undefined,
           excluirCategoriaIds: semCategorias.length ? semCategorias : undefined,
           exigirTerceiraPeca: terceira || undefined,
+          incluirAcessorios: acessorios ? undefined : false,
         }),
       );
     } catch (e) {
@@ -205,6 +207,14 @@ export default function Sugerir() {
             <div className="flex items-center justify-between gap-3">
               <span className="text-base">Exigir terceira peça</span>
               <Interruptor ligado={terceira} onChange={setTerceira} rotulo="Exigir terceira peça" />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-base">Incluir acessórios</span>
+                <Interruptor ligado={acessorios} onChange={setAcessorios} rotulo="Incluir acessórios" />
+              </div>
+              <p className="text-xs leading-relaxed text-tinta/55">Completa o look com até 2 acessórios que combinam. Desligado, só entra o que você fixar.</p>
             </div>
 
             <div className="flex flex-col gap-1.5">

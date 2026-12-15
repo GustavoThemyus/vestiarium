@@ -41,9 +41,9 @@ public class CatalogoRepository {
 
     public Long inserir(TipoCatalogo tipo, Long usuarioId, CatalogoRequest r) {
         var stmt = switch (tipo) {
-            case CATEGORIA -> jdbc.sql("INSERT INTO categoria (usuario_id, nome, slot_padrao) "
-                            + "VALUES (:u, :nome, :slot) RETURNING id")
-                    .param("slot", r.slotPadrao().name());
+            case CATEGORIA -> jdbc.sql("INSERT INTO categoria (usuario_id, nome, slot_padrao, calcado_aberto) "
+                            + "VALUES (:u, :nome, :slot, :aberto) RETURNING id")
+                    .param("slot", r.slotPadrao().name()).param("aberto", Boolean.TRUE.equals(r.calcadoAberto()));
             case COR -> jdbc.sql("INSERT INTO cor (usuario_id, nome, hex, neutra) "
                             + "VALUES (:u, :nome, :hex, :neutra) RETURNING id")
                     .param("hex", r.hex()).param("neutra", Boolean.TRUE.equals(r.neutra()));
@@ -59,9 +59,9 @@ public class CatalogoRepository {
     /** Devolve quantas linhas mudaram (0 = nao existe para este usuario). */
     public int atualizar(TipoCatalogo tipo, Long usuarioId, Long id, CatalogoRequest r) {
         var stmt = switch (tipo) {
-            case CATEGORIA -> jdbc.sql("UPDATE categoria SET nome = :nome, slot_padrao = :slot "
+            case CATEGORIA -> jdbc.sql("UPDATE categoria SET nome = :nome, slot_padrao = :slot, calcado_aberto = :aberto "
                             + "WHERE usuario_id = :u AND id = :id")
-                    .param("slot", r.slotPadrao().name());
+                    .param("slot", r.slotPadrao().name()).param("aberto", Boolean.TRUE.equals(r.calcadoAberto()));
             case COR -> jdbc.sql("UPDATE cor SET nome = :nome, hex = :hex, neutra = :neutra "
                             + "WHERE usuario_id = :u AND id = :id")
                     .param("hex", r.hex()).param("neutra", Boolean.TRUE.equals(r.neutra()));
@@ -92,10 +92,10 @@ public class CatalogoRepository {
         boolean ativo = rs.getBoolean("ativo");
         return switch (tipo) {
             case CATEGORIA -> new CatalogoResposta(id, nome, ativo,
-                    Slot.valueOf(rs.getString("slot_padrao")), null, null, null);
-            case COR -> new CatalogoResposta(id, nome, ativo, null, rs.getString("hex"), rs.getBoolean("neutra"), null);
-            case COMPRIMENTO_MANGA -> new CatalogoResposta(id, nome, ativo, null, null, null, rs.getInt("ordem"));
-            case ESTAMPA, TECIDO -> new CatalogoResposta(id, nome, ativo, null, null, null, null);
+                    Slot.valueOf(rs.getString("slot_padrao")), null, null, null, rs.getBoolean("calcado_aberto"));
+            case COR -> new CatalogoResposta(id, nome, ativo, null, rs.getString("hex"), rs.getBoolean("neutra"), null, null);
+            case COMPRIMENTO_MANGA -> new CatalogoResposta(id, nome, ativo, null, null, null, rs.getInt("ordem"), null);
+            case ESTAMPA, TECIDO -> new CatalogoResposta(id, nome, ativo, null, null, null, null, null);
         };
     }
 }
