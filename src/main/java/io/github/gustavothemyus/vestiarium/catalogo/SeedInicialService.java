@@ -24,10 +24,12 @@ public class SeedInicialService {
 
     private static final List<CorSeed> CORES = List.of(
             new CorSeed("Branco", "#FFFFFF", true), new CorSeed("Preto", "#000000", true),
-            new CorSeed("Cinza", "#808080", true), new CorSeed("Bege", "#D9C2A0", true),
+            new CorSeed("Cinza", "#808080", true), new CorSeed("Cinza claro", "#D3D3D3", true),
+            new CorSeed("Grafite", "#383E42", true), new CorSeed("Bege", "#D9C2A0", true),
             new CorSeed("Azul", "#1E5BC6", false), new CorSeed("Azul-marinho", "#14213D", false),
             new CorSeed("Azul-claro", "#8EC5FC", false), new CorSeed("Vermelho", "#D62828", false),
             new CorSeed("Vinho", "#722F37", false), new CorSeed("Rosa", "#F4A6C0", false),
+            new CorSeed("Rosé", "#E3AEA9", false),
             new CorSeed("Verde", "#2E8B57", false), new CorSeed("Verde-oliva", "#6B7A2E", false),
             new CorSeed("Amarelo", "#F6C90E", false), new CorSeed("Laranja", "#F28C28", false),
             new CorSeed("Marrom", "#6F4E37", false), new CorSeed("Roxo", "#7B4FA8", false));
@@ -59,10 +61,10 @@ public class SeedInicialService {
     }
 
     private static final List<String> ESTAMPAS =
-            List.of("Listrada", "Xadrez", "Floral", "Poá", "Animal print", "Geométrica");
+            List.of("Lisa", "Mesclada", "Listrada", "Xadrez", "Floral", "Poá", "Animal print", "Geométrica");
     private static final List<String> TECIDOS = List.of("Algodão", "Linho", "Jeans", "Malha", "Tricô", "Viscose",
             "Seda", "Couro sintético", "Moletom", "Alfaiataria");
-    private static final List<String> MANGAS = List.of("Sem manga", "Curta", "3/4", "Longa");
+    private static final List<String> MANGAS = List.of("Sem manga", "Curta", "3/4", "Longa", "Não se enquadra");
 
     private final CatalogoRepository catalogos;
     private final OcasiaoRepository ocasioes;

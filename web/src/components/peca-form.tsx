@@ -26,11 +26,16 @@ const esquema = z.object({
   comprimentoPeca: z.string().max(30).optional(),
   marca: z.string().max(80).optional(),
   vesteSozinha: z.boolean(),
+  sozinhaNaoSeAplica: z.boolean(),
   etiquetaIds: z.array(z.number()),
 });
 type Valores = z.infer<typeof esquema>;
 
-const VAZIO: Partial<Valores> = { vesteSozinha: true, etiquetaIds: [] };
+const VAZIO: Partial<Valores> = { vesteSozinha: true, sozinhaNaoSeAplica: false, etiquetaIds: [] };
+
+// Calça, calçado, bolsa e acessório não têm manga e não "vestem sozinhos": o formulário já marca isso.
+const SLOTS_SEM_MANGA_NEM_SOZINHA: Slot[] = ["BASE", "CALCADO", "BOLSA", "ACESSORIO"];
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function valoresDe(p: Peca): Partial<Valores> {
   return {
@@ -47,6 +52,7 @@ function valoresDe(p: Peca): Partial<Valores> {
     comprimentoPeca: p.comprimentoPeca ?? "",
     marca: p.marca ?? "",
     vesteSozinha: p.vesteSozinha,
+    sozinhaNaoSeAplica: p.sozinhaNaoSeAplica,
     etiquetaIds: p.etiquetaIds,
   };
 }
@@ -140,6 +146,20 @@ export function PecaForm({ peca }: { peca?: Peca }) {
   const categoriaEscolhida = categorias.data?.find((c) => c.id === v.categoriaId);
   const slotEfetivo: Slot | undefined = v.slot ?? categoriaEscolhida?.slotPadrao;
 
+  const mangaNaoSeEnquadra = mangas.data?.find((m) => semAcento(m.nome) === "nao se enquadra");
+
+  /** Ao mudar a posição da peça, ajusta manga e "pode ser usada sozinha" para o que faz sentido nela. */
+  function aplicarPadroesDoSlot(slot: Slot | undefined) {
+    if (!slot) return;
+    const semManga = SLOTS_SEM_MANGA_NEM_SOZINHA.includes(slot);
+    if (mangaNaoSeEnquadra) {
+      if (semManga) set("comprimentoMangaId", mangaNaoSeEnquadra.id);
+      else if (v.comprimentoMangaId === mangaNaoSeEnquadra.id) set("comprimentoMangaId", undefined);
+    }
+    set("sozinhaNaoSeAplica", semManga);
+    if (semManga) set("vesteSozinha", true);
+  }
+
   async function aoEscolherFoto(arquivo: File | undefined) {
     if (!arquivo) return;
     setErro(null);
@@ -195,6 +215,7 @@ export function PecaForm({ peca }: { peca?: Peca }) {
       comprimentoPeca: d.comprimentoPeca?.trim() || undefined,
       marca: d.marca?.trim() || undefined,
       vesteSozinha: d.vesteSozinha,
+      sozinhaNaoSeAplica: d.sozinhaNaoSeAplica,
       // a foto nova sobe por POST /pecas/{id}/foto logo apos salvar; aqui so se mantem a atual
       fotoUrl: peca?.fotoUrl ?? undefined,
       etiquetaIds: d.etiquetaIds,
@@ -300,6 +321,7 @@ export function PecaForm({ peca }: { peca?: Peca }) {
             onChange={(id) => {
               set("categoriaId", id);
               set("slot", undefined);
+              aplicarPadroesDoSlot(categorias.data?.find((c) => c.id === id)?.slotPadrao);
             }}
           />
         )}
@@ -326,7 +348,14 @@ export function PecaForm({ peca }: { peca?: Peca }) {
             <h3 className="text-sm text-tinta/70">Posição no look</h3>
             <div className="flex flex-wrap gap-2">
               {SLOTS.map((s) => (
-                <Chip key={s} ativo={slotEfetivo === s} onClick={() => set("slot", s)}>
+                <Chip
+                  key={s}
+                  ativo={slotEfetivo === s}
+                  onClick={() => {
+                    set("slot", s);
+                    aplicarPadroesDoSlot(s);
+                  }}
+                >
                   {SLOT_ROTULO[s]}
                 </Chip>
               ))}
@@ -357,6 +386,9 @@ export function PecaForm({ peca }: { peca?: Peca }) {
           <div className="flex flex-col gap-2">
             <h3 className="text-sm text-tinta/70">Comprimento da manga</h3>
             <Escolha opcoes={mangas.data ?? []} valor={v.comprimentoMangaId} onChange={(id) => set("comprimentoMangaId", id)} />
+            {slotEfetivo && SLOTS_SEM_MANGA_NEM_SOZINHA.includes(slotEfetivo) && (
+              <p className="text-xs text-tinta/60">Esta peça não tem manga: ficou como “Não se enquadra”.</p>
+            )}
           </div>
 
           <Campo rotulo="Comprimento da peça">
@@ -366,10 +398,30 @@ export function PecaForm({ peca }: { peca?: Peca }) {
             <input {...register("marca")} className={CLASSE_INPUT} />
           </Campo>
 
-          <label className="flex h-12 items-center gap-3">
-            <input type="checkbox" {...register("vesteSozinha")} className="h-6 w-6 accent-vinho" />
-            <span className="text-base">Pode ser usada sozinha (desmarque para regata, que pede terceira peça)</span>
-          </label>
+          <div className="flex flex-col gap-1 rounded-2xl bg-creme px-4 py-2">
+            <label className={`flex min-h-12 items-center gap-3 ${v.sozinhaNaoSeAplica ? "opacity-45" : ""}`}>
+              <input
+                type="checkbox"
+                checked={!!v.vesteSozinha}
+                disabled={!!v.sozinhaNaoSeAplica}
+                onChange={(e) => set("vesteSozinha", e.target.checked)}
+                className="h-6 w-6 shrink-0 accent-vinho"
+              />
+              <span className="text-base">Pode ser usada sozinha (desmarque para regata, que pede terceira peça)</span>
+            </label>
+            <label className="flex min-h-12 items-center gap-3">
+              <input
+                type="checkbox"
+                checked={!!v.sozinhaNaoSeAplica}
+                onChange={(e) => {
+                  set("sozinhaNaoSeAplica", e.target.checked);
+                  if (e.target.checked) set("vesteSozinha", true);
+                }}
+                className="h-6 w-6 shrink-0 accent-vinho"
+              />
+              <span className="text-base">Não se aplica (calça, saia, calçado, bolsa, acessório)</span>
+            </label>
+          </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-sm text-tinta/70">Etiquetas</h3>

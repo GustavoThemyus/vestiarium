@@ -77,10 +77,50 @@ class CatalogoPecaIntegrationTest {
     // ---------- testes ----------
 
     @Test
+    void contaNovaJaTemCoresEstampasEMangaNaoSeEnquadra() throws Exception {
+        String token = registrar();
+
+        consultar(token, "/catalogos/cores")
+                .andExpect(jsonPath("$[?(@.nome=='Cinza claro')].neutra").value(true))
+                .andExpect(jsonPath("$[?(@.nome=='Grafite')].neutra").value(true))
+                .andExpect(jsonPath("$[?(@.nome=='Rosé')].neutra").value(false))
+                .andExpect(jsonPath("$[?(@.nome=='Rosé')].hex").value("#E3AEA9"));
+        consultar(token, "/catalogos/estampas")
+                .andExpect(jsonPath("$[?(@.nome=='Lisa')]").isNotEmpty())
+                .andExpect(jsonPath("$[?(@.nome=='Mesclada')]").isNotEmpty());
+        // "Não se enquadra" fica depois de "Longa" (a lista de manga segue a ordem dela)
+        consultar(token, "/catalogos/comprimentos-manga")
+                .andExpect(jsonPath("$[0].nome").value("Sem manga"))
+                .andExpect(jsonPath("$[4].nome").value("Não se enquadra"))
+                .andExpect(jsonPath("$[4].ordem").value(5));
+    }
+
+    @Test
+    void sozinhaNaoSeAplicaFicaGuardadoENuncaViraPedeTerceiraPeca() throws Exception {
+        String token = registrar();
+        long calca = idDe(token, "categorias", "Calça");
+
+        // mesmo que o app mande vesteSozinha=false junto, "nao se aplica" prevalece
+        long id = criarPeca(token, "{\"categoriaId\":" + calca + ",\"sozinhaNaoSeAplica\":true,\"vesteSozinha\":false}");
+        consultar(token, "/pecas/" + id)
+                .andExpect(jsonPath("$.sozinhaNaoSeAplica").value(true))
+                .andExpect(jsonPath("$.vesteSozinha").value(true));
+
+        long blusa = idDe(token, "categorias", "Blusa");
+        long outra = criarPeca(token, "{\"categoriaId\":" + blusa + "}");
+        consultar(token, "/pecas/" + outra)
+                .andExpect(jsonPath("$.sozinhaNaoSeAplica").value(false))
+                .andExpect(jsonPath("$.vesteSozinha").value(true));
+
+        enviar("PUT", token, "/pecas/" + id, "{\"categoriaId\":" + calca + ",\"sozinhaNaoSeAplica\":false}")
+                .andExpect(jsonPath("$.sozinhaNaoSeAplica").value(false));
+    }
+
+    @Test
     void registroCriaCatalogosInicialPreferenciasEBolsaSeparadaDeAcessorio() throws Exception {
         String token = registrar();
 
-        consultar(token, "/catalogos/cores").andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(16));
+        consultar(token, "/catalogos/cores").andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(19));
         consultar(token, "/catalogos/categorias")
                 .andExpect(jsonPath("$[?(@.nome=='Bolsa')].slotPadrao").value("BOLSA"))
                 .andExpect(jsonPath("$[?(@.nome=='Cinto')].slotPadrao").value("ACESSORIO"))
@@ -187,8 +227,8 @@ class CatalogoPecaIntegrationTest {
         enviar("PATCH", token, "/catalogos/cores/" + azul + "/ativo", "{\"ativo\":false}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.ativo").value(false));
 
-        consultar(token, "/catalogos/cores").andExpect(jsonPath("$.length()").value(15));
-        consultar(token, "/catalogos/cores?incluirInativos=true").andExpect(jsonPath("$.length()").value(16));
+        consultar(token, "/catalogos/cores").andExpect(jsonPath("$.length()").value(18));
+        consultar(token, "/catalogos/cores?incluirInativos=true").andExpect(jsonPath("$.length()").value(19));
         consultar(token, "/pecas/" + antiga).andExpect(jsonPath("$.corPrimariaId").value((int) azul));
         // editar a peca antiga mantendo o valor desativado e permitido
         enviar("PUT", token, "/pecas/" + antiga, "{\"nome\":\"Blusa\",\"categoriaId\":" + blusa
@@ -227,7 +267,7 @@ class CatalogoPecaIntegrationTest {
     void mangaNovaGanhaProximaOrdemAutomaticamente() throws Exception {
         String token = registrar();
         enviar("POST", token, "/catalogos/comprimentos-manga", "{\"nome\":\"Ombro a ombro\"}")
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.ordem").value(5));
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.ordem").value(6));
     }
 
     @Test

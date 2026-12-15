@@ -57,6 +57,10 @@ public class Peca {
     @Column(name = "veste_sozinha", nullable = false)
     private boolean vesteSozinha = true;
 
+    /** Calca, saia, calcado, bolsa e acessorio nao "vestem sozinhos": a pergunta nao faz sentido para eles. */
+    @Column(name = "sozinha_nao_se_aplica", nullable = false)
+    private boolean sozinhaNaoSeAplica;
+
     @Column(name = "foto_url")
     private String fotoUrl;
 
@@ -99,7 +103,9 @@ public class Peca {
         this.comprimentoMangaId = r.comprimentoMangaId();
         this.comprimentoPeca = vazioParaNulo(r.comprimentoPeca());
         this.marca = vazioParaNulo(r.marca());
-        this.vesteSozinha = r.vesteSozinha() == null || r.vesteSozinha();
+        this.sozinhaNaoSeAplica = Boolean.TRUE.equals(r.sozinhaNaoSeAplica());
+        // "nao se aplica" nunca vira "pede terceira peca": o motor so olha vesteSozinha == false
+        this.vesteSozinha = this.sozinhaNaoSeAplica || r.vesteSozinha() == null || r.vesteSozinha();
         this.fotoUrl = vazioParaNulo(r.fotoUrl());
     }
 
@@ -143,6 +149,7 @@ public class Peca {
     public String getComprimentoPeca() { return comprimentoPeca; }
     public String getMarca() { return marca; }
     public boolean isVesteSozinha() { return vesteSozinha; }
+    public boolean isSozinhaNaoSeAplica() { return sozinhaNaoSeAplica; }
     public String getFotoUrl() { return fotoUrl; }
     public boolean isDisponivel() { return disponivel; }
     public int getVezesUsada() { return vezesUsada; }

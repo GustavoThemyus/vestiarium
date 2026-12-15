@@ -26,6 +26,7 @@ public record PecaRequest(
         @Size(max = 30, message = "Comprimento com no máximo 30 caracteres") String comprimentoPeca,
         @Size(max = 80, message = "Marca com no máximo 80 caracteres") String marca,
         Boolean vesteSozinha,
+        Boolean sozinhaNaoSeAplica,
         @Size(max = 500, message = "URL da foto longa demais") String fotoUrl,
         List<Long> etiquetaIds) {
 }

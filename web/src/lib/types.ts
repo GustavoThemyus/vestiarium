@@ -76,6 +76,7 @@ export interface Peca {
   comprimentoPeca: string | null;
   marca: string | null;
   vesteSozinha: boolean;
+  sozinhaNaoSeAplica: boolean;
   fotoUrl: string | null;
   disponivel: boolean;
   vezesUsada: number;
@@ -98,6 +99,7 @@ export interface PecaCorpo {
   comprimentoPeca?: string;
   marca?: string;
   vesteSozinha?: boolean;
+  sozinhaNaoSeAplica?: boolean;
   fotoUrl?: string;
   etiquetaIds?: number[];
 }
