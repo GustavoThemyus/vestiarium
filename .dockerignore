@@ -1,0 +1,7 @@
+target/
+web/
+docs/
+.git/
+.idea/
+*.iml
+HELP.md

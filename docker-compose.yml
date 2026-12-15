@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vestiarium-db
+    environment:
+      POSTGRES_DB: vestiarium
+      POSTGRES_USER: vestiarium
+      POSTGRES_PASSWORD: vestiarium
+    ports:
+      - "5433:5432"
+    volumes:
+      - vestiarium-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vestiarium"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  vestiarium-data:

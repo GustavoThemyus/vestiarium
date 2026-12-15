@@ -1,0 +1,22 @@
+# Blueprint do Render: cria a API a partir deste repositorio. Os segredos sao preenchidos no painel.
+services:
+  - type: web
+    name: vestiarium-api
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_URL
+        sync: false # jdbc:postgresql://<host-do-neon>/<banco>?sslmode=require (conexao direta, sem pooler)
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: CORS_ORIGENS
+        sync: false # https://<seu-app>.vercel.app
+      - key: PUBLIC_URL
+        sync: false # https://vestiarium-api.onrender.com (as fotos usam esta URL)
