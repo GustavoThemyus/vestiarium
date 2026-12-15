@@ -88,6 +88,9 @@ class CatalogoPecaIntegrationTest {
         consultar(token, "/catalogos/estampas")
                 .andExpect(jsonPath("$[?(@.nome=='Lisa')]").isNotEmpty())
                 .andExpect(jsonPath("$[?(@.nome=='Mesclada')]").isNotEmpty());
+        consultar(token, "/catalogos/tecidos")
+                .andExpect(jsonPath("$[?(@.nome=='Couro legítimo')]").isNotEmpty())
+                .andExpect(jsonPath("$[?(@.nome=='Couro sintético')]").isNotEmpty());
         // "Não se enquadra" fica depois de "Longa" (a lista de manga segue a ordem dela)
         consultar(token, "/catalogos/comprimentos-manga")
                 .andExpect(jsonPath("$[0].nome").value("Sem manga"))

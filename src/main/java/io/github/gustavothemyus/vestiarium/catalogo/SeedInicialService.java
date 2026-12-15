@@ -63,7 +63,7 @@ public class SeedInicialService {
     private static final List<String> ESTAMPAS =
             List.of("Lisa", "Mesclada", "Listrada", "Xadrez", "Floral", "Poá", "Animal print", "Geométrica");
     private static final List<String> TECIDOS = List.of("Algodão", "Linho", "Jeans", "Malha", "Tricô", "Viscose",
-            "Seda", "Couro sintético", "Moletom", "Alfaiataria");
+            "Seda", "Couro legítimo", "Couro sintético", "Moletom", "Alfaiataria");
     private static final List<String> MANGAS = List.of("Sem manga", "Curta", "3/4", "Longa", "Não se enquadra");
 
     private final CatalogoRepository catalogos;
