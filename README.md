@@ -45,7 +45,7 @@ As imagens usam um guarda-roupa de demonstração, com peças desenhadas.
 
 **Geral**
 - PWA instalável no celular, em português e inglês, com tema claro e escuro.
-- Conta com e-mail e senha ou Google, e exclusão da conta pelo próprio app.
+- Conta com e-mail e senha (e com Google, quando configurado) e exclusão da conta pelo próprio app.
 
 ## Tecnologias
 
