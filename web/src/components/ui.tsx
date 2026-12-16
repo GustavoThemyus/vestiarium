@@ -253,15 +253,6 @@ export function Sheet({
   );
 }
 
-/** Nas telas internas a logo fica no meio do cabecalho, acima do titulo. */
-function LogoDoCabecalho() {
-  return (
-    <div className="flex justify-center pb-1">
-      <MarcaV className="h-6 w-auto text-vinho" />
-    </div>
-  );
-}
-
 /**
  * Cabecalho de tela. Sem `voltar` (telas raiz das abas): o V onde ficava o titulo (a esquerda), o titulo serifado no
  * meio e a acao a direita. Se a acao for larga, o titulo pode sair do centro.
@@ -272,7 +263,6 @@ export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?:
   if (voltar) {
     return (
       <header className={`sticky top-0 z-10 bg-creme/95 px-4 pb-3 backdrop-blur ${topo}`}>
-        <LogoDoCabecalho />
         <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
           <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao">
             <IconeVoltar width={22} height={22} />
