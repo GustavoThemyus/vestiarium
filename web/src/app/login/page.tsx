@@ -8,6 +8,7 @@ import { z } from "zod";
 import { api, setToken } from "@/lib/api";
 import { useToken } from "@/lib/auth";
 import { temContas } from "@/lib/contas";
+import { BotaoGoogle } from "@/components/google-login";
 import { MarcaV } from "@/components/marca";
 import { Botao, Campo, CLASSE_INPUT, Erro, mensagemDeErro } from "@/components/ui";
 
@@ -64,6 +65,16 @@ export default function Login() {
     }
   }
 
+  async function entrarComGoogle(credential: string) {
+    setErro(null);
+    try {
+      const r = await api<{ token: string }>("/auth/google", { metodo: "POST", semToken: true, corpo: { credential } });
+      setToken(r.token);
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    }
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-8 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))]">
       <div className="text-center">
@@ -105,6 +116,7 @@ export default function Login() {
         <Botao type="submit" disabled={enviando} className="mt-2">
           {enviando ? "Aguarde…" : criando ? "Criar conta" : "Entrar"}
         </Botao>
+        <BotaoGoogle aoReceber={entrarComGoogle} />
         <Botao variante="fantasma" tamanho="pequeno" onClick={() => setCriando((v) => !v)}>
           {criando ? "Já tenho conta" : "Ainda não tenho conta"}
         </Botao>

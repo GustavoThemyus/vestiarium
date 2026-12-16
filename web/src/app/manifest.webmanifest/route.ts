@@ -7,7 +7,7 @@ import type { NextRequest } from "next/server";
  */
 const TEMAS = {
   claro: { pasta: "claro", fundo: "#f8f9f3" },
-  escuro: { pasta: "escuro", fundo: "#2b060d" },
+  escuro: { pasta: "escuro", fundo: "#16030a" },
 } as const;
 
 export function GET(request: NextRequest) {

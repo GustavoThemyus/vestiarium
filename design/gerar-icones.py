@@ -1,30 +1,101 @@
 #!/usr/bin/env python3
 """
-Gera os ícones do app e a marca V a partir das duas artes em design/icones/.
+Gera os ícones do app (a partir de design/icones/novos-icones.jpg) e a marca V (a partir das artes antigas em design/icones/).
 
 Uso (precisa do Pillow):  python3 design/gerar-icones.py
 
-As artes vêm com os cantos arredondados em branco; para ícone de app o quadrado tem de ir até a borda
-(o Android e o iOS aplicam a própria máscara). O script pinta os cantos com a cor de fundo.
+Para ícone de app o quadrado tem de ir até a borda (o Android e o iOS aplicam a própria máscara), então o
+script leva o fundo até os cantos. No ícone escuro, o fundo é refeito mais escuro e os traços claros são afinados.
 Saídas: web/public/icones/{claro,escuro}/*.png, web/public/logo-completa.png, web/src/components/marca-dados.ts\ne web/src/app/favicon.ico.
 """
+import math
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
+# arte antiga (2000x2000): ainda é a fonte do V e da logo completa dentro do app
 ARTES = {"claro": RAIZ / "design/icones/icone-claro.jpg", "escuro": RAIZ / "design/icones/icone-escuro.jpg"}
-FUNDO = {"claro": (0xF8, 0xF9, 0xF3), "escuro": (0x2B, 0x06, 0x0D)}
-CANTO = 460  # lado do quadrado de canto que contém só o arredondado branco (medido: o arco começa em ~130 na diagonal)
+# arte nova dos ícones: as duas versões lado a lado numa imagem 1600x900 (ícone de ~572 px, com sombra e cantos arredondados)
+ARTE_NOVA = RAIZ / "design/icones/novos-icones.jpg"
+CAIXA_NOVA = {"claro": (114, 163, 686, 735), "escuro": (914, 163, 1486, 735)}
 SAIDA = RAIZ / "web/public/icones"
 
+# Ajustes pedidos para o ícone escuro (sobre a arte nova): fundo de vinho bem mais escuro e traços de luz mais finos
+FUNDO_ESCURO_CENTRO = (52, 7, 19)   # a arte tinha ~ (75, 13, 28) no alto
+FUNDO_ESCURO_BORDA = (22, 2, 8)     # e ~ (48, 7, 15) embaixo
+AFINAR_PX = 1.5                     # quanto cada traço claro perde de cada lado, em pixels da arte (traço original: ~21 px)
+BRILHO_DA_BORDA = (255, 251, 245)
+SS = 2                              # trabalha com o dobro da resolução e reduz no fim
+LADO = 572 * SS
 
-def quadrado(tema: str) -> Image.Image:
-    im = Image.open(ARTES[tema]).convert("RGB")
-    d = ImageDraw.Draw(im)
-    w, h = im.size
-    for x0, y0 in ((0, 0), (w - CANTO, 0), (0, h - CANTO), (w - CANTO, h - CANTO)):
-        d.rectangle((x0, y0, x0 + CANTO - 1, y0 + CANTO - 1), fill=FUNDO[tema])
-    return im
+
+def _recortar(tema: str) -> Image.Image:
+    im = Image.open(ARTE_NOVA).convert("RGB").crop(CAIXA_NOVA[tema])
+    return im.resize((LADO, LADO), Image.LANCZOS)
+
+
+def _limitar(v):
+    return max(0, min(255, round(v)))
+
+
+def _erodir(alfa: Image.Image, px: float, sigma: float = 2.5) -> Image.Image:
+    """Encolhe a forma `px` pixels (da arte) em todas as direções, com borda suave.
+    Borra e corta no nível em que a borda de uma reta recua `px`: o contorno recua igual para qualquer ângulo."""
+    e = px * SS
+    nivel = 0.5 * (1 + math.erf(e / (sigma * SS * math.sqrt(2))))
+    centro, meia = nivel * 255, 0.06 * 255
+    borrada = alfa.filter(ImageFilter.GaussianBlur(sigma * SS))
+    return borrada.point(lambda v: _limitar((v - (centro - meia)) * 255 / (2 * meia)))
+
+
+def _fundo_escuro() -> Image.Image:
+    """Fundo de vinho bem escuro: mais claro no alto e no meio, quase preto nas bordas (como na arte, só mais fundo)."""
+    base = Image.new("RGB", (LADO, LADO), FUNDO_ESCURO_BORDA)
+    brilho = Image.new("RGB", (LADO, LADO), FUNDO_ESCURO_CENTRO)
+    raio = Image.radial_gradient("L").resize((int(LADO * 1.7), int(LADO * 1.7)), Image.LANCZOS)  # 0 no centro, 255 na borda
+    mascara = Image.new("L", (LADO, LADO), 0)
+    mascara.paste(raio.point(lambda v: _limitar(255 * (1 - v / 255) ** 1.5)), (int(LADO * 0.5 - LADO * 0.85), int(LADO * 0.22 - LADO * 0.85)))
+    return Image.composite(brilho, base, mascara)
+
+
+def _glifo_escuro():
+    """Separa o desenho claro (cabide, aro e V) do fundo e afina os traços. Devolve (cores, alfa, brilho da borda)."""
+    arte = _recortar("escuro")
+    lum = arte.convert("L")
+    alfa = lum.point(lambda v: _limitar((v - 60) * 255 / 70))
+    # o que fica perto da borda do ícone é aro/sombra da própria arte, nunca desenho
+    seguro = Image.new("L", (LADO, LADO), 0)
+    ImageDraw.Draw(seguro).rounded_rectangle((14 * SS, 14 * SS, LADO - 14 * SS, LADO - 14 * SS), radius=120 * SS, fill=255)
+    alfa = ImageChops.multiply(alfa, seguro)
+    fino = _erodir(alfa, AFINAR_PX)
+    # a arte tinha um fio de luz na borda do traço; o fio é refeito na borda nova, também fino
+    interno = _erodir(fino, 1.6)
+    fio = ImageChops.subtract(fino, interno).point(lambda v: _limitar(v * 0.65))
+    cores = Image.composite(Image.new("RGB", (LADO, LADO), BRILHO_DA_BORDA), arte, fio)
+    return cores, fino
+
+
+def _escuro(escala: float = 1.0) -> Image.Image:
+    cores, alfa = _glifo_escuro()
+    fundo = _fundo_escuro()
+    if escala != 1.0:  # versão "maskable": o desenho encolhe e o fundo continua cobrindo tudo
+        lado = round(LADO * escala)
+        off = ((LADO - lado) // 2,) * 2
+        c2 = Image.new("RGB", (LADO, LADO), FUNDO_ESCURO_BORDA)
+        a2 = Image.new("L", (LADO, LADO), 0)
+        c2.paste(cores.resize((lado, lado), Image.LANCZOS), off)
+        a2.paste(alfa.resize((lado, lado), Image.LANCZOS), off)
+        cores, alfa = c2, a2
+    return Image.composite(cores, fundo, alfa)
+
+
+def _claro() -> Image.Image:
+    """A arte clara já tem fundo liso; só preciso levar a cor até os cantos (o recorte traz sombra e o fundo da página)."""
+    im = _recortar("claro")
+    face = im.getpixel((60 * SS, 60 * SS))
+    dentro = Image.new("L", (LADO, LADO), 0)
+    ImageDraw.Draw(dentro).rounded_rectangle((0, 0, LADO - 1, LADO - 1), radius=150 * SS, fill=255)
+    return Image.composite(im, Image.new("RGB", (LADO, LADO), face), dentro)
 
 
 def mascaravel(im: Image.Image, lado: int, escala: float, fundo) -> Image.Image:
@@ -36,17 +107,20 @@ def mascaravel(im: Image.Image, lado: int, escala: float, fundo) -> Image.Image:
 
 
 def icones():
-    for tema in ARTES:
-        im = quadrado(tema)
+    claro, escuro = _claro(), _escuro()
+    for tema, im in (("claro", claro), ("escuro", escuro)):
         pasta = SAIDA / tema
         pasta.mkdir(parents=True, exist_ok=True)
         for lado in (192, 512):
             im.resize((lado, lado), Image.LANCZOS).save(pasta / f"icon-{lado}.png", optimize=True)
-        mascaravel(im, 512, 0.84, FUNDO[tema]).save(pasta / "icon-maskable-512.png", optimize=True)
         im.resize((180, 180), Image.LANCZOS).save(pasta / "apple-180.png", optimize=True)
+    face = claro.getpixel((8, 8))
+    mascaravel(claro, 512, 0.84, face).save(SAIDA / "claro/icon-maskable-512.png", optimize=True)
+    _escuro(0.84).resize((512, 512), Image.LANCZOS).save(SAIDA / "escuro/icon-maskable-512.png", optimize=True)
     # favicon: o claro, em vários tamanhos
     # RGBA: o Next recusa .ico com PNG sem canal alfa
-    quadrado("claro").convert("RGBA").save(RAIZ / "web/src/app/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    claro.resize((256, 256), Image.LANCZOS).convert("RGBA").save(RAIZ / "web/src/app/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    print("ícones: fundo escuro", FUNDO_ESCURO_CENTRO, "->", FUNDO_ESCURO_BORDA, "| traço afinado em", AFINAR_PX, "px por lado")
 
 
 PREENCHER_MIOLO = True  # True: V todo cheio (triângulo de cabeça pra baixo, sem buracos). False: mantém o vão interno.

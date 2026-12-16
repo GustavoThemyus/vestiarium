@@ -267,4 +267,7 @@ export interface Conta {
   nome: string;
   email: string;
   fotoUrl: string | null;
+  /** falso = conta criada pelo Google que ainda não definiu uma senha */
+  temSenha: boolean;
+  google: boolean;
 }

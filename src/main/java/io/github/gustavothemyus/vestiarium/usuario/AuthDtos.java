@@ -16,5 +16,9 @@ public final class AuthDtos {
             @NotBlank(message = "Informe o e-mail") String email,
             @NotBlank(message = "Informe a senha") String senha) {}
 
+    public record GoogleRequest(@NotBlank(message = "Falta o token do Google") String credential) {}
+
+    public record GoogleConfigResposta(String clientId) {}
+
     public record TokenResposta(String token, String tipo, long expiraEmSegundos) {}
 }

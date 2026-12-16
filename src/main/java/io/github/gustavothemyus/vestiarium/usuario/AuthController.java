@@ -25,4 +25,15 @@ public class AuthController {
     public TokenResposta login(@Valid @RequestBody LoginRequest req) {
         return service.login(req);
     }
+
+    @PostMapping("/google")
+    public TokenResposta google(@Valid @RequestBody GoogleRequest req) {
+        return service.entrarComGoogle(req.credential());
+    }
+
+    /** O front pergunta aqui se o login com Google existe e qual e o ID do cliente (publico). */
+    @GetMapping("/google/config")
+    public GoogleConfigResposta googleConfig() {
+        return service.configGoogle();
+    }
 }

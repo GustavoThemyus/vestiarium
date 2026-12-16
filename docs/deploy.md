@@ -63,3 +63,15 @@ Abra o app no celular, crie a conta, cadastre uma peça com foto e use **Adicion
   reative em Actions → Manter API acordada → Enable workflow.
 - Para trocar a chave do JWT, mude `JWT_SECRET`: todo mundo precisa entrar de novo.
 - Backup: o Neon gratuito guarda 6 horas de histórico. Para um backup seu, `pg_dump` com a string de conexão.
+
+## Login com Google (opcional)
+
+O botão "Continuar com Google" só aparece quando o servidor tem o ID do cliente do Google. Sem ele, o app funciona só com e-mail e senha. O ID do cliente é público (não é senha) e não há segredo para guardar: o servidor confere a assinatura do token com as chaves públicas do Google.
+
+1. Abra <https://console.cloud.google.com/> com a conta Google que será a dona do app e crie um projeto (por exemplo, "Vestiarium").
+2. Menu **APIs e serviços → Tela de permissão OAuth** (ou **Google Auth Platform → Branding**). Tipo de usuário: **Externo**. Preencha o nome do app, o e-mail de suporte e o e-mail do desenvolvedor. Em **Publicar app**, mude de "Em teste" para **Em produção**, senão só os e-mails cadastrados como testadores conseguem entrar. Com os escopos padrão (e-mail, perfil e openid) o Google não pede revisão.
+3. **APIs e serviços → Credenciais → Criar credenciais → ID do cliente OAuth**. Tipo: **Aplicativo da Web**. Em **Origens JavaScript autorizadas** coloque `https://vestiarium.vercel.app` (e `http://localhost:3000` para testar na sua máquina). Não precisa de URI de redirecionamento. Crie e copie o **ID do cliente** (termina em `.apps.googleusercontent.com`).
+4. No Render, abra o serviço da API → **Environment** → adicione `GOOGLE_CLIENT_ID` com esse valor → **Save Changes** (o Render reinicia sozinho).
+5. Confira: `curl https://vestiarium-api.onrender.com/auth/google/config` deve devolver `{"clientId":"...apps.googleusercontent.com"}` e o botão aparece na tela de login.
+
+Como funciona: quem entra pelo Google com um e-mail já cadastrado cai na mesma conta (o Google confirma o e-mail). Quem é novo ganha uma conta com os catálogos iniciais e, em **Mais → Conta**, pode definir uma senha para também entrar por e-mail e senha.

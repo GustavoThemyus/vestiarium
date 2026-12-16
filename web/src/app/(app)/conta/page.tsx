@@ -35,7 +35,7 @@ export default function Conta() {
           <>
             <Foto nome={conta.data.nome} fotoUrl={conta.data.fotoUrl} />
             <Nome nomeAtual={conta.data.nome} email={conta.data.email} />
-            <Senha />
+            <Senha temSenha={conta.data.temSenha} google={conta.data.google} />
             <section className="flex flex-col gap-3">
               <Botao variante="secundario" onClick={() => router.push("/contas")}>
                 Trocar de conta
@@ -139,7 +139,7 @@ function Nome({ nomeAtual, email }: { nomeAtual: string; email: string }) {
   );
 }
 
-function Senha() {
+function Senha({ temSenha, google }: { temSenha: boolean; google: boolean }) {
   const trocar = useTrocarSenha();
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
@@ -151,7 +151,7 @@ function Senha() {
     setErro(null);
     setFeito(false);
     try {
-      await trocar.mutateAsync({ senhaAtual: atual, novaSenha: nova });
+      await trocar.mutateAsync({ senhaAtual: temSenha ? atual : undefined, novaSenha: nova });
       setAtual("");
       setNova("");
       setFeito(true);
@@ -162,17 +162,26 @@ function Senha() {
 
   return (
     <form onSubmit={salvar} className={`${CLASSE_CARTAO} flex flex-col gap-4 px-5 py-5`}>
-      <h2 className="titulo-serif text-xl">Trocar senha</h2>
-      <Campo rotulo="Senha atual">
-        <input type="password" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" className={CLASSE_INPUT} />
-      </Campo>
+      <h2 className="titulo-serif text-xl">{temSenha ? "Trocar senha" : "Definir senha"}</h2>
+      {google && (
+        <p className="text-sm leading-relaxed text-tinta/60">
+          {temSenha
+            ? "Esta conta também entra com o Google."
+            : "Você entrou com o Google e ainda não tem senha. Defina uma se quiser entrar também com e-mail e senha."}
+        </p>
+      )}
+      {temSenha && (
+        <Campo rotulo="Senha atual">
+          <input type="password" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" className={CLASSE_INPUT} />
+        </Campo>
+      )}
       <Campo rotulo="Nova senha (mínimo 8 caracteres)">
         <input type="password" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" className={CLASSE_INPUT} />
       </Campo>
       {erro && <Erro mensagem={erro} />}
-      {feito && <p className="text-sm text-tinta/60">Senha trocada.</p>}
-      <Botao type="submit" variante="secundario" disabled={trocar.isPending || !atual || nova.length < 8}>
-        {trocar.isPending ? "Salvando…" : "Trocar senha"}
+      {feito && <p className="text-sm text-tinta/60">Senha salva.</p>}
+      <Botao type="submit" variante="secundario" disabled={trocar.isPending || (temSenha && !atual) || nova.length < 8}>
+        {trocar.isPending ? "Salvando…" : temSenha ? "Trocar senha" : "Definir senha"}
       </Botao>
     </form>
   );

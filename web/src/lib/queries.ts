@@ -130,7 +130,7 @@ export function useRenomearConta() {
 
 export function useTrocarSenha() {
   return useMutation({
-    mutationFn: (corpo: { senhaAtual: string; novaSenha: string }) =>
+    mutationFn: (corpo: { senhaAtual?: string; novaSenha: string }) =>
       api<void>("/conta/senha", { metodo: "PUT", corpo }),
   });
 }

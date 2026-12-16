@@ -38,7 +38,7 @@ public class ContaService {
     @Transactional
     public void trocarSenha(Long usuarioId, String senhaAtual, String novaSenha) {
         Usuario u = buscar(usuarioId);
-        if (!encoder.matches(senhaAtual, u.getSenhaHash())) {
+        if (u.isSenhaDefinida() && (senhaAtual == null || !encoder.matches(senhaAtual, u.getSenhaHash()))) {
             throw new NegocioException(HttpStatus.BAD_REQUEST, "SENHA_ATUAL_INCORRETA",
                     "A senha atual não confere", "senhaAtual");
         }
