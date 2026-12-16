@@ -78,7 +78,10 @@ textarea {
    line, equal on all four sides, with a minimal outward halo
  */
 :root {
-  --bar: calc(env(safe-area-inset-bottom) + 5rem);
+  /* Gap under the tab bar, close to the 0.75rem at its sides. Installed on an iPhone the safe area is 2.125rem, and
+     taking 1.25rem off leaves the bar just above the home indicator. */
+  --bar-gap: max(0.75rem, env(safe-area-inset-bottom) - 1.25rem);
+  --bar: calc(var(--bar-gap) + 5rem);
 }
 
 .glass {
