@@ -125,7 +125,7 @@ export function Campo({ rotulo, erro, children }: { rotulo: string; erro?: strin
 }
 
 export const CLASSE_INPUT =
-  "h-14 w-full rounded-2xl border border-borda bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
+  "h-14 w-full rounded-2xl border border-borda bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho focus:ring-1 focus:ring-vinho";
 
 /** Superficie padrao: cartao branco grande com a borda dos cards (.vidro). */
 export const CLASSE_CARTAO = "vidro rounded-3xl bg-cartao";
@@ -253,7 +253,7 @@ export function Sheet({
   );
 }
 
-/** A logo fica sempre no meio do cabecalho, acima do titulo. */
+/** Nas telas internas a logo fica no meio do cabecalho, acima do titulo. */
 function LogoDoCabecalho() {
   return (
     <div className="flex justify-center pb-1">
@@ -263,7 +263,8 @@ function LogoDoCabecalho() {
 }
 
 /**
- * Cabecalho de tela, com a logo no meio. Sem `voltar`: titulo grande serifado a esquerda (telas raiz das abas).
+ * Cabecalho de tela. Sem `voltar` (telas raiz das abas): o V onde ficava o titulo (a esquerda), o titulo serifado no
+ * meio e a acao a direita. Se a acao for larga, o titulo pode sair do centro.
  * Com `voltar`: botao circular, titulo pequeno centralizado (telas internas).
  */
 export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?: ReactNode; voltar?: string }) {
@@ -284,10 +285,12 @@ export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?:
   }
   return (
     <header className={`sticky top-0 z-10 bg-creme/95 px-5 pb-3 backdrop-blur ${topo}`}>
-      <LogoDoCabecalho />
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="titulo-serif min-w-0 truncate text-[1.75rem] leading-tight">{titulo}</h1>
-        {acao}
+      <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="flex justify-start">
+          <MarcaV className="h-6 w-auto text-vinho" />
+        </div>
+        <h1 className="titulo-serif truncate text-center text-[1.5rem] leading-tight">{titulo}</h1>
+        <div className="flex justify-end">{acao}</div>
       </div>
     </header>
   );

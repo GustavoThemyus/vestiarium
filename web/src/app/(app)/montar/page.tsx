@@ -298,10 +298,10 @@ function Tela() {
         titulo="Montar"
         acao={
           <div className="flex gap-2">
-            <Link href="/looks" className="flex h-11 items-center rounded-full border border-borda bg-cartao px-5 text-sm">
+            <Link href="/looks" className="flex h-11 items-center whitespace-nowrap rounded-full border border-borda bg-cartao px-4 text-sm">
               Meus looks
             </Link>
-            <Link href="/sugerir" className="flex h-11 items-center rounded-full bg-vinho px-5 text-sm font-medium text-sobre-vinho">
+            <Link href="/sugerir" className="flex h-11 items-center whitespace-nowrap rounded-full bg-vinho px-4 text-sm font-medium text-sobre-vinho">
               Sugerir
             </Link>
           </div>

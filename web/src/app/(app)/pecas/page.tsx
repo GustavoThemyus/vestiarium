@@ -89,7 +89,7 @@ function Grade() {
             type="search"
             defaultValue={filtro.busca ?? ""}
             placeholder="Buscar por nome ou etiqueta"
-            className="h-12 w-full rounded-full border border-borda bg-cartao pl-12 pr-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho"
+            className="h-12 w-full rounded-full border border-borda bg-cartao pl-12 pr-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho focus:ring-1 focus:ring-vinho"
           />
         </form>
 
