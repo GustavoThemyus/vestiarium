@@ -34,7 +34,7 @@ export default function Aparencia() {
                   role="radio"
                   aria-checked={ativo}
                   onClick={() => salvarTema(t.valor)}
-                  className={`flex min-h-16 items-center gap-3 rounded-2xl border-2 px-4 text-left transition-colors ${classeOpcao(ativo)}`}
+                  className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${classeOpcao(ativo)}`}
                 >
                   <span className="flex flex-1 flex-col">
                     <span className="text-[15px] font-medium">{t.rotulo}</span>
@@ -59,7 +59,7 @@ export default function Aparencia() {
                   role="radio"
                   aria-checked={ativo}
                   onClick={() => salvarIcone(i.valor)}
-                  className={`relative flex flex-col items-center gap-2 rounded-2xl border-2 p-4 transition-colors ${classeOpcao(ativo)}`}
+                  className={`relative flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors ${classeOpcao(ativo)}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -67,7 +67,7 @@ export default function Aparencia() {
                     alt=""
                     width={96}
                     height={96}
-                    className="h-24 w-24 rounded-[1.4rem] border-2 border-borda"
+                    className="h-24 w-24 rounded-[1.4rem] border border-borda"
                   />
                   <span className="text-[15px]">{i.rotulo}</span>
                   <IndicadorRadio ativo={ativo} className="absolute right-2.5 top-2.5" />

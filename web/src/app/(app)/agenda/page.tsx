@@ -45,7 +45,7 @@ function Dia({ dia, onEscolher }: { dia: AgendaDia; onEscolher: () => void }) {
           </button>
         </>
       ) : (
-        <button type="button" onClick={onEscolher} className="flex h-16 flex-1 items-center justify-center rounded-2xl border-2 border-dashed border-borda text-sm text-tinta/60">
+        <button type="button" onClick={onEscolher} className="flex h-16 flex-1 items-center justify-center rounded-2xl border border-dashed border-borda text-sm text-tinta/60">
           Dia livre · escolher look
         </button>
       )}

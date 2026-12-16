@@ -10,8 +10,8 @@ type Tamanho = "normal" | "pequeno";
 
 const VARIANTES: Record<Variante, string> = {
   primario: "bg-vinho text-sobre-vinho active:bg-vinho-escuro disabled:opacity-50",
-  secundario: "border-2 border-borda bg-cartao text-tinta active:bg-linha/40 disabled:opacity-50",
-  perigo: "border-2 border-red-300 dark:border-red-800 bg-cartao text-red-700 dark:text-red-300 active:bg-red-50 dark:active:bg-red-950/50 disabled:opacity-50",
+  secundario: "border border-borda bg-cartao text-tinta active:bg-linha/40 disabled:opacity-50",
+  perigo: "border border-red-300 dark:border-red-800 bg-cartao text-red-700 dark:text-red-300 active:bg-red-50 dark:active:bg-red-950/50 disabled:opacity-50",
   fantasma: "text-vinho active:bg-linha/50 disabled:opacity-50",
 };
 
@@ -49,7 +49,7 @@ export function Chip({
 }) {
   const base = ativo ? "border-vinho bg-vinho text-sobre-vinho" : "border-borda bg-cartao text-tinta";
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-full border-2 transition-colors ${base}`}>
+    <span className={`inline-flex shrink-0 items-center rounded-full border transition-colors ${base}`}>
       <button type="button" onClick={onClick} className={`h-10 text-sm ${onRemover ? "pl-4 pr-2" : "px-4"}`}>
         {children}
       </button>
@@ -79,7 +79,7 @@ export function IndicadorRadio({ ativo, className = "" }: { ativo: boolean; clas
 /** Classes de uma opção de escolha única: marcada = borda forte de vinho e fundo do cartão; as outras, preenchidas e sem borda. */
 export function classeOpcao(ativa: boolean) {
   return ativa
-    ? "border-vinho bg-cartao text-tinta"
+    ? "border-vinho bg-cartao ring-1 ring-vinho text-tinta"
     : "border-transparent bg-linha/60 text-tinta/70";
 }
 
@@ -125,7 +125,7 @@ export function Campo({ rotulo, erro, children }: { rotulo: string; erro?: strin
 }
 
 export const CLASSE_INPUT =
-  "h-14 w-full rounded-2xl border-2 border-borda bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
+  "h-14 w-full rounded-2xl border border-borda bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
 
 /** Superficie padrao: cartao branco grande com a borda dos cards (.vidro). */
 export const CLASSE_CARTAO = "vidro rounded-3xl bg-cartao";

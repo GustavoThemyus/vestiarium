@@ -73,7 +73,7 @@ textarea {
   font: inherit;
 }
 
-/* Borda dos cards: a mesma do botão "Add to calendar" da referência. Fio de 2px azul-acinzentado e translúcido,
+/* Borda dos cards: a mesma do botão "Add to calendar" da referência. Fio de ~1,25px azul-acinzentado e translúcido,
    igual nos quatro lados, com um halo mínimo para fora */
 .vidro {
   position: relative;
@@ -84,7 +84,7 @@ textarea {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 2px solid rgb(113 162 178 / 0.22);
+  border: 1.25px solid rgb(113 162 178 / 0.2);
   pointer-events: none;
 }
 .dark .vidro {

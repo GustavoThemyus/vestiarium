@@ -63,7 +63,7 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
               key={n}
               type="button"
               onClick={() => setFormalidade(n)}
-              className={`h-12 flex-1 rounded-full border-2 ${
+              className={`h-12 flex-1 rounded-full border ${
                 formalidade === n ? "border-vinho bg-vinho text-sobre-vinho" : "border-borda bg-cartao"
               }`}
             >
@@ -80,7 +80,7 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
               key={a}
               type="button"
               onClick={() => setAmbiente(a)}
-              className={`h-12 flex-1 rounded-full border-2 ${
+              className={`h-12 flex-1 rounded-full border ${
                 ambiente === a ? "border-vinho bg-vinho text-sobre-vinho" : "border-borda bg-cartao"
               }`}
             >
