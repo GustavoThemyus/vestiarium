@@ -82,21 +82,22 @@ textarea {
   mask: url("/logo-completa.png") center / contain no-repeat;
 }
 
-/* Borda de vidro: um fio de 1px igual em todos os lados, com sombra bem leve */
+/* Borda dos cards: a mesma do botão "Add to calendar" da referência. Fio de ~1,25px azul-acinzentado e translúcido,
+   igual nos quatro lados, com um halo mínimo para fora */
 .vidro {
   position: relative;
-  box-shadow: 0 4px 10px -8px rgb(63 7 20 / 0.14);
+  box-shadow: 0 0 4px rgb(113 162 178 / 0.1);
 }
 .vidro::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1px solid rgb(63 7 20 / 0.14);
+  border: 1.25px solid rgb(113 162 178 / 0.2);
   pointer-events: none;
 }
 .dark .vidro {
-  box-shadow: 0 10px 24px -16px rgb(0 0 0 / 0.8);
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.5);
 }
 .dark .vidro::before {
   border-color: rgb(255 255 255 / 0.14);

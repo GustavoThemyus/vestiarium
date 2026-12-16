@@ -111,7 +111,7 @@ export default function Agenda() {
                     type="button"
                     disabled={agendar.isPending}
                     onClick={() => escolher(l.id)}
-                    className="flex w-full items-center gap-3 rounded-3xl bg-cartao p-3 text-left disabled:opacity-60"
+                    className="vidro flex w-full items-center gap-3 rounded-3xl bg-cartao p-3 text-left disabled:opacity-60"
                   >
                     <div className="w-16 shrink-0 rounded-2xl bg-creme p-1">
                       <Colagem itens={l.itens} />

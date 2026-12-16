@@ -11,7 +11,7 @@ export function LookCard({ look }: { look: Look }) {
   const ocasioes = useOcasioes(true);
   const nomes = look.ocasiaoIds.map((id) => ocasioes.data?.find((o) => o.id === id)?.nome).filter(Boolean);
   return (
-    <Link href={`/looks/${look.id}`} className="block rounded-3xl bg-cartao p-2 active:opacity-80">
+    <Link href={`/looks/${look.id}`} className="vidro block rounded-3xl bg-cartao p-2 active:opacity-80">
       <div className="rounded-[1.25rem] bg-creme p-2">
         <Colagem itens={look.itens} />
       </div>

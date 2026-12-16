@@ -88,7 +88,7 @@ export default function DetalhePeca() {
     <>
       <CabecalhoTela titulo={nome(categorias.data, p.categoriaId) ?? "Peça"} voltar="/pecas" />
       <div className="flex flex-col gap-5 px-5 py-2">
-        <div className="rounded-3xl bg-cartao p-2">
+        <div className="vidro rounded-3xl bg-cartao p-2">
           <div
             className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[1.25rem] ring-1 ring-inset ring-black/10"
             style={{ backgroundColor: p.fotoUrl ? undefined : (corPrimaria?.hex ?? "#e7ded4") }}
@@ -117,7 +117,7 @@ export default function DetalhePeca() {
           </Botao>
         </div>
 
-        <dl className="rounded-3xl bg-cartao px-5 py-1">
+        <dl className="vidro rounded-3xl bg-cartao px-5 py-1">
           <Linha rotulo="Posição no look" valor={SLOT_ROTULO[p.slot]} />
           <Linha rotulo="Categoria" valor={nome(categorias.data, p.categoriaId)} />
           <Linha rotulo="Cor principal" valor={nome(cores.data, p.corPrimariaId)} />

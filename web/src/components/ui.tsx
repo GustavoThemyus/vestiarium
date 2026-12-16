@@ -127,8 +127,8 @@ export function Campo({ rotulo, erro, children }: { rotulo: string; erro?: strin
 export const CLASSE_INPUT =
   "h-14 w-full rounded-2xl border border-borda bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
 
-/** Superficie padrao: cartao branco grande, sem borda. */
-export const CLASSE_CARTAO = "rounded-3xl bg-cartao";
+/** Superficie padrao: cartao branco grande com a borda dos cards (.vidro). */
+export const CLASSE_CARTAO = "vidro rounded-3xl bg-cartao";
 
 export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
   return (

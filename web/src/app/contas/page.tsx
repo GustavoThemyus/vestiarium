@@ -38,7 +38,7 @@ export default function EscolherConta() {
         <h1 className="titulo-serif text-3xl">Escolha uma conta</h1>
       </div>
 
-      <ul className="overflow-hidden rounded-3xl bg-cartao">
+      <ul className="vidro overflow-hidden rounded-3xl bg-cartao">
         {contas.map((c) => (
           <li key={c.id} className="flex items-center border-b border-linha/70 last:border-0">
             <button type="button" onClick={() => entrar(c)} className="flex min-h-[4.75rem] min-w-0 flex-1 items-center gap-4 py-3 pl-5 text-left active:bg-creme">
