@@ -1,5 +1,5 @@
 # Mantém a API do Render acordada durante o dia, para a primeira abertura do app não esperar ~50 s.
-# Chama só /saude, que não acessa o banco: o Neon continua suspendendo sozinho (poupa as horas gratuitas).
+# Chama só /health, que não acessa o banco: o Neon continua suspendendo sozinho (poupa as horas gratuitas).
 # Horário: 06h às 23h50 de Brasília (UTC-3), a cada 10 minutos. De madrugada a API hiberna de propósito.
 # Observação: o GitHub pausa workflows agendados de repositório público após 60 dias sem nenhum commit.
 name: Manter API acordada
@@ -16,5 +16,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Chamar /saude
-        run: curl -fsS --max-time 90 --retry 2 --retry-delay 10 https://vestiarium-api.onrender.com/saude
+      - name: Chamar /health
+        run: curl -fsS --max-time 90 --retry 2 --retry-delay 10 https://vestiarium-api.onrender.com/health

@@ -1,6 +1,6 @@
 package io.github.gustavothemyus.vestiarium.look;
 
-import io.github.gustavothemyus.vestiarium.peca.Slot;
+import io.github.gustavothemyus.vestiarium.piece.Slot;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -14,10 +14,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class LookRepository {
 
-    public record LookLinha(Long id, String nome, boolean favorito, boolean incompleto, LocalDateTime criadoEm) {
+    public record LookRow(Long id, String name, boolean favorite, boolean incomplete, LocalDateTime createdOn) {
     }
 
-    public record ItemLinha(Long lookId, Long pecaId, Slot slot) {
+    public record ItemRow(Long lookId, Long pieceId, Slot slot) {
     }
 
     private final JdbcClient jdbc;
@@ -26,105 +26,105 @@ public class LookRepository {
         this.jdbc = jdbc;
     }
 
-    private static LookLinha linha(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
-        return new LookLinha(rs.getLong("id"), rs.getString("nome"), rs.getBoolean("favorito"),
+    private static LookRow row(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
+        return new LookRow(rs.getLong("id"), rs.getString("nome"), rs.getBoolean("favorito"),
                 rs.getBoolean("incompleto"), rs.getTimestamp("criado_em").toLocalDateTime());
     }
 
-    public Long inserir(Long usuarioId, String nome) {
+    public Long insert(Long userId, String name) {
         return jdbc.sql("INSERT INTO look (usuario_id, nome) VALUES (:u, :n) RETURNING id")
-                .param("u", usuarioId).param("n", nome).query(Long.class).single();
+                .param("u", userId).param("n", name).query(Long.class).single();
     }
 
     /** Editar com uma composicao valida tira o look do estado "incompleto" (RN-26). */
-    public int atualizar(Long usuarioId, Long id, String nome) {
+    public int update(Long userId, Long id, String name) {
         return jdbc.sql("UPDATE look SET nome = :n, incompleto = FALSE WHERE usuario_id = :u AND id = :id")
-                .param("n", nome).param("u", usuarioId).param("id", id).update();
+                .param("n", name).param("u", userId).param("id", id).update();
     }
 
-    public Optional<LookLinha> buscar(Long usuarioId, Long id) {
+    public Optional<LookRow> find(Long userId, Long id) {
         return jdbc.sql("SELECT * FROM look WHERE usuario_id = :u AND id = :id")
-                .param("u", usuarioId).param("id", id).query(LookRepository::linha).optional();
+                .param("u", userId).param("id", id).query(LookRepository::row).optional();
     }
 
-    public List<LookLinha> listar(Long usuarioId, boolean somenteFavoritos) {
-        return jdbc.sql("SELECT * FROM look WHERE usuario_id = :u" + (somenteFavoritos ? " AND favorito" : "")
+    public List<LookRow> list(Long userId, boolean favoritesOnly) {
+        return jdbc.sql("SELECT * FROM look WHERE usuario_id = :u" + (favoritesOnly ? " AND favorito" : "")
                         + " ORDER BY id DESC")
-                .param("u", usuarioId).query(LookRepository::linha).list();
+                .param("u", userId).query(LookRepository::row).list();
     }
 
-    public List<LookLinha> buscarVarios(Long usuarioId, Collection<Long> ids) {
+    public List<LookRow> findMany(Long userId, Collection<Long> ids) {
         if (ids.isEmpty()) {
             return List.of();
         }
         return jdbc.sql("SELECT * FROM look WHERE usuario_id = :u AND id IN (:ids)")
-                .param("u", usuarioId).param("ids", ids).query(LookRepository::linha).list();
+                .param("u", userId).param("ids", ids).query(LookRepository::row).list();
     }
 
-    public int definirFavorito(Long usuarioId, Long id, boolean favorito) {
+    public int setFavorite(Long userId, Long id, boolean favorite) {
         return jdbc.sql("UPDATE look SET favorito = :f WHERE usuario_id = :u AND id = :id")
-                .param("f", favorito).param("u", usuarioId).param("id", id).update();
+                .param("f", favorite).param("u", userId).param("id", id).update();
     }
 
-    public int excluir(Long usuarioId, Long id) {
+    public int remove(Long userId, Long id) {
         return jdbc.sql("DELETE FROM look WHERE usuario_id = :u AND id = :id")
-                .param("u", usuarioId).param("id", id).update();
+                .param("u", userId).param("id", id).update();
     }
 
-    public void substituirItens(Long lookId, List<ItemLinha> itens) {
+    public void replaceItems(Long lookId, List<ItemRow> items) {
         jdbc.sql("DELETE FROM look_item WHERE look_id = :l").param("l", lookId).update();
-        for (ItemLinha i : itens) {
+        for (ItemRow i : items) {
             jdbc.sql("INSERT INTO look_item (look_id, peca_id, slot) VALUES (:l, :p, :s)")
-                    .param("l", lookId).param("p", i.pecaId()).param("s", i.slot().name()).update();
+                    .param("l", lookId).param("p", i.pieceId()).param("s", i.slot().name()).update();
         }
     }
 
-    public void substituirOcasioes(Long lookId, Collection<Long> ocasiaoIds) {
+    public void replaceOccasions(Long lookId, Collection<Long> occasionIds) {
         jdbc.sql("DELETE FROM look_ocasiao WHERE look_id = :l").param("l", lookId).update();
-        for (Long o : ocasiaoIds) {
+        for (Long o : occasionIds) {
             jdbc.sql("INSERT INTO look_ocasiao (look_id, ocasiao_id) VALUES (:l, :o)")
                     .param("l", lookId).param("o", o).update();
         }
     }
 
-    public List<ItemLinha> itens(Collection<Long> lookIds) {
+    public List<ItemRow> items(Collection<Long> lookIds) {
         if (lookIds.isEmpty()) {
             return List.of();
         }
         return jdbc.sql("SELECT look_id, peca_id, slot FROM look_item WHERE look_id IN (:ids) ORDER BY id")
                 .param("ids", lookIds)
-                .query((rs, i) -> new ItemLinha(rs.getLong(1), rs.getLong(2), Slot.valueOf(rs.getString(3))))
+                .query((rs, i) -> new ItemRow(rs.getLong(1), rs.getLong(2), Slot.valueOf(rs.getString(3))))
                 .list();
     }
 
-    public Map<Long, List<Long>> ocasioes(Collection<Long> lookIds) {
-        Map<Long, List<Long>> mapa = new HashMap<>();
+    public Map<Long, List<Long>> occasions(Collection<Long> lookIds) {
+        Map<Long, List<Long>> map = new HashMap<>();
         if (lookIds.isEmpty()) {
-            return mapa;
+            return map;
         }
         jdbc.sql("SELECT look_id, ocasiao_id FROM look_ocasiao WHERE look_id IN (:ids) ORDER BY ocasiao_id")
                 .param("ids", lookIds)
                 .query((rs, i) -> Map.entry(rs.getLong(1), rs.getLong(2))).list()
-                .forEach(e -> mapa.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
-        return mapa;
+                .forEach(e -> map.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue()));
+        return map;
     }
 
-    public long contarOcasioes(Long usuarioId, Collection<Long> ids) {
+    public long countOccasions(Long userId, Collection<Long> ids) {
         if (ids.isEmpty()) {
             return 0;
         }
         return jdbc.sql("SELECT count(*) FROM ocasiao WHERE usuario_id = :u AND id IN (:ids)")
-                .param("u", usuarioId).param("ids", ids).query(Long.class).single();
+                .param("u", userId).param("ids", ids).query(Long.class).single();
     }
 
     /** Looks do usuario que contem a peca (RF-08, RN-26). */
-    public List<LookLinha> looksComPeca(Long usuarioId, Long pecaId) {
+    public List<LookRow> looksWithPiece(Long userId, Long pieceId) {
         return jdbc.sql("SELECT l.* FROM look l JOIN look_item i ON i.look_id = l.id "
                         + "WHERE l.usuario_id = :u AND i.peca_id = :p ORDER BY l.id")
-                .param("u", usuarioId).param("p", pecaId).query(LookRepository::linha).list();
+                .param("u", userId).param("p", pieceId).query(LookRepository::row).list();
     }
 
-    public void marcarIncompletos(Collection<Long> lookIds) {
+    public void markIncomplete(Collection<Long> lookIds) {
         if (lookIds.isEmpty()) {
             return;
         }

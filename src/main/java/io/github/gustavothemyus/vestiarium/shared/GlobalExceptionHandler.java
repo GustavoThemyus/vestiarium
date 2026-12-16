@@ -10,36 +10,36 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(NegocioException.class)
-    ResponseEntity<ErroResposta> negocio(NegocioException e) {
+    @ExceptionHandler(BusinessException.class)
+    ResponseEntity<ErrorResponse> business(BusinessException e) {
         return ResponseEntity.status(e.getStatus())
-                .body(new ErroResposta(e.getCodigo(), e.getMessage(), e.getCampo()));
+                .body(new ErrorResponse(e.getCode(), e.getMessage(), e.getField()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<ErroResposta> corpoIlegivel(HttpMessageNotReadableException e) {
+    ResponseEntity<ErrorResponse> unreadableBody(HttpMessageNotReadableException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErroResposta("VALIDACAO", "Corpo da requisição inválido", null));
+                .body(new ErrorResponse("VALIDATION", "Corpo da requisição inválido", null));
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
-    ResponseEntity<ErroResposta> arquivoGrande(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
+    ResponseEntity<ErrorResponse> bigFile(org.springframework.web.multipart.MaxUploadSizeExceededException e) {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
-                .body(new ErroResposta("FOTO_GRANDE", "A foto passa de 1 MB", "arquivo"));
+                .body(new ErrorResponse("PHOTO_TOO_LARGE", "A foto passa de 1 MB", "file"));
     }
 
     @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
-    ResponseEntity<ErroResposta> semArquivo(org.springframework.web.multipart.support.MissingServletRequestPartException e) {
+    ResponseEntity<ErrorResponse> withoutFile(org.springframework.web.multipart.support.MissingServletRequestPartException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErroResposta("FOTO_INVALIDA", "Envie a foto da peça", "arquivo"));
+                .body(new ErrorResponse("PHOTO_INVALID", "Envie a foto da peça", "file"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ResponseEntity<ErroResposta> validacao(MethodArgumentNotValidException e) {
-        var erro = e.getBindingResult().getFieldError();
-        String campo = erro != null ? erro.getField() : null;
-        String msg = erro != null ? erro.getDefaultMessage() : "Dados inválidos";
+    ResponseEntity<ErrorResponse> validation(MethodArgumentNotValidException e) {
+        var error = e.getBindingResult().getFieldError();
+        String field = error != null ? error.getField() : null;
+        String msg = error != null ? error.getDefaultMessage() : "Dados inválidos";
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErroResposta("VALIDACAO", msg, campo));
+                .body(new ErrorResponse("VALIDATION", msg, field));
     }
 }

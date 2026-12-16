@@ -14,40 +14,40 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtService {
 
-    private final SecretKey chave;
-    private final Duration expiracao;
+    private final SecretKey key;
+    private final Duration expiry;
 
     public JwtService(@Value("${vestiarium.jwt.secret}") String secret,
-                      @Value("${vestiarium.jwt.expiracao-minutos}") long minutos) {
+                      @Value("${vestiarium.jwt.expiry-minutes}") long minutes) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
             throw new IllegalStateException("vestiarium.jwt.secret precisa ter ao menos 32 caracteres");
         }
-        this.chave = Keys.hmacShaKeyFor(bytes);
-        this.expiracao = Duration.ofMinutes(minutos);
+        this.key = Keys.hmacShaKeyFor(bytes);
+        this.expiry = Duration.ofMinutes(minutes);
     }
 
-    public String gerar(Long usuarioId) {
-        Date agora = new Date();
+    public String generate(Long userId) {
+        Date now = new Date();
         return Jwts.builder()
-                .subject(String.valueOf(usuarioId))
-                .issuedAt(agora)
-                .expiration(new Date(agora.getTime() + expiracao.toMillis()))
-                .signWith(chave)
+                .subject(String.valueOf(userId))
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expiry.toMillis()))
+                .signWith(key)
                 .compact();
     }
 
     /** Devolve o id do usuario ou null se o token for invalido/expirado. */
-    public Long validar(String token) {
+    public Long validate(String token) {
         try {
-            Claims c = Jwts.parser().verifyWith(chave).build().parseSignedClaims(token).getPayload();
+            Claims c = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
             return Long.valueOf(c.getSubject());
         } catch (JwtException | IllegalArgumentException e) {
             return null;
         }
     }
 
-    public long getExpiracaoSegundos() {
-        return expiracao.toSeconds();
+    public long getExpirySeconds() {
+        return expiry.toSeconds();
     }
 }

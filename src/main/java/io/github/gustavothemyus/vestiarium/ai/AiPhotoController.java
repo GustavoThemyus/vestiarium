@@ -1,0 +1,76 @@
+package io.github.gustavothemyus.vestiarium.ai;
+
+import io.github.gustavothemyus.vestiarium.shared.BusinessException;
+import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Base64;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/ai/photo")
+public class AiPhotoController {
+
+    public record Config(boolean active) {
+    }
+
+    public record ImageResponse(String image, String type) {
+    }
+
+    private static final int MAX_PER_HOUR = 20;
+    private static final Set<String> TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+
+    private final GeminiPhoto gemini;
+    private final Map<Long, Deque<Instant>> usages = new HashMap<>();
+
+    public AiPhotoController(GeminiPhoto gemini) {
+        this.gemini = gemini;
+    }
+
+    /** O front só mostra o botão quando isto devolve ativo = true. */
+    @GetMapping("/config")
+    public Config config() {
+        return new Config(gemini.active());
+    }
+
+    @PostMapping(value = "/improve", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ImageResponse improve(@AuthenticationPrincipal Long userId, @RequestPart("file") MultipartFile file) throws IOException {
+        if (!gemini.active()) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "AI_UNAVAILABLE", "A melhoria de foto com IA não está ativa", null);
+        }
+        String type = file.getContentType();
+        if (type == null || !TYPES.contains(type)) {
+            throw new BusinessException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "PHOTO_TYPE_INVALID", "Envie uma foto JPEG, PNG ou WebP", "file");
+        }
+        throttle(userId);
+        GeminiPhoto.Image img = gemini.improve(file.getBytes(), type);
+        return new ImageResponse(Base64.getEncoder().encodeToString(img.bytes()), img.type());
+    }
+
+    /** Protege a cota gratuita: no máximo 20 pedidos por hora por pessoa. */
+    private synchronized void throttle(Long userId) {
+        Deque<Instant> queue = usages.computeIfAbsent(userId, k -> new ArrayDeque<>());
+        Instant cutoff = Instant.now().minus(Duration.ofHours(1));
+        while (!queue.isEmpty() && queue.peekFirst().isBefore(cutoff)) {
+            queue.pollFirst();
+        }
+        if (queue.size() >= MAX_PER_HOUR) {
+            throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "AI_HOURLY_LIMIT",
+                    "Você já pediu 20 melhorias na última hora. Tente de novo daqui a pouco.", null);
+        }
+        queue.addLast(Instant.now());
+    }
+}

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/looks")
 public class LookController {
 
-    public record FavoritoRequest(@NotNull(message = "Informe favorito") Boolean favorito) {
+    public record FavoriteRequest(@NotNull(message = "Informe favorito") Boolean favorite) {
     }
 
     private final LookService service;
@@ -21,47 +21,47 @@ public class LookController {
     }
 
     @GetMapping
-    public List<LookResposta> listar(@AuthenticationPrincipal Long usuarioId,
-                                     @RequestParam(defaultValue = "false") boolean favoritos) {
-        return service.listar(usuarioId, favoritos);
+    public List<LookResponse> list(@AuthenticationPrincipal Long userId,
+                                     @RequestParam(defaultValue = "false") boolean favorites) {
+        return service.list(userId, favorites);
     }
 
     @GetMapping("/{id}")
-    public LookResposta detalhar(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id) {
-        return service.detalhar(usuarioId, id);
+    public LookResponse detail(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return service.detail(userId, id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public LookResposta criar(@AuthenticationPrincipal Long usuarioId, @Valid @RequestBody LookRequest req) {
-        return service.criar(usuarioId, req);
+    public LookResponse create(@AuthenticationPrincipal Long userId, @Valid @RequestBody LookRequest req) {
+        return service.create(userId, req);
     }
 
     @PutMapping("/{id}")
-    public LookResposta atualizar(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id,
+    public LookResponse update(@AuthenticationPrincipal Long userId, @PathVariable Long id,
                                   @Valid @RequestBody LookRequest req) {
-        return service.atualizar(usuarioId, id, req);
+        return service.update(userId, id, req);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void excluir(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id) {
-        service.excluir(usuarioId, id);
+    public void remove(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        service.remove(userId, id);
     }
 
-    @PatchMapping("/{id}/favorito")
-    public LookResposta favorito(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id,
-                                 @Valid @RequestBody FavoritoRequest req) {
-        return service.favoritar(usuarioId, id, req.favorito());
+    @PatchMapping("/{id}/favorite")
+    public LookResponse favorite(@AuthenticationPrincipal Long userId, @PathVariable Long id,
+                                 @Valid @RequestBody FavoriteRequest req) {
+        return service.markFavorite(userId, id, req.favorite());
     }
 
-    @PostMapping("/{id}/usar")
-    public LookResposta usar(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id) {
-        return service.usar(usuarioId, id);
+    @PostMapping("/{id}/use")
+    public LookResponse use(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return service.use(userId, id);
     }
 
-    @PostMapping("/{id}/liberar")
-    public LookResposta liberar(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id) {
-        return service.liberar(usuarioId, id);
+    @PostMapping("/{id}/release")
+    public LookResponse release(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        return service.release(userId, id);
     }
 }

@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record LookRequest(
-        @Size(max = 120, message = "Nome com até 120 caracteres") String nome,
-        List<Long> ocasiaoIds,
-        @NotEmpty(message = "Escolha ao menos uma peça") List<Long> pecaIds) {
+        @Size(max = 120, message = "Nome com até 120 caracteres") String name,
+        List<Long> occasionIds,
+        @NotEmpty(message = "Escolha ao menos uma peça") List<Long> pieceIds) {
 }

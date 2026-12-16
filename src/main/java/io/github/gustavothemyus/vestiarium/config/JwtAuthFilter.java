@@ -23,7 +23,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String header = req.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
-            Long id = jwt.validar(header.substring(7));
+            Long id = jwt.validate(header.substring(7));
             if (id != null) {
                 SecurityContextHolder.getContext().setAuthentication(
                         new UsernamePasswordAuthenticationToken(id, null, List.of()));
