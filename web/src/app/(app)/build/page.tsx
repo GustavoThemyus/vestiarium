@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Check } from "lucide-react";
+import { Bookmark, Check, LoaderCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -205,8 +205,9 @@ function Builder({ initial }: { initial?: Look }) {
               type="button"
               disabled={lookNames.isPending}
               onClick={() => lookNames.mutate(pieces.map((p) => p.id))}
-              className="rounded-full border border-edge bg-card px-4 py-2 text-sm disabled:opacity-60"
+              className="flex items-center gap-2 rounded-full border border-edge bg-card px-4 py-2 text-sm disabled:opacity-60"
             >
+              {lookNames.isPending ? <LoaderCircle size={16} className="animate-spin" /> : <Sparkles size={16} />}
               {lookNames.isPending ? t("Pensando…") : t("Sugerir nome com IA")}
             </button>
             {lookNames.data?.names.map((n) => (
