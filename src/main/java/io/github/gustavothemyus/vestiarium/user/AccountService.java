@@ -80,6 +80,6 @@ public class AccountService {
 
     private User find(Long userId) {
         return users.findById(userId).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND,
-                "CONTA_NAO_ENCONTRADA", "Conta não encontrada", null));
+                "ACCOUNT_NOT_FOUND", "Conta não encontrada", null));
     }
 }

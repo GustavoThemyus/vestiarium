@@ -49,7 +49,7 @@ public class PreferenceService {
     @Transactional
     public void removeItem(Long userId, Long id) {
         var l = repo.find(userId, id).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND,
-                "PREFERENCIA_NAO_ENCONTRADA", "Preferência não encontrada", null));
+                "PREFERENCE_NOT_FOUND", "Preferência não encontrada", null));
         repo.removeItem(userId, id);
         if (l.origin() == PreferenceOrigin.APRENDIDA) {
             repo.resetAffinity(userId, l.colorAId(), l.colorBId());

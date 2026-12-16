@@ -44,7 +44,7 @@ public class AuthService {
         User u = users.findByEmail(req.email().trim().toLowerCase())
                 .filter(x -> encoder.matches(req.password(), x.getPasswordHash()))
                 .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED,
-                        "CREDENCIAIS_INVALIDAS", "E-mail ou senha incorretos", null));
+                        "INVALID_CREDENTIALS", "E-mail ou senha incorretos", null));
         return token(u);
     }
 

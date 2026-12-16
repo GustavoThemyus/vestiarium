@@ -192,7 +192,7 @@ class PreferenceIntegrationTest {
         long ownerIdOf = ((Number) JsonPath.read(preferences(owner), "$.preferences[0].id")).longValue();
 
         mvc.perform(delete("/preferences/colors/" + ownerIdOf).header("Authorization", "Bearer " + other))
-                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("PREFERENCIA_NAO_ENCONTRADA"));
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("PREFERENCE_NOT_FOUND"));
         upload(other, "/preferences/colors", "{\"colorAId\":" + idOf(owner, "colors", "Rosa") + ",\"colorBId\":"
                 + idOf(owner, "colors", "Verde") + ",\"verdict\":\"COMBINA\"}")
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("COLOR_NOT_FOUND"));

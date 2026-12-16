@@ -104,7 +104,7 @@ public class LookService {
 
     public LookRow find(Long userId, Long id) {
         return looks.find(userId, id).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND,
-                "LOOK_NAO_ENCONTRADO", "Look não encontrado", null));
+                "LOOK_NOT_FOUND", "Look não encontrado", null));
     }
 
     private List<Long> pieceIdsOf(Long lookId) {

@@ -109,7 +109,7 @@ export async function api<T>(
       body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
-    throw new ApiError(0, "REDE", tr("Não consegui falar com o servidor. Confira a conexão."));
+    throw new ApiError(0, "NETWORK", tr("Não consegui falar com o servidor. Confira a conexão."));
   } finally {
     finishRequest();
   }
@@ -126,7 +126,7 @@ export async function api<T>(
     }
     throw new ApiError(
       res.status,
-      body.code ?? "ERRO",
+      body.code ?? "ERROR",
       body.message ?? (res.status === 401 ? tr("Sessão expirada") : tr("Algo deu errado")),
       body.field ?? null,
     );

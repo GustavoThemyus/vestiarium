@@ -56,6 +56,6 @@ public class CatalogController {
 
     private static CatalogType type(String route) {
         return CatalogType.byRoute(route).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND,
-                "CATALOGO_DESCONHECIDO", Lang.t("Catálogo desconhecido: {0}", route), null));
+                "CATALOG_UNKNOWN", Lang.t("Catálogo desconhecido: {0}", route), null));
     }
 }
