@@ -70,6 +70,7 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
       <div className="flex w-full flex-1 flex-col overflow-x-clip">
         <div
           key={caminho}
+          data-tela
           // a animação vale só para a chegada: depois sai, para o conteúdo que carrega depois não repetir o movimento
           onAnimationEnd={(e) => {
             if (e.animationName.startsWith("entra-")) e.currentTarget.classList.remove(animacao);

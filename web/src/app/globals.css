@@ -158,3 +158,31 @@ textarea {
     animation: none;
   }
 }
+
+/* Folha de baixo: sobe de onde vem enquanto o fundo escurece. A volta é feita em lib/transicoes.ts. */
+.folha-fundo {
+  animation: folha-fundo 0.28s ease-out backwards;
+}
+.folha-painel {
+  animation: folha-sobe 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes folha-fundo {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes folha-sobe {
+  from {
+    transform: translateY(100%);
+  }
+}
+/* Voltando de uma tela interna: a de baixo já estava ali, não se mexe. */
+html[data-voltando] [data-tela] > * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .folha-fundo,
+  .folha-painel {
+    animation: none;
+  }
+}

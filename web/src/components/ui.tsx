@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode, useLayoutEffect, useRef } from "react";
 import { MarcaV } from "./marca";
+import { fecharFolha, sairDaTela } from "@/lib/transicoes";
 import { IconeFechar, IconeVoltar } from "./icones";
 
 type Variante = "primario" | "secundario" | "perigo" | "fantasma";
@@ -285,13 +286,29 @@ export function Sheet({
   titulo: string;
   children: ReactNode;
 }) {
+  const fundo = useRef<HTMLDivElement>(null);
+  const rolagem = useRef(0);
+
+  // ao fechar (ou a tela tirar a folha), ela desce de volta em vez de sumir
+  useLayoutEffect(() => {
+    const el = fundo.current;
+    if (!aberto || !el) return;
+    return () => {
+      // a microtarefa roda antes da pintura; se o elemento continua no documento, não foi um fechamento
+      queueMicrotask(() => {
+        if (!el.isConnected) fecharFolha(el, rolagem.current);
+      });
+    };
+  }, [aberto]);
+
   if (!aberto) return null;
   return (
-    <div data-folha className="fixed inset-0 z-40 flex items-end bg-tinta/40" onClick={onFechar}>
+    <div ref={fundo} data-folha className="folha-fundo fixed inset-0 z-40 flex items-end bg-tinta/40" onClick={onFechar}>
       <div
         role="dialog"
         aria-label={titulo}
-        className="mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] bg-creme px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3"
+        onScroll={(e) => (rolagem.current = e.currentTarget.scrollTop)}
+        className="folha-painel mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] bg-creme px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3"
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-linha" />
@@ -323,7 +340,7 @@ export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?:
     return (
       <header className={`sticky top-0 z-10 bg-creme px-4 pb-3 ${topo}`}>
         <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
-          <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao">
+          <Link href={voltar} onClick={sairDaTela} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao">
             <IconeVoltar width={22} height={22} />
           </Link>
           <h1 className="truncate text-center text-base font-medium">{titulo}</h1>
