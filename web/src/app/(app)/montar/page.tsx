@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Colagem, Miniatura } from "@/components/colagem";
 import { IconeCheck } from "@/components/icones";
-import { Botao, CabecalhoTela, Campo, CLASSE_CARTAO, CLASSE_INPUT, Carregando, Chip, Erro, Interruptor, Sheet, mensagemDeErro } from "@/components/ui";
+import { Botao, CabecalhoTela, CLASSE_CARTAO, CLASSE_INPUT, Carregando, Chip, Erro, Interruptor, Sheet, mensagemDeErro } from "@/components/ui";
 import { useLook, useOcasioes, usePecasDoSlot, useSalvarLook } from "@/lib/queries";
 import type { Look, Peca, PecaResumo, Slot } from "@/lib/types";
 
@@ -101,7 +101,7 @@ function Carrossel({
           </Link>
         </p>
       ) : (
-        <ul className="rolagem-horizontal flex gap-2.5 overflow-x-auto px-5">
+        <ul className="rolagem-horizontal flex gap-2.5 overflow-x-auto px-5 py-2">
           {pecas.data.map((p) => {
             const ativa = selecionadas.includes(p.id);
             return (
@@ -184,6 +184,14 @@ function Montador({ inicial }: { inicial?: Look }) {
   return (
     <>
       <div className="flex flex-col gap-3 px-5 pb-4 pt-1">
+        <input
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          maxLength={120}
+          aria-label="Nome do look"
+          className={CLASSE_INPUT}
+          placeholder="Nome do look (opcional). Ex.: Reunião de segunda"
+        />
         {pecas.length > 0 && (
           <div className={`${CLASSE_CARTAO} p-4`}>
             <p className="mb-3 text-sm text-tinta/55">Prévia</p>
@@ -233,9 +241,6 @@ function Montador({ inicial }: { inicial?: Look }) {
 
       <Sheet aberto={salvando} onFechar={() => setSalvando(false)} titulo={inicial ? "Atualizar look" : "Salvar look"}>
         <div className="flex flex-col gap-5">
-          <Campo rotulo="Nome (opcional)">
-            <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} className={CLASSE_INPUT} placeholder="Ex.: Reunião de segunda" />
-          </Campo>
           <div>
             <p className="mb-2 text-sm text-tinta/70">Ocasião</p>
             <div className="flex flex-wrap gap-2">

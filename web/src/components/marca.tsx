@@ -48,7 +48,7 @@ export function MarcaCarregando({ className = "" }: { className?: string }) {
         fillRule="evenodd"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.25}
+        strokeWidth={0.7}
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />

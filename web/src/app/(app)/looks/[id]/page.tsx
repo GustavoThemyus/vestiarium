@@ -7,7 +7,7 @@ import { Colagem } from "@/components/colagem";
 import { IconeCoracao } from "@/components/icones";
 import { Botao, CabecalhoTela, Campo, CLASSE_CARTAO, CLASSE_INPUT, Carregando, Chip, Erro, Sheet, mensagemDeErro } from "@/components/ui";
 import { amanhaIso, hojeIso, maisDiasIso, ULTIMO_DIA_DA_AGENDA } from "@/lib/datas";
-import { useAgendar, useExcluirLook, useFavoritarLook, useLook, useOcasioes, useUsoDoLook } from "@/lib/queries";
+import { useSalvarLook, useAgendar, useExcluirLook, useFavoritarLook, useLook, useOcasioes, useUsoDoLook } from "@/lib/queries";
 
 export default function DetalheLook() {
   const { id } = useParams<{ id: string }>();
@@ -19,6 +19,9 @@ export default function DetalheLook() {
   const uso = useUsoDoLook();
   const excluir = useExcluirLook();
   const agendar = useAgendar();
+  const salvar = useSalvarLook();
+  const [renomeando, setRenomeando] = useState(false);
+  const [novoNome, setNovoNome] = useState("");
   const [agendando, setAgendando] = useState(false);
   const [data, setData] = useState(amanhaIso());
   const [confirmando, setConfirmando] = useState(false);
@@ -82,7 +85,21 @@ export default function DetalheLook() {
         </div>
 
         <div>
-          <h2 className="titulo-serif text-[1.75rem]">{l.nome ?? "Look sem nome"}</h2>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="titulo-serif text-[1.75rem]">{l.nome ?? "Look sem nome"}</h2>
+            {!l.incompleto && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNovoNome(l.nome ?? "");
+                  setRenomeando(true);
+                }}
+                className="mt-1.5 shrink-0 rounded-full border border-borda bg-cartao px-4 py-1.5 text-sm"
+              >
+                {l.nome ? "Renomear" : "Dar nome"}
+              </button>
+            )}
+          </div>
           <p className="mt-1 text-sm text-tinta/55">{nomesOcasiao.join(" · ") || `${l.itens.length} peças`}</p>
         </div>
 
@@ -151,6 +168,33 @@ export default function DetalheLook() {
           </Botao>
         )}
       </div>
+
+      <Sheet aberto={renomeando} onFechar={() => setRenomeando(false)} titulo="Nome do look">
+        <div className="flex flex-col gap-5">
+          <input
+            value={novoNome}
+            onChange={(e) => setNovoNome(e.target.value)}
+            maxLength={120}
+            aria-label="Nome do look"
+            className={CLASSE_INPUT}
+            placeholder="Ex.: Reunião de segunda"
+          />
+          <Botao
+            disabled={salvar.isPending}
+            onClick={() =>
+              executar(async () => {
+                await salvar.mutateAsync({
+                  id: l.id,
+                  corpo: { nome: novoNome.trim() || undefined, ocasiaoIds: l.ocasiaoIds, pecaIds: l.itens.map((i) => i.id) },
+                });
+                setRenomeando(false);
+              })
+            }
+          >
+            {salvar.isPending ? "Salvando…" : "Salvar nome"}
+          </Botao>
+        </div>
+      </Sheet>
 
       <Sheet aberto={agendando} onFechar={() => setAgendando(false)} titulo="Agendar look">
         <div className="flex flex-col gap-5">
