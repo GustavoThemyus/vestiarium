@@ -64,6 +64,22 @@ public class OcasiaoRepository {
                 .param("a", ativo).param("u", usuarioId).param("id", id).update();
     }
 
+    public long contarLooks(Long ocasiaoId) {
+        return jdbc.sql("SELECT count(*) FROM look_ocasiao WHERE ocasiao_id = :o").param("o", ocasiaoId)
+                .query(Long.class).single();
+    }
+
+    public long contarDiasNaAgenda(Long ocasiaoId) {
+        return jdbc.sql("SELECT count(*) FROM agenda_ocasiao WHERE ocasiao_id = :o").param("o", ocasiaoId)
+                .query(Long.class).single();
+    }
+
+    public int excluir(Long usuarioId, Long id) {
+        jdbc.sql("DELETE FROM ocasiao_categoria_proibida WHERE ocasiao_id = :o").param("o", id).update();
+        return jdbc.sql("DELETE FROM ocasiao WHERE usuario_id = :u AND id = :id")
+                .param("u", usuarioId).param("id", id).update();
+    }
+
     /** Chamar so depois de confirmar que a ocasiao e do usuario. */
     public void substituirProibidas(Long ocasiaoId, List<Long> categoriaIds) {
         jdbc.sql("DELETE FROM ocasiao_categoria_proibida WHERE ocasiao_id = :o").param("o", ocasiaoId).update();

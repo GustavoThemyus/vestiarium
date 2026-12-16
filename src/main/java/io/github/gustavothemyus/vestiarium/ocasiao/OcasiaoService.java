@@ -52,7 +52,22 @@ public class OcasiaoService {
         return repo.buscar(usuarioId, id).orElseThrow();
     }
 
-    /** RN-25: ocasiao tambem so e desativada, nunca apagada. */
+    /** Apaga de vez, desde que nenhum look salvo nem dia da agenda use a ocasiao (RN-25). */
+    @Transactional
+    public void excluir(Long usuarioId, Long id) {
+        repo.buscar(usuarioId, id).orElseThrow(OcasiaoService::naoEncontrada);
+        long looks = repo.contarLooks(id);
+        long dias = repo.contarDiasNaAgenda(id);
+        if (looks > 0 || dias > 0) {
+            throw new NegocioException(HttpStatus.CONFLICT, "OCASIAO_EM_USO",
+                    "Esta ocasião está em " + looks + (looks == 1 ? " look salvo" : " looks salvos") + " e em "
+                            + dias + (dias == 1 ? " dia da agenda" : " dias da agenda")
+                            + ". Desative-a para parar de usar, ou apague esses looks antes.", null);
+        }
+        repo.excluir(usuarioId, id);
+    }
+
+    /** Desativar tira a ocasiao das escolhas novas e preserva o historico (RN-25). */
     @Transactional
     public OcasiaoResposta definirAtivo(Long usuarioId, Long id, boolean ativo) {
         if (repo.definirAtivo(usuarioId, id, ativo) == 0) {

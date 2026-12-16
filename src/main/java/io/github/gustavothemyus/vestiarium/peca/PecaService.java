@@ -91,7 +91,7 @@ public class PecaService {
         fotos.remover(foto);
     }
 
-    static final int FOTO_MAX_BYTES = 1024 * 1024;
+    public static final int FOTO_MAX_BYTES = 1024 * 1024;
 
     /** Guarda a foto no bucket e aponta a peca para ela. A tela ja manda JPEG de ate 300 KB (RNF-04). */
     @Transactional
@@ -116,7 +116,7 @@ public class PecaService {
     }
 
     /** Confere os primeiros bytes, em vez de confiar no tipo que o cliente declarou. */
-    static String tipoDaImagem(byte[] b) {
+    public static String tipoDaImagem(byte[] b) {
         if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
             return "image/jpeg";
         }

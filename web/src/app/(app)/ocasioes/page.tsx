@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IconeMais } from "@/components/icones";
+import { IconeLixeira, IconeMais } from "@/components/icones";
 import {
   Botao,
   CabecalhoTela,
@@ -9,13 +9,14 @@ import {
   CLASSE_CARTAO,
   CLASSE_INPUT,
   Carregando,
+  ConfirmarExclusao,
   Chip,
   Erro,
   Interruptor,
   Sheet,
   mensagemDeErro,
 } from "@/components/ui";
-import { useAtivarOcasiao, useCatalogo, useOcasioes, useSalvarOcasiao } from "@/lib/queries";
+import { useAtivarOcasiao, useCatalogo, useExcluirOcasiao, useOcasioes, useSalvarOcasiao } from "@/lib/queries";
 import { AMBIENTE_ROTULO, type AmbienteTermico, type Ocasiao } from "@/lib/types";
 
 function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () => void }) {
@@ -126,6 +127,8 @@ export default function Ocasioes() {
   const lista = useOcasioes(true);
   const categorias = useCatalogo("categorias", true);
   const ativar = useAtivarOcasiao();
+  const excluir = useExcluirOcasiao();
+  const [apagando, setApagando] = useState<Ocasiao | null>(null);
   const [editando, setEditando] = useState<Ocasiao | "nova" | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -191,11 +194,27 @@ export default function Ocasioes() {
                   </span>
                 </button>
                 <Interruptor ligado={o.ativo} rotulo={`${o.nome} ativa`} onChange={() => alternarAtivo(o)} />
+                <button
+                  type="button"
+                  aria-label={`Apagar ${o.nome}`}
+                  onClick={() => setApagando(o)}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-tinta/50 active:bg-linha/50"
+                >
+                  <IconeLixeira width={20} height={20} />
+                </button>
               </li>
             ))}
           </ul>
         )}
       </div>
+      <ConfirmarExclusao
+        alvo={apagando?.nome ?? null}
+        texto="será apagada de vez. Isso não pode ser desfeito."
+        onFechar={() => setApagando(null)}
+        onConfirmar={async () => {
+          if (apagando) await excluir.mutateAsync(apagando.id);
+        }}
+      />
       <Sheet
         aberto={editando !== null}
         onFechar={() => setEditando(null)}

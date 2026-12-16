@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { IconeMais } from "@/components/icones";
+import { IconeLixeira, IconeMais } from "@/components/icones";
 import {
   Botao,
   CabecalhoTela,
@@ -11,6 +11,7 @@ import {
   CLASSE_CARTAO,
   CLASSE_INPUT,
   Carregando,
+  ConfirmarExclusao,
   Chip,
   Erro,
   Interruptor,
@@ -18,7 +19,7 @@ import {
   Vazio,
   mensagemDeErro,
 } from "@/components/ui";
-import { useAtivarCatalogo, useCatalogo, useSalvarCatalogo } from "@/lib/queries";
+import { useAtivarCatalogo, useCatalogo, useExcluirCatalogo, useSalvarCatalogo } from "@/lib/queries";
 import { SLOTS, SLOT_ROTULO, type CatalogoCorpo, type ItemCatalogo, type RotaCatalogo, type Slot } from "@/lib/types";
 
 const TITULOS: Record<RotaCatalogo, string> = {
@@ -150,6 +151,8 @@ export default function PaginaCatalogo() {
   const lista = useCatalogo(valida ? rota : "categorias", true);
   const salvar = useSalvarCatalogo(valida ? rota : "categorias");
   const ativar = useAtivarCatalogo(valida ? rota : "categorias");
+  const excluir = useExcluirCatalogo(valida ? rota : "categorias");
+  const [apagando, setApagando] = useState<ItemCatalogo | null>(null);
   const [editando, setEditando] = useState<ItemCatalogo | "novo" | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -193,7 +196,8 @@ export default function PaginaCatalogo() {
       />
       <div className="flex flex-col gap-4 px-5 py-2">
         <p className="px-1 text-xs leading-relaxed text-tinta/55">
-          Valores em uso não são apagados: ao desligar, somem do cadastro novo e continuam valendo nas peças antigas.
+          Desligar tira o valor do cadastro novo e mantém nas peças antigas. Apagar remove de vez, e só é possível se
+          nenhuma peça usar o valor.
         </p>
         {erro && <Erro mensagem={erro} />}
         {lista.isPending ? (
@@ -232,12 +236,28 @@ export default function PaginaCatalogo() {
                   </span>
                 </button>
                 <Interruptor ligado={item.ativo} rotulo={`${item.nome} ativo`} onChange={() => alternarAtivo(item)} />
+                <button
+                  type="button"
+                  aria-label={`Apagar ${item.nome}`}
+                  onClick={() => setApagando(item)}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-tinta/50 active:bg-linha/50"
+                >
+                  <IconeLixeira width={20} height={20} />
+                </button>
               </li>
             ))}
           </ul>
         )}
       </div>
 
+      <ConfirmarExclusao
+        alvo={apagando?.nome ?? null}
+        texto="será apagado de vez. Isso não pode ser desfeito."
+        onFechar={() => setApagando(null)}
+        onConfirmar={async () => {
+          if (apagando) await excluir.mutateAsync(apagando.id);
+        }}
+      />
       <Sheet
         aberto={editando !== null}
         onFechar={() => setEditando(null)}

@@ -6,7 +6,7 @@ Uso (precisa do Pillow):  python3 design/gerar-icones.py
 
 As artes vêm com os cantos arredondados em branco; para ícone de app o quadrado tem de ir até a borda
 (o Android e o iOS aplicam a própria máscara). O script pinta os cantos com a cor de fundo.
-Saídas: web/public/icones/{claro,escuro}/*.png, web/public/marca-v.png e web/src/app/favicon.ico.
+Saídas: web/public/icones/{claro,escuro}/*.png, web/public/logo-completa.png, web/src/components/marca-dados.ts\ne web/src/app/favicon.ico.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -49,48 +49,89 @@ def icones():
     quadrado("claro").convert("RGBA").save(RAIZ / "web/src/app/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 
 
-def redesenhar_aro(alfa: Image.Image):
-    """Na arte, a barra da arara esconde a metade esquerda do aro. Sem a barra, desenho o aro inteiro:
-    elipse medida na arte (x 920-1082, y 933-1170, traço de ~40 px), com supersampling para ficar suave."""
-    ss = 4
-    px0, py0, larg, alt = 900, 920, 200, 260
-    peca = Image.new("L", (larg * ss, alt * ss), 0)
-    d = ImageDraw.Draw(peca)
-    ext = (920 - px0, 933 - py0, 1082 - px0, 1170 - py0)
-    d.ellipse([c * ss for c in ext], fill=255)
-    esp = 40
-    d.ellipse([(ext[0] + esp) * ss, (ext[1] + esp) * ss, (ext[2] - esp) * ss, (ext[3] - esp) * ss], fill=0)
-    peca = peca.resize((larg, alt), Image.LANCZOS)
-    alfa.paste(peca, (px0, py0), peca)
+PREENCHER_MIOLO = True  # True: V todo cheio (triângulo de cabeça pra baixo, sem buracos). False: mantém o vão interno.
+
+
+def _simplifica(pts, eps):
+    """Ramer-Douglas-Peucker: tira pontos que a reta já descreve (a borda da arte tem ruído de JPEG)."""
+    if len(pts) < 3:
+        return pts
+    (x1, y1), (x2, y2) = pts[0], pts[-1]
+    dx, dy = x2 - x1, y2 - y1
+    norma = (dx * dx + dy * dy) ** 0.5 or 1.0
+    pior, k = 0.0, 0
+    for n in range(1, len(pts) - 1):
+        d = abs(dy * pts[n][0] - dx * pts[n][1] + x2 * y1 - y2 * x1) / norma
+        if d > pior:
+            pior, k = d, n
+    if pior <= eps:
+        return [pts[0], pts[-1]]
+    return _simplifica(pts[: k + 1], eps)[:-1] + _simplifica(pts[k:], eps)
 
 
 def marca_v():
-    """Só o V pendurado: aro + V, sem a arara. Vira uma máscara (tinta preta com transparência) para
-    o CSS pintar com a cor do tema."""
+    """Só o V, sem aro nem arara, como caminho SVG. A arte vira uma silhueta: em cada linha vale do primeiro ao
+    último pixel de tinta, então a fenda do aro e o vão interno somem. O SVG serve ao cabeçalho, ao login e à
+    animação de carregamento (o traço percorre o contorno)."""
     im = Image.open(ARTES["claro"]).convert("L")
-    tinta, papel = 18, 248  # tom médio do traço e do fundo da arte clara
-    alfa = im.point(lambda v: max(0, min(255, round((papel - v) * 255 / (papel - tinta)))))
-    px = alfa.load()
-    x0, x1, y0, y1 = 590, 1410, 925, 1850  # aro + V
-    for y in range(alfa.height):
-        for x in range(alfa.width):
-            fora = not (x0 <= x <= x1 and y0 <= y <= y1)
-            barra = 1005 <= y <= 1082 and not (1014 <= x <= 1099)  # pedaços da arara ao lado do aro
-            resto = y < 1170 and not (915 <= x <= 1100)  # nada além do aro acima do V
-            anel = y < 1172 and 900 <= x <= 1100  # o aro é redesenhado abaixo
-            if fora or barra or resto or anel:
-                px[x, y] = 0
-    redesenhar_aro(alfa)
-    caixa = alfa.getbbox()
-    alfa = alfa.crop(caixa)
-    altura = 480
+    x0, x1, y0, y1 = 560, 1440, 1172, 1850  # só o V (abaixo do aro)
+    tinta = im.crop((x0, y0, x1, y1)).point(lambda v: 255 if v < 128 else 0)
+    larg, alt = tinta.size
+    dados = tinta.load()
+    esq, dir_ = [], []
+    for y in range(alt):
+        xs = [x for x in range(larg) if dados[x, y]]
+        if not xs:
+            esq.append(None)
+            dir_.append(None)
+            continue
+        esq.append(xs[0])
+        dir_.append(xs[-1] + 1)
+        if not PREENCHER_MIOLO:
+            raise SystemExit("PREENCHER_MIOLO=False ainda não implementado: use o contorno com vão")
+    linhas = [y for y in range(alt) if esq[y] is not None]
+    ymin, ymax = linhas[0], linhas[-1] + 1
+    # suaviza o ruído de 1 px da borda (média de 5 linhas) e amostra de 3 em 3 linhas
+    def media(v, y):
+        viz = [v[k] for k in range(max(ymin, y - 2), min(ymax, y + 3)) if v[k] is not None]
+        return sum(viz) / len(viz)
+    amostra = list(range(ymin, ymax, 3)) + [ymax - 1]
+    lado_e = [(media(esq, y), y) for y in amostra]
+    lado_d = [(media(dir_, y), y) for y in amostra]
+    contorno = _simplifica(lado_e, 1.1) + _simplifica(list(reversed(lado_d)), 1.1)
+    xs = [p[0] for p in contorno]
+    ys = [p[1] for p in contorno]
+    ox, oy = min(xs), min(ys)
+    w, h = max(xs) - ox, max(ys) - oy
+    pts = [(round(x - ox, 1), round(y - oy, 1)) for x, y in contorno]
+    d = "M" + " L".join(f"{x:g} {y:g}" for x, y in pts) + " Z"
+    destino = RAIZ / "web/src/components/marca-dados.ts"
+    destino.write_text(
+        "// Gerado por design/gerar-icones.py a partir da arte do ícone claro. Não edite à mão.\n"
+        f"export const V_LARGURA = {round(w)};\n"
+        f"export const V_ALTURA = {round(h)};\n"
+        f'export const V_CAMINHO = "{d}";\n',
+        encoding="utf-8",
+    )
+    print("marca V:", round(w), "x", round(h), "|", len(pts), "pontos")
+
+
+def logo_completa():
+    """Arara + aro + V, como máscara (tinta preta com transparência), para a tela de escolher a conta."""
+    im = Image.open(ARTES["claro"]).convert("L")
+    tinta, papel = 18, 248
+    # abaixo de ~6% é ruído de JPEG no papel: vira transparente (senão a máscara mostra uma névoa)
+    alfa = im.point(lambda v: 0 if (papel - v) * 255 / (papel - tinta) < 16 else max(0, min(255, round((papel - v) * 255 / (papel - tinta)))))
+    alfa = alfa.crop((230, 150, 1770, 1850))
+    altura = 640
     alfa = alfa.resize((round(alfa.width * altura / alfa.height), altura), Image.LANCZOS)
     saida = Image.new("RGBA", alfa.size, (0, 0, 0, 0))
     saida.putalpha(alfa)
-    saida.save(RAIZ / "web/public/marca-v.png", optimize=True)
-    print("marca-v", saida.size)
+    saida.save(RAIZ / "web/public/logo-completa.png", optimize=True)
+    print("logo completa", saida.size)
 
 
 if __name__ == "__main__":
     icones()
     marca_v()
+    logo_completa()

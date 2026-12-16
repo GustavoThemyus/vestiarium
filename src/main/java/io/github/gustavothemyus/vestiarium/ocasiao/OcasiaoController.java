@@ -35,6 +35,12 @@ public class OcasiaoController {
         return service.atualizar(usuarioId, id, req);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id) {
+        service.excluir(usuarioId, id);
+    }
+
     @PatchMapping("/{id}/ativo")
     public OcasiaoResposta definirAtivo(@AuthenticationPrincipal Long usuarioId, @PathVariable Long id,
                                         @Valid @RequestBody AtivoRequest req) {

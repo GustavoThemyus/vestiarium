@@ -4,7 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Paleta. O vinho é o mesmo dos ícones do app: #3f0714 no traço e #2b060d no fundo escuro.
+ * Paleta. O vinho do tema claro é o dos ícones (#3f0714). No escuro, fundo quase preto com um fio de vinho (#0c0305)
+ * e o creme do ícone escuro como destaque.
  * No escuro o destaque vira o creme do ícone escuro, e o texto sobre ele vira vinho.
  */
 :root {
@@ -21,10 +22,10 @@
 .dark {
   --vinho: #f1e9dd;
   --vinho-escuro: #d6c9ba;
-  --sobre-vinho: #2b060d;
-  --creme: #1b0609;
-  --cartao: #2a0d13;
-  --linha: #4a2a31;
+  --sobre-vinho: #0c0305;
+  --creme: #0c0305;
+  --cartao: #170709;
+  --linha: #2e1519;
   --tinta: #f3ede4;
   color-scheme: dark;
 }
@@ -69,13 +70,31 @@ textarea {
   font: inherit;
 }
 
-/* O V pendurado, a identidade do app: a arte é só uma máscara e a cor vem do texto (muda com o tema) */
-.marca-v {
+/* Logo completa: a arte é só uma máscara e a cor vem do texto (muda com o tema) */
+.logo-completa {
   display: inline-block;
-  aspect-ratio: 429 / 480;
+  aspect-ratio: 580 / 640;
   background-color: currentColor;
-  -webkit-mask: url("/marca-v.png") center / contain no-repeat;
-  mask: url("/marca-v.png") center / contain no-repeat;
+  -webkit-mask: url("/logo-completa.png") center / contain no-repeat;
+  mask: url("/logo-completa.png") center / contain no-repeat;
+}
+
+/* Carregamento: um traço percorre o contorno do V (pathLength = 100) */
+.rastro-v {
+  stroke-dasharray: 22 78;
+  animation: rastro-v 1.5s linear infinite;
+}
+@keyframes rastro-v {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rastro-v {
+    animation: none;
+    stroke-dasharray: 100 0;
+    opacity: 0.45;
+  }
 }
 
 .rolagem-horizontal {

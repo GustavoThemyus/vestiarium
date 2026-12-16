@@ -262,8 +262,9 @@ class CatalogoPecaIntegrationTest {
         enviar("POST", token, "/catalogos/categorias", "{\"nome\":\"Kimono\",\"slotPadrao\":\"TERCEIRA_PECA\"}")
                 .andExpect(status().isCreated());
         consultar(token, "/catalogos/inexistente").andExpect(status().isNotFound());
+        // apagar de verdade passou a valer (sem peca usando); o que ja esta em uso fica no teste de exclusao
         mvc.perform(delete("/catalogos/tecidos/" + id).header("Authorization", "Bearer " + token))
-                .andExpect(status().is4xxClientError());
+                .andExpect(status().isNoContent());
     }
 
     @Test

@@ -20,6 +20,9 @@ public class Usuario {
     @Column(nullable = false)
     private String nome;
 
+    @Column(name = "foto_url")
+    private String fotoUrl;
+
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm = LocalDateTime.now();
 
@@ -36,4 +39,9 @@ public class Usuario {
     public String getEmail() { return email; }
     public String getSenhaHash() { return senhaHash; }
     public String getNome() { return nome; }
+    public String getFotoUrl() { return fotoUrl; }
+
+    public void renomear(String nome) { this.nome = nome; }
+    public void trocarSenha(String senhaHash) { this.senhaHash = senhaHash; }
+    public void definirFoto(String url) { this.fotoUrl = url; }
 }

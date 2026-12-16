@@ -261,3 +261,10 @@ export interface PreferenciaCorpo {
   corBId: number;
   veredito: Veredito;
 }
+
+export interface Conta {
+  id: number;
+  nome: string;
+  email: string;
+  fotoUrl: string | null;
+}

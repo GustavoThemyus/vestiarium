@@ -98,4 +98,32 @@ public class CatalogoRepository {
             case ESTAMPA, TECIDO -> new CatalogoResposta(id, nome, ativo, null, null, null, null, null);
         };
     }
+
+    /** Quantas pecas usam o valor. Zero = pode apagar. */
+    public long contarPecasUsando(TipoCatalogo tipo, Long usuarioId, Long id) {
+        String condicao = switch (tipo) {
+            case CATEGORIA -> "categoria_id = :id";
+            case COR -> "(cor_primaria_id = :id OR cor_secundaria_id = :id)";
+            case ESTAMPA -> "estampa_id = :id";
+            case TECIDO -> "tecido_id = :id";
+            case COMPRIMENTO_MANGA -> "comprimento_manga_id = :id";
+        };
+        return jdbc.sql("SELECT count(*) FROM peca WHERE usuario_id = :u AND " + condicao)
+                .param("u", usuarioId).param("id", id).query(Long.class).single();
+    }
+
+    /** Apaga o valor e o que so existe por causa dele (proibicoes de ocasiao, gostos de cor). */
+    public int excluir(TipoCatalogo tipo, Long usuarioId, Long id) {
+        if (tipo == TipoCatalogo.CATEGORIA) {
+            jdbc.sql("DELETE FROM ocasiao_categoria_proibida WHERE categoria_id = :id").param("id", id).update();
+        }
+        if (tipo == TipoCatalogo.COR) {
+            jdbc.sql("DELETE FROM preferencia_cor WHERE usuario_id = :u AND (cor_a_id = :id OR cor_b_id = :id)")
+                    .param("u", usuarioId).param("id", id).update();
+            jdbc.sql("DELETE FROM afinidade_cor WHERE usuario_id = :u AND (cor_a_id = :id OR cor_b_id = :id)")
+                    .param("u", usuarioId).param("id", id).update();
+        }
+        return jdbc.sql("DELETE FROM " + tipo.tabela() + " WHERE usuario_id = :u AND id = :id")
+                .param("u", usuarioId).param("id", id).update();
+    }
 }

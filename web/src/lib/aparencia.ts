@@ -12,7 +12,7 @@ export type IconeApp = "claro" | "escuro";
 
 const CHAVE_TEMA = "vestiarium.tema";
 const CHAVE_ICONE = "vestiarium.icone";
-const COR_DA_BARRA = { claro: "#3f0714", escuro: "#1b0609" } as const;
+const COR_DA_BARRA = { claro: "#3f0714", escuro: "#0c0305" } as const;
 
 /** Roda no <head>, antes da pintura, para a tela não piscar clara antes de ficar escura. */
 export const SCRIPT_TEMA = `(function(){try{var t=localStorage.getItem('${CHAVE_TEMA}')||'sistema';var e=t==='escuro'||(t==='sistema'&&matchMedia('(prefers-color-scheme: dark)').matches);if(e)document.documentElement.classList.add('dark')}catch(_){}})()`;

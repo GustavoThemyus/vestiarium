@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { setToken } from "@/lib/api";
+import { sairDaConta } from "@/lib/contas";
+import { useConta } from "@/lib/queries";
+import { Avatar } from "@/components/avatar";
 import { Botao, CabecalhoTela, CLASSE_CARTAO } from "@/components/ui";
 import { IconeSair, IconeSeta } from "@/components/icones";
 
@@ -11,6 +14,10 @@ const USO = [
   { href: "/looks", rotulo: "Meus looks", ajuda: "Looks salvos e favoritos" },
   { href: "/estatisticas", rotulo: "Uso das peças", ajuda: "Mais usadas, último uso e nunca usadas" },
   { href: "/preferencias", rotulo: "Seu gosto de cores", ajuda: "O que combina, o que não, e o que o app aprendeu" },
+];
+
+const CONFIGURACAO = [
+  { href: "/conta", rotulo: "Conta", ajuda: "Foto de perfil, nome, senha e trocar de conta" },
   { href: "/aparencia", rotulo: "Aparência", ajuda: "Modo escuro e ícone do app" },
 ];
 
@@ -27,16 +34,28 @@ export default function Mais() {
   const router = useRouter();
   const qc = useQueryClient();
 
+  const conta = useConta();
+
   function sair() {
+    if (conta.data) sairDaConta(conta.data.id);
     qc.clear();
     setToken(null);
-    router.replace("/login");
+    router.replace("/contas");
   }
 
   return (
     <>
       <CabecalhoTela titulo="Mais" />
       <div className="flex flex-col gap-6 px-5 py-2">
+        <Link href="/conta" className={`${CLASSE_CARTAO} flex items-center gap-4 px-5 py-4 active:bg-creme`}>
+          <Avatar nome={conta.data?.nome ?? ""} fotoUrl={conta.data?.fotoUrl} className="h-14 w-14 text-xl" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-lg">{conta.data?.nome ?? "Sua conta"}</span>
+            <span className="block truncate text-xs text-tinta/55">{conta.data?.email ?? "Configurações da conta"}</span>
+          </span>
+          <IconeSeta width={20} height={20} className="shrink-0 text-tinta/35" />
+        </Link>
+        <Lista titulo="Configuração" itens={CONFIGURACAO} />
         <Lista titulo="Looks e uso" itens={USO} />
         <Lista titulo="Suas listas, você cria e edita" itens={ITENS} />
         <Botao variante="secundario" onClick={sair}>

@@ -47,6 +47,12 @@ public class CatalogoController {
         return service.definirAtivo(tipo(rota), usuarioId, id, req.ativo());
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(@AuthenticationPrincipal Long usuarioId, @PathVariable String rota, @PathVariable Long id) {
+        service.excluir(tipo(rota), usuarioId, id);
+    }
+
     private static TipoCatalogo tipo(String rota) {
         return TipoCatalogo.porRota(rota).orElseThrow(() -> new NegocioException(HttpStatus.NOT_FOUND,
                 "CATALOGO_DESCONHECIDO", "Catálogo desconhecido: " + rota, null));

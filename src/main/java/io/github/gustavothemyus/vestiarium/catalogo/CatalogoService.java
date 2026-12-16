@@ -49,7 +49,25 @@ public class CatalogoService {
         return repo.buscar(tipo, usuarioId, id).orElseThrow();
     }
 
-    /** RN-25: valor de catalogo nunca e apagado, so ativado ou desativado. */
+    /**
+     * Apaga de vez. RN-25 continua valendo no que ja esta em uso: peca que usa o valor trava a exclusao
+     * (e a usuaria desativa em vez de apagar). Sem peca, apaga junto o que dependia so dele.
+     */
+    @Transactional
+    public void excluir(TipoCatalogo tipo, Long usuarioId, Long id) {
+        if (!repo.existe(tipo, usuarioId, id, false)) {
+            throw naoEncontrado();
+        }
+        long emUso = repo.contarPecasUsando(tipo, usuarioId, id);
+        if (emUso > 0) {
+            throw new NegocioException(HttpStatus.CONFLICT, "CATALOGO_EM_USO",
+                    "Este valor está em " + emUso + (emUso == 1 ? " peça" : " peças")
+                            + ". Desative-o para parar de usar, ou troque nas peças antes de apagar.", null);
+        }
+        repo.excluir(tipo, usuarioId, id);
+    }
+
+    /** Desativar tira o valor das escolhas novas e preserva as pecas antigas (RN-25). */
     @Transactional
     public CatalogoResposta definirAtivo(TipoCatalogo tipo, Long usuarioId, Long id, boolean ativo) {
         if (repo.definirAtivo(tipo, usuarioId, id, ativo) == 0) {

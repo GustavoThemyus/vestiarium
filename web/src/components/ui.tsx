@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { MarcaV } from "./marca";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { MarcaCarregando, MarcaV } from "./marca";
 import { IconeFechar, IconeVoltar } from "./icones";
 
 type Variante = "primario" | "secundario" | "perigo" | "fantasma";
@@ -112,7 +112,7 @@ export const CLASSE_CARTAO = "rounded-3xl bg-cartao";
 export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-tinta/60">
-      <div className="h-7 w-7 animate-spin rounded-full border-[3px] border-linha border-t-vinho" />
+      <MarcaCarregando className="h-14 w-auto text-vinho" />
       <p className="text-sm">{texto}</p>
     </div>
   );
@@ -133,6 +133,64 @@ export function Vazio({ titulo, texto, children }: { titulo: string; texto?: str
       {texto && <p className="max-w-xs text-sm leading-relaxed text-tinta/60">{texto}</p>}
       {children}
     </div>
+  );
+}
+
+/** Pergunta antes de apagar de vez. Mostra a mensagem do servidor se ele recusar (ex.: valor em uso). */
+export function ConfirmarExclusao({
+  alvo,
+  texto,
+  rotuloConfirmar = "Apagar",
+  titulo = "Apagar?",
+  onConfirmar,
+  onFechar,
+}: {
+  alvo: string | null;
+  texto: string;
+  rotuloConfirmar?: string;
+  titulo?: string;
+  onConfirmar: () => Promise<void>;
+  onFechar: () => void;
+}) {
+  const [erro, setErro] = useState<string | null>(null);
+  const [apagando, setApagando] = useState(false);
+
+  function fechar() {
+    setErro(null);
+    onFechar();
+  }
+
+  async function confirmar() {
+    setErro(null);
+    setApagando(true);
+    try {
+      await onConfirmar();
+      fechar();
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setApagando(false);
+    }
+  }
+
+  return (
+    <Sheet aberto={alvo !== null} onFechar={fechar} titulo={titulo}>
+      <div className="flex flex-col gap-4">
+        <p className="text-base leading-relaxed">
+          <strong className="font-medium">{alvo}</strong>
+          <span className="text-tinta/70"> {texto}</span>
+        </p>
+        {erro && <Erro mensagem={erro} />}
+        <div className="flex gap-3">
+          <Botao variante="secundario" className="flex-1" onClick={fechar} disabled={apagando}>
+            Cancelar
+          </Botao>
+          <Botao variante="perigo" className="flex-1" onClick={confirmar} disabled={apagando}>
+            {apagando ? "Aguarde…" : rotuloConfirmar}
+          </Botao>
+        </div>
+      </div>
+    </Sheet>
   );
 }
 
@@ -174,30 +232,42 @@ export function Sheet({
   );
 }
 
+/** A logo fica sempre no meio do cabecalho, acima do titulo. */
+function LogoDoCabecalho() {
+  return (
+    <div className="flex justify-center pb-1">
+      <MarcaV className="h-6 w-auto text-vinho" />
+    </div>
+  );
+}
+
 /**
- * Cabecalho de tela. Sem `voltar`: titulo grande serifado a esquerda (telas raiz das abas).
+ * Cabecalho de tela, com a logo no meio. Sem `voltar`: titulo grande serifado a esquerda (telas raiz das abas).
  * Com `voltar`: botao circular, titulo pequeno centralizado (telas internas).
  */
 export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?: ReactNode; voltar?: string }) {
   const topo = "pt-[calc(0.75rem+env(safe-area-inset-top))]";
   if (voltar) {
     return (
-      <header className={`sticky top-0 z-10 grid grid-cols-[3rem_1fr_3rem] items-center gap-2 bg-creme/95 px-4 pb-3 backdrop-blur ${topo}`}>
-        <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao">
-          <IconeVoltar width={22} height={22} />
-        </Link>
-        <h1 className="truncate text-center text-base font-medium">{titulo}</h1>
-        <div className="flex justify-end">{acao}</div>
+      <header className={`sticky top-0 z-10 bg-creme/95 px-4 pb-3 backdrop-blur ${topo}`}>
+        <LogoDoCabecalho />
+        <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
+          <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao">
+            <IconeVoltar width={22} height={22} />
+          </Link>
+          <h1 className="truncate text-center text-base font-medium">{titulo}</h1>
+          <div className="flex justify-end">{acao}</div>
+        </div>
       </header>
     );
   }
   return (
-    <header className={`sticky top-0 z-10 flex items-center justify-between gap-3 bg-creme/95 px-5 pb-3 backdrop-blur ${topo}`}>
-      <div className="flex min-w-0 items-center gap-3">
-        <MarcaV className="h-8 shrink-0 text-vinho" />
-        <h1 className="titulo-serif truncate text-[1.75rem] leading-tight">{titulo}</h1>
+    <header className={`sticky top-0 z-10 bg-creme/95 px-5 pb-3 backdrop-blur ${topo}`}>
+      <LogoDoCabecalho />
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="titulo-serif min-w-0 truncate text-[1.75rem] leading-tight">{titulo}</h1>
+        {acao}
       </div>
-      {acao}
     </header>
   );
 }

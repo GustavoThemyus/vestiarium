@@ -8,6 +8,7 @@ import type {
   Preferencias,
   AgendaDia,
   CatalogoCorpo,
+  Conta,
   Estatistica,
   Look,
   LookCorpo,
@@ -90,6 +91,60 @@ export function useSalvarOcasiao() {
         ? api<Ocasiao>(`/ocasioes/${id}`, { metodo: "PUT", corpo })
         : api<Ocasiao>("/ocasioes", { metodo: "POST", corpo }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["ocasioes"] }),
+  });
+}
+
+export function useExcluirCatalogo(rota: RotaCatalogo) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/catalogos/${rota}/${id}`, { metodo: "DELETE" }),
+    // apagar cor ou categoria tambem leva gostos e proibicoes, entao recarrega o que depende delas
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["catalogo", rota] });
+      qc.invalidateQueries({ queryKey: ["ocasioes"] });
+      qc.invalidateQueries({ queryKey: ["preferencias"] });
+    },
+  });
+}
+
+export function useExcluirOcasiao() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/ocasioes/${id}`, { metodo: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["ocasioes"] }),
+  });
+}
+
+// ---------- conta ----------
+export function useConta(habilitada = true) {
+  return useQuery({ queryKey: ["conta"], queryFn: () => api<Conta>("/conta"), enabled: habilitada, staleTime: 60_000 });
+}
+
+export function useRenomearConta() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (nome: string) => api<Conta>("/conta", { metodo: "PUT", corpo: { nome } }),
+    onSuccess: (c) => qc.setQueryData(["conta"], c),
+  });
+}
+
+export function useTrocarSenha() {
+  return useMutation({
+    mutationFn: (corpo: { senhaAtual: string; novaSenha: string }) =>
+      api<void>("/conta/senha", { metodo: "PUT", corpo }),
+  });
+}
+
+export function useFotoDaConta() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (foto: Blob | null) => {
+      if (foto === null) return api<Conta>("/conta/foto", { metodo: "DELETE" });
+      const form = new FormData();
+      form.append("arquivo", foto, "perfil.jpg");
+      return api<Conta>("/conta/foto", { metodo: "POST", corpo: form });
+    },
+    onSuccess: (c) => qc.setQueryData(["conta"], c),
   });
 }
 
