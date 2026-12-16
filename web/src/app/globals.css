@@ -79,43 +79,25 @@ textarea {
   mask: url("/logo-completa.png") center / contain no-repeat;
 }
 
-/* Carregamento: uma luz sobe dentro do vão do V, desacelera no topo e se dissolve */
-.v-enche {
-  animation: v-enche 2.8s infinite;
+/* Carregamento: uma faixa de luz percorre o V da ponta ao topo; onde ela passa o V se preenche */
+.v-luz {
+  animation: v-luz 2.4s infinite;
   transform: translateY(var(--altura-v));
 }
-.v-enche-grupo {
-  animation: v-enche-grupo 2.8s infinite;
-}
-@keyframes v-enche {
+@keyframes v-luz {
   0% {
     transform: translateY(var(--altura-v));
-    animation-timing-function: cubic-bezier(0.45, 0.05, 0.2, 1);
+    animation-timing-function: cubic-bezier(0.5, 0.1, 0.35, 1);
   }
-  72%,
+  80%,
   100% {
-    transform: translateY(calc(var(--altura-v) * -0.35));
-  }
-}
-@keyframes v-enche-grupo {
-  0% {
-    opacity: 0;
-  }
-  10%,
-  78% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
+    transform: translateY(calc(var(--banda-v) * -1));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v-enche,
-  .v-enche-grupo {
+  .v-luz {
     animation: none;
-  }
-  .v-enche {
-    transform: translateY(calc(var(--altura-v) * 0.3));
+    transform: translateY(calc(var(--altura-v) * 0.15));
   }
 }
 
