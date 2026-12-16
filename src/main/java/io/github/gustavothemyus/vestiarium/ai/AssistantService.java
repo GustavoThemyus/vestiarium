@@ -134,7 +134,9 @@ public class AssistantService {
                 + "that kind of day, with all pieces available and not already scheduled close to it.\nScheduled around: "
                 + (around.isEmpty() ? "nothing" : around) + "\nOutfits:\n" + list + "Give the reason in one short sentence in "
                 + language() + ", without mentioning ids.",
-                object(Map.of("lookId", Map.of("type", "INTEGER"), "reason", text()), "lookId", "reason"));
+                object(Map.of("lookId", Map.of("type", "STRING",
+                        "enum", options.stream().map(l -> String.valueOf(l.id())).toList()), "reason", text()),
+                        "lookId", "reason"));
         long chosen = a.path("lookId").asLong(0);
         LookResponse look = options.stream().filter(l -> l.id() == chosen).findFirst().orElse(options.getFirst());
         return new DayPick(look.id(), look.id() == chosen ? a.path("reason").asString("") : "");

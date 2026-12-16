@@ -198,6 +198,8 @@ export const EN: Record<string, string> = {
   "Nada por enquanto.": "Nothing for now.",
   "Usada junto {0} de {1} vezes": "Worn together {0} of {1} times",
   "Recusada 1 vez": "Refused once",
+  "1 ponto": "1 point",
+  "{0} pontos": "{0} points",
   "Recusada {0} vezes: perde 1 ponto nas sugestões": "Refused {0} times: loses 1 point in suggestions",
   "1 peça em uso agora": "1 piece in use now",
   "{0} peças em uso agora": "{0} pieces in use now",

@@ -22,11 +22,11 @@ export function Thumbnail({
   return (
     <div
       className={`relative overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 ${className}`}
-      style={{ backgroundColor: piece.photoUrl ? "#fff" : color }}
+      style={{ backgroundColor: piece.photoUrl ? "#f2efec" : color }}
       title={name}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {piece.photoUrl && <img src={piece.photoUrl} alt={name} className="absolute inset-0 h-full w-full bg-white object-contain" />}
+      {piece.photoUrl && <img src={piece.photoUrl} alt={name} className="absolute inset-0 h-full w-full object-contain" />}
       {label && (
         <span className="absolute inset-x-1.5 bottom-1.5 truncate rounded-full bg-card/90 px-2 py-0.5 text-center text-[11px]">
           {name}

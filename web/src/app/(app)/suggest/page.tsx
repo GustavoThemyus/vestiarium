@@ -43,7 +43,7 @@ function LookTile({
       <div className="flex flex-col gap-3 px-3 pb-3 pt-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-base font-medium">{t("Opção")}{" "}{index + 1}</h2>
-          <span className="text-sm text-ink/60">{look.score} {look.score === 1 ? "ponto" : "points"}</span>
+          <span className="text-sm text-ink/60">{look.score === 1 ? t("1 ponto") : t("{0} pontos", look.score)}</span>
         </div>
 
         <p className="text-xs leading-relaxed text-ink/65">
