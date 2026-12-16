@@ -88,7 +88,7 @@ export function separarPeca(rgba: Uint8ClampedArray, largura: number, altura: nu
   }
   const [br, bg, bb] = [mediana(rs), mediana(gs), mediana(bs)];
   const PASSO = 7;
-  const GLOBAL = 38;
+  const GLOBAL = 30;
 
   const fundo = new Uint8Array(n);
   const fila = new Int32Array(n);
@@ -132,7 +132,6 @@ export function separarPeca(rgba: Uint8ClampedArray, largura: number, altura: nu
   const peca = new Uint8Array(n);
   for (let i = 0; i < n; i++) peca[i] = fundo[i] ? 0 : 1;
   const rotulo = new Int32Array(n);
-  let melhor = 0;
   let melhorTam = 0;
   let atual = 0;
   for (let s = 0; s < n; s++) {
@@ -155,17 +154,129 @@ export function separarPeca(rgba: Uint8ClampedArray, largura: number, altura: nu
         }
       }
     }
-    if (tam > melhorTam) {
-      melhorTam = tam;
-      melhor = atual;
-    }
+    if (tam > melhorTam) melhorTam = tam;
   }
   const proporcao = melhorTam / n;
   // sem peça visível, ou o "fundo" não chegou a lugar nenhum (peça da cor do fundo, fundo cheio de coisa): desiste
   if (proporcao < 0.04 || proporcao > 0.88) return null;
-  const saida = new Uint8Array(n);
-  for (let i = 0; i < n; i++) saida[i] = rotulo[i] === melhor ? 255 : 0;
+  // guarda todo pedaço relevante (par de sapatos, brincos, peça em duas partes) e não só o maior
+  const tamanhos = new Int32Array(atual + 1);
+  for (let i = 0; i < n; i++) tamanhos[rotulo[i]]++;
+  let saida: Uint8Array = new Uint8Array(n);
+  for (let i = 0; i < n; i++) saida[i] = rotulo[i] && tamanhos[rotulo[i]] >= melhorTam * 0.12 ? 255 : 0;
+  // fecha frestas pequenas (peça com fio ou costura da cor do fundo) e tira o contorno de 1px que ainda é fundo
+  const r = Math.max(2, Math.round(Math.min(largura, altura) * 0.006));
+  saida = erodirMascara(dilatarMascara(saida, largura, altura, r), largura, altura, r);
+  saida = erodirMascara(saida, largura, altura, 1);
   return { dados: saida, largura, altura };
+}
+
+/** Máximo numa janela quadrada (raio r), em duas passadas. */
+function dilatarMascara(m: Uint8Array, w: number, h: number, r: number): Uint8Array {
+  const t = new Uint8Array(m.length);
+  const o = new Uint8Array(m.length);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) if (m[y * w + k]) { v = 255; break; }
+      t[y * w + x] = v;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) if (t[k * w + x]) { v = 255; break; }
+      o[y * w + x] = v;
+    }
+  }
+  return o;
+}
+
+function erodirMascara(m: Uint8Array, w: number, h: number, r: number): Uint8Array {
+  const inv = new Uint8Array(m.length);
+  for (let i = 0; i < m.length; i++) inv[i] = m[i] ? 0 : 255;
+  const d = dilatarMascara(inv, w, h, r);
+  const o = new Uint8Array(m.length);
+  for (let i = 0; i < m.length; i++) o[i] = d[i] ? 0 : 255;
+  return o;
+}
+
+/**
+ * Ângulo (em graus, até ±35) que deixa a peça "reta": o que a deixa mais simétrica da esquerda para a direita
+ * (camiseta, calça, vestido e saia são simétricas; fotografadas tortas, perdem isso). Sem ganho claro, não gira.
+ */
+export function anguloParaEndireitar(m: Mascara): number {
+  const { dados, largura: w, altura: h } = m;
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let y = 0; y < h; y += 3) {
+    for (let x = 0; x < w; x += 3) {
+      if (dados[y * w + x]) {
+        xs.push(x - w / 2);
+        ys.push(y - h / 2);
+      }
+    }
+  }
+  if (xs.length < 50) return 0;
+  const G = 96;
+  const grade = new Uint8Array(G * G);
+  const simetria = (graus: number) => {
+    const rad = (graus * Math.PI) / 180;
+    const c = Math.cos(rad);
+    const s = Math.sin(rad);
+    const rx = new Float32Array(xs.length);
+    const ry = new Float32Array(xs.length);
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    for (let i = 0; i < xs.length; i++) {
+      rx[i] = xs[i] * c - ys[i] * s;
+      ry[i] = xs[i] * s + ys[i] * c;
+      if (rx[i] < x0) x0 = rx[i];
+      if (rx[i] > x1) x1 = rx[i];
+      if (ry[i] < y0) y0 = ry[i];
+      if (ry[i] > y1) y1 = ry[i];
+    }
+    const esc = (G - 1) / Math.max(x1 - x0, y1 - y0, 1);
+    grade.fill(0);
+    let soma = 0;
+    for (let i = 0; i < xs.length; i++) soma += rx[i];
+    const cx = soma / xs.length;
+    for (let i = 0; i < xs.length; i++) {
+      const gx = Math.round((rx[i] - x0) * esc);
+      const gy = Math.round((ry[i] - y0) * esc);
+      grade[gy * G + gx] = 1;
+    }
+    const gc = (cx - x0) * esc; // eixo do espelho
+    let inter = 0;
+    let uniao = 0;
+    for (let gy = 0; gy < G; gy++) {
+      for (let gx = 0; gx < G; gx++) {
+        const a = grade[gy * G + gx];
+        const mx = Math.round(2 * gc - gx);
+        const b = mx >= 0 && mx < G ? grade[gy * G + mx] : 0;
+        if (a || b) {
+          uniao++;
+          if (a && b) inter++;
+        }
+      }
+    }
+    return uniao ? inter / uniao : 0;
+  };
+  const base = simetria(0);
+  let melhor = 0;
+  let melhorValor = base;
+  for (let g = -35; g <= 35; g += 1) {
+    if (g === 0) continue;
+    const v = simetria(g);
+    if (v > melhorValor) {
+      melhorValor = v;
+      melhor = g;
+    }
+  }
+  if (Math.abs(melhor) < 2 || melhorValor < base + 0.03) return 0;
+  return melhor;
 }
 
 function nova(l: number, a: number) {
@@ -209,14 +320,28 @@ export async function padronizarFoto(arquivo: File): Promise<Blob | null> {
     recorte.ctx.filter = "none";
     recorte.ctx.globalCompositeOperation = "source-over";
 
-    // 3) caixa da peça
-    let x0 = mw;
-    let y0 = mh;
+    // 3) endireita: gira o recorte pelo ângulo que deixa a peça mais reta
+    const graus = anguloParaEndireitar(mascara);
+    const rad = (graus * Math.PI) / 180;
+    const diag = Math.ceil(Math.hypot(w, h));
+    const reto = nova(diag, diag);
+    reto.ctx.translate(diag / 2, diag / 2);
+    reto.ctx.rotate(rad);
+    reto.ctx.drawImage(recorte.c, -w / 2, -h / 2);
+
+    // 4) caixa da peça (já girada), medida num mapa pequeno do canal alfa
+    const lado = 360;
+    const k0 = lado / diag;
+    const pequeno = nova(lado, lado);
+    pequeno.ctx.drawImage(reto.c, 0, 0, lado, lado);
+    const alfa = pequeno.ctx.getImageData(0, 0, lado, lado).data;
+    let x0 = lado;
+    let y0 = lado;
     let x1 = 0;
     let y1 = 0;
-    for (let y = 0; y < mh; y++) {
-      for (let x = 0; x < mw; x++) {
-        if (mascara.dados[y * mw + x]) {
+    for (let y = 0; y < lado; y++) {
+      for (let x = 0; x < lado; x++) {
+        if (alfa[(y * lado + x) * 4 + 3] > 24) {
           if (x < x0) x0 = x;
           if (x > x1) x1 = x;
           if (y < y0) y0 = y;
@@ -224,24 +349,36 @@ export async function padronizarFoto(arquivo: File): Promise<Blob | null> {
         }
       }
     }
-    const sx = (x0 / mw) * w;
-    const sy = (y0 / mh) * h;
-    const sw = ((x1 - x0 + 1) / mw) * w;
-    const sh = ((y1 - y0 + 1) / mh) * h;
+    const folga = 2; // não corta a ponta da peça por causa da suavização
+    const sx = Math.max(0, (x0 - folga) / k0);
+    const sy = Math.max(0, (y0 - folga) / k0);
+    const sw = Math.min(diag - sx, (x1 - x0 + 1 + 2 * folga) / k0);
+    const sh = Math.min(diag - sy, (y1 - y0 + 1 + 2 * folga) / k0);
 
-    // 4) moldura: branco, peça centralizada com sombra
+    // 5) moldura: fundo branco com um leve degradê, peça centralizada com sombra de contato e sombra ampla
     const moldura = nova(MOLDURA_LARGURA, MOLDURA_ALTURA);
-    moldura.ctx.fillStyle = "#ffffff";
+    const fundo = moldura.ctx.createRadialGradient(MOLDURA_LARGURA / 2, MOLDURA_ALTURA * 0.45, 80, MOLDURA_LARGURA / 2, MOLDURA_ALTURA * 0.5, MOLDURA_ALTURA * 0.78);
+    fundo.addColorStop(0, "#ffffff");
+    fundo.addColorStop(1, "#ece8e3");
+    moldura.ctx.fillStyle = fundo;
     moldura.ctx.fillRect(0, 0, MOLDURA_LARGURA, MOLDURA_ALTURA);
     const k = Math.min((MOLDURA_LARGURA * AREA_UTIL.largura) / sw, (MOLDURA_ALTURA * AREA_UTIL.altura) / sh);
     const dw = sw * k;
     const dh = sh * k;
     const dx = (MOLDURA_LARGURA - dw) / 2;
-    const dy = (MOLDURA_ALTURA - dh) / 2 - MOLDURA_ALTURA * 0.01;
-    moldura.ctx.shadowColor = "rgba(40, 20, 25, 0.30)";
-    moldura.ctx.shadowBlur = 34;
-    moldura.ctx.shadowOffsetY = 16;
-    moldura.ctx.drawImage(recorte.c, sx, sy, sw, sh, dx, dy, dw, dh);
+    const dy = (MOLDURA_ALTURA - dh) / 2;
+    const camadas: [string, number, number][] = [
+      ["rgba(45, 30, 30, 0.42)", 22, 14], // sombra ampla, mais escura embaixo
+      ["rgba(30, 18, 18, 0.50)", 7, 5], // sombra de contato, junto da borda
+    ];
+    for (const [cor, borrao, deslocamento] of camadas) {
+      moldura.ctx.save();
+      moldura.ctx.shadowColor = cor;
+      moldura.ctx.shadowBlur = borrao;
+      moldura.ctx.shadowOffsetY = deslocamento;
+      moldura.ctx.drawImage(reto.c, sx, sy, sw, sh, dx, dy, dw, dh);
+      moldura.ctx.restore();
+    }
 
     const jpeg = await new Promise<Blob>((ok, falha) =>
       moldura.c.toBlob((b) => (b ? ok(b) : falha(new Error("Falha ao montar a foto"))), "image/jpeg", 0.92),
