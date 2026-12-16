@@ -61,10 +61,16 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
 
   if (!token) return <Carregando />;
 
+  // as quatro abas surgem subindo de leve; as telas internas entram puxando do lado
+  const animacao = ["/pecas", "/montar", "/agenda", "/mais"].includes(caminho) ? "entra-aba" : "entra-interna";
+
   return (
     <>
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col pb-(--barra)">
-        {children}
+      {/* overflow-x-clip: a tela que entra do lado não pode alargar a página (e, sem virar rolagem, não quebra o sticky) */}
+      <div className="flex w-full flex-1 flex-col overflow-x-clip">
+        <div key={caminho} className={`${animacao} mx-auto flex w-full max-w-xl flex-1 flex-col pb-(--barra)`}>
+          {children}
+        </div>
       </div>
       <BarraInferior />
     </>

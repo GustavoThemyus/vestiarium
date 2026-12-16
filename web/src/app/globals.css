@@ -126,3 +126,29 @@ textarea {
 .rolagem-horizontal::-webkit-scrollbar {
   display: none;
 }
+
+/* Troca de tela. "backwards" não deixa transform depois do fim, para não prender folhas e barras fixas. */
+.entra-aba {
+  animation: entra-aba 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.entra-interna {
+  animation: entra-interna 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes entra-aba {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+@keyframes entra-interna {
+  from {
+    opacity: 0.4;
+    transform: translateX(20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entra-aba,
+  .entra-interna {
+    animation: none;
+  }
+}
