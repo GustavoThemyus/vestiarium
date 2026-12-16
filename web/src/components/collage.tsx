@@ -1,0 +1,68 @@
+"use client";
+
+import { useCatalog } from "@/lib/queries";
+import type { PieceSummary, Slot } from "@/lib/types";
+
+/** Quadro de uma peca: foto, ou um bloco da cor da peca quando ainda nao ha foto. */
+export function Thumbnail({
+  piece,
+  className = "",
+  label = false,
+}: {
+  piece: PieceSummary;
+  className?: string;
+  label?: boolean;
+}) {
+  const colors = useCatalog("colors", true);
+  const categories = useCatalog("categories", true);
+  const color = colors.data?.find((c) => c.id === piece.primaryColorId)?.hex ?? "#e7ded4";
+  const name = piece.name ?? categories.data?.find((c) => c.id === piece.categoryId)?.name ?? "Peça";
+  return (
+    <div
+      className={`relative overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 ${className}`}
+      style={{ backgroundColor: piece.photoUrl ? "#fff" : color }}
+      title={name}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {piece.photoUrl && <img src={piece.photoUrl} alt={name} className="absolute inset-0 h-full w-full object-cover" />}
+      {label && (
+        <span className="absolute inset-x-1.5 bottom-1.5 truncate rounded-full bg-card/90 px-2 py-0.5 text-center text-[11px]">
+          {name}
+        </span>
+      )}
+    </div>
+  );
+}
+
+const MAIN_GROUP: Slot[] = ["TOPO", "PECA_UNICA", "BASE", "CALCADO"];
+
+/**
+ * Colagem vertical (RF-19): topo, base e calcado empilhados; terceira peca, bolsa e acessorios na coluna
+ * ao lado. Bolsa e acessorio ficam em blocos separados, como no cadastro.
+ */
+export function Collage({ items, labels = false }: { items: PieceSummary[]; labels?: boolean }) {
+  const main = items.filter((p) => MAIN_GROUP.includes(p.slot));
+  const side = items.filter((p) => !MAIN_GROUP.includes(p.slot));
+  const onlyOne = main.some((p) => p.slot === "PECA_UNICA");
+  return (
+    <div className="flex gap-2">
+      <div className="flex min-w-0 flex-[2] flex-col gap-2">
+        {main.map((p) => (
+          <Thumbnail
+            key={p.id}
+            piece={p}
+            label={labels}
+            className={p.slot === "CALCADO" ? "aspect-[2/1]" : onlyOne ? "aspect-[3/4]" : "aspect-square"}
+          />
+        ))}
+      </div>
+      {side.length > 0 && (
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {side.map((p) => (
+            <Thumbnail key={p.id} piece={p} label={labels} className="aspect-square" />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

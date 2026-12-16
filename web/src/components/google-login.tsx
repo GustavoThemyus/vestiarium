@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 /** O pedaço da biblioteca do Google (Google Identity Services) que o app usa. */
 interface GoogleId {
   initialize: (cfg: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string }) => void;
-  renderButton: (el: HTMLElement, opcoes: Record<string, unknown>) => void;
+  renderButton: (el: HTMLElement, options: Record<string, unknown>) => void;
 }
 declare global {
   interface Window {
@@ -16,50 +16,50 @@ declare global {
 }
 
 const SCRIPT = "https://accounts.google.com/gsi/client";
-let carregando: Promise<void> | null = null;
+let isLoading: Promise<void> | null = null;
 
-function carregarBiblioteca(): Promise<void> {
+function loadLibrary(): Promise<void> {
   if (window.google?.accounts?.id) return Promise.resolve();
-  carregando ??= new Promise<void>((ok, falha) => {
+  isLoading ??= new Promise<void>((ok, failure) => {
     const s = document.createElement("script");
     s.src = SCRIPT;
     s.async = true;
     s.onload = () => ok();
     s.onerror = () => {
-      carregando = null; // tenta de novo na próxima vez
-      falha(new Error("Não consegui carregar o login do Google"));
+      isLoading = null; // tenta de novo na próxima vez
+      failure(new Error("Não consegui carregar o login do Google"));
     };
     document.head.appendChild(s);
   });
-  return carregando;
+  return isLoading;
 }
 
 /**
  * Botão "Continuar com Google". Só aparece se o servidor tiver o ID do cliente configurado e se a biblioteca
  * do Google carregar; senão some em silêncio e o login por e-mail e senha continua valendo.
  */
-export function BotaoGoogle({ aoReceber }: { aoReceber: (credential: string) => void }) {
+export function GoogleButton({ onReceive }: { onReceive: (credential: string) => void }) {
   const config = useQuery({
     queryKey: ["google-config"],
-    queryFn: () => api<{ clientId: string | null }>("/auth/google/config", { semToken: true }),
+    queryFn: () => api<{ clientId: string | null }>("/auth/google/config", { withoutToken: true }),
     staleTime: 10 * 60_000,
     retry: false,
   });
   const clientId = config.data?.clientId ?? null;
-  const alvo = useRef<HTMLDivElement>(null);
-  const receber = useRef(aoReceber);
+  const target = useRef<HTMLDivElement>(null);
+  const receive = useRef(onReceive);
   useEffect(() => {
-    receber.current = aoReceber;
-  }, [aoReceber]);
+    receive.current = onReceive;
+  }, [onReceive]);
 
   useEffect(() => {
-    const el = alvo.current;
+    const el = target.current;
     if (!clientId || !el) return;
-    let vivo = true;
-    carregarBiblioteca().then(
+    let alive = true;
+    loadLibrary().then(
       () => {
-        if (!vivo || !window.google) return;
-        window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => receber.current(r.credential) });
+        if (!alive || !window.google) return;
+        window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => receive.current(r.credential) });
         window.google.accounts.id.renderButton(el, {
           type: "standard",
           theme: document.documentElement.classList.contains("dark") ? "filled_black" : "outline",
@@ -74,19 +74,19 @@ export function BotaoGoogle({ aoReceber }: { aoReceber: (credential: string) => 
       () => undefined,
     );
     return () => {
-      vivo = false;
+      alive = false;
     };
   }, [clientId]);
 
   if (!clientId) return null;
   return (
     <>
-      <div className="flex items-center gap-3 text-xs text-tinta/45" aria-hidden>
-        <span className="h-px flex-1 bg-linha" />
+      <div className="flex items-center gap-3 text-xs text-ink/45" aria-hidden>
+        <span className="h-px flex-1 bg-line" />
         ou
-        <span className="h-px flex-1 bg-linha" />
+        <span className="h-px flex-1 bg-line" />
       </div>
-      <div ref={alvo} className="flex min-h-11 justify-center" />
+      <div ref={target} className="flex min-h-11 justify-center" />
     </>
   );
 }

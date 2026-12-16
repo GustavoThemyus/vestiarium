@@ -9,7 +9,7 @@ export type Slot =
 
 export const SLOTS: Slot[] = ["TOPO", "BASE", "PECA_UNICA", "TERCEIRA_PECA", "CALCADO", "BOLSA", "ACESSORIO"];
 
-export const SLOT_ROTULO: Record<Slot, string> = {
+export const SLOT_LABEL: Record<Slot, string> = {
   TOPO: "Parte de cima",
   BASE: "Parte de baixo",
   PECA_UNICA: "Peça única",
@@ -20,254 +20,254 @@ export const SLOT_ROTULO: Record<Slot, string> = {
 };
 
 /** As cinco rotas de catalogo editaveis (valores sao dela; as rotas sao fixas). */
-export type RotaCatalogo = "categorias" | "cores" | "estampas" | "tecidos" | "comprimentos-manga";
+export type CatalogRoute = "categories" | "colors" | "patterns" | "fabrics" | "sleeve-lengths";
 
-export interface ItemCatalogo {
+export interface CatalogItem {
   id: number;
-  nome: string;
-  ativo: boolean;
-  slotPadrao?: Slot;
+  name: string;
+  active: boolean;
+  defaultSlot?: Slot;
   hex?: string;
-  neutra?: boolean;
-  ordem?: number;
-  calcadoAberto?: boolean;
+  neutral?: boolean;
+  order?: number;
+  openFootwear?: boolean;
 }
 
-export interface CatalogoCorpo {
-  nome: string;
-  slotPadrao?: Slot;
+export interface CatalogBody {
+  name: string;
+  defaultSlot?: Slot;
   hex?: string;
-  neutra?: boolean;
-  ordem?: number;
-  calcadoAberto?: boolean;
+  neutral?: boolean;
+  order?: number;
+  openFootwear?: boolean;
 }
 
-export interface Etiqueta {
+export interface Tag {
   id: number;
-  nome: string;
+  name: string;
 }
 
-export type AmbienteTermico = "FRIO" | "NEUTRO" | "QUENTE";
+export type ThermalEnvironment = "FRIO" | "NEUTRO" | "QUENTE";
 
-export const AMBIENTE_ROTULO: Record<AmbienteTermico, string> = {
+export const ENVIRONMENT_LABEL: Record<ThermalEnvironment, string> = {
   FRIO: "Frio",
   NEUTRO: "Neutro",
   QUENTE: "Quente",
 };
 
-export interface Ocasiao {
+export interface Occasion {
   id: number;
-  nome: string;
-  formalidadeMinima: number;
-  exigeCalcadoFechado: boolean;
-  ambienteTermico: AmbienteTermico;
-  ativo: boolean;
-  categoriasProibidasIds: number[];
+  name: string;
+  minimumFormality: number;
+  requiresClosedFootwear: boolean;
+  thermalEnvironment: ThermalEnvironment;
+  active: boolean;
+  bannedCategoryIds: number[];
 }
 
-export interface OcasiaoCorpo {
-  nome: string;
-  formalidadeMinima: number;
-  exigeCalcadoFechado: boolean;
-  ambienteTermico: AmbienteTermico;
-  categoriasProibidasIds: number[];
+export interface OccasionBody {
+  name: string;
+  minimumFormality: number;
+  requiresClosedFootwear: boolean;
+  thermalEnvironment: ThermalEnvironment;
+  bannedCategoryIds: number[];
 }
 
-export interface Peca {
+export interface Piece {
   id: number;
-  nome: string | null;
+  name: string | null;
   slot: Slot;
-  categoriaId: number | null;
-  formalidade: number | null;
-  faixaTermica: number | null;
-  corPrimariaId: number | null;
-  corSecundariaId: number | null;
-  estampaId: number | null;
-  tecidoId: number | null;
-  comprimentoMangaId: number | null;
-  comprimentoPeca: string | null;
-  marca: string | null;
-  vesteSozinha: boolean;
-  sozinhaNaoSeAplica: boolean;
-  fotoUrl: string | null;
-  disponivel: boolean;
-  vezesUsada: number;
-  ultimoUso: string | null;
-  etiquetaIds: number[];
-  criadaEm: string;
+  categoryId: number | null;
+  formality: number | null;
+  thermalBand: number | null;
+  primaryColorId: number | null;
+  secondaryColorId: number | null;
+  patternId: number | null;
+  fabricId: number | null;
+  sleeveLengthId: number | null;
+  pieceLength: string | null;
+  brand: string | null;
+  wornAlone: boolean;
+  aloneNotApplicable: boolean;
+  photoUrl: string | null;
+  available: boolean;
+  timesUsed: number;
+  lastUse: string | null;
+  tagIds: number[];
+  createdAt: string;
 }
 
-export interface PecaCorpo {
-  nome?: string;
-  categoriaId: number;
+export interface PieceBody {
+  name?: string;
+  categoryId: number;
   slot?: Slot;
-  formalidade?: number | null;
-  faixaTermica?: number | null;
-  corPrimariaId?: number | null;
-  corSecundariaId?: number | null;
-  estampaId?: number | null;
-  tecidoId?: number | null;
-  comprimentoMangaId?: number | null;
-  comprimentoPeca?: string;
-  marca?: string;
-  vesteSozinha?: boolean;
-  sozinhaNaoSeAplica?: boolean;
-  fotoUrl?: string;
-  etiquetaIds?: number[];
+  formality?: number | null;
+  thermalBand?: number | null;
+  primaryColorId?: number | null;
+  secondaryColorId?: number | null;
+  patternId?: number | null;
+  fabricId?: number | null;
+  sleeveLengthId?: number | null;
+  pieceLength?: string;
+  brand?: string;
+  wornAlone?: boolean;
+  aloneNotApplicable?: boolean;
+  photoUrl?: string;
+  tagIds?: number[];
 }
 
-export interface Pagina<T> {
-  itens: T[];
-  pagina: number;
-  tamanho: number;
+export interface Page<T> {
+  items: T[];
+  page: number;
+  size: number;
   total: number;
-  totalPaginas: number;
+  totalPages: number;
 }
 
 /** Filtros da grade (RF-14). Todos opcionais e acumulaveis. */
-export interface FiltroPecas {
-  categoria?: number;
+export interface PieceFilters {
+  category?: number;
   slot?: Slot;
-  formalidadeMin?: number;
-  formalidadeMax?: number;
-  faixaTermica?: number;
-  corPrimaria?: number;
-  estampa?: number;
-  tecido?: number;
-  comprimentoManga?: number;
-  etiquetas?: number[];
-  disponivel?: boolean;
-  busca?: string;
+  formalityMin?: number;
+  formalityMax?: number;
+  thermalBand?: number;
+  primaryColor?: number;
+  pattern?: number;
+  fabric?: number;
+  sleeveLength?: number;
+  tags?: number[];
+  available?: boolean;
+  search?: string;
 }
 
 // ---------- Fase 2: looks, agenda, vereditos, estatisticas ----------
 
 /** Dados minimos da peca para desenhar um look. */
-export interface PecaResumo {
+export interface PieceSummary {
   id: number;
-  nome: string | null;
+  name: string | null;
   slot: Slot;
-  categoriaId: number | null;
-  corPrimariaId: number | null;
-  fotoUrl: string | null;
-  disponivel: boolean;
+  categoryId: number | null;
+  primaryColorId: number | null;
+  photoUrl: string | null;
+  available: boolean;
 }
 
 export interface Look {
   id: number;
-  nome: string | null;
-  favorito: boolean;
-  incompleto: boolean;
-  ocasiaoIds: number[];
-  itens: PecaResumo[];
-  criadoEm: string;
+  name: string | null;
+  favorite: boolean;
+  incomplete: boolean;
+  occasionIds: number[];
+  items: PieceSummary[];
+  createdOn: string;
 }
 
-export interface LookCorpo {
-  nome?: string;
-  ocasiaoIds: number[];
-  pecaIds: number[];
+export interface LookBody {
+  name?: string;
+  occasionIds: number[];
+  pieceIds: number[];
 }
 
-export interface AgendaDia {
-  data: string; // yyyy-MM-dd
-  ocasiaoIds: number[];
+export interface ScheduleDay {
+  date: string; // yyyy-MM-dd
+  occasionIds: number[];
   look: Look | null;
 }
 
-export type Veredito = "COMBINA" | "NAO_COMBINA";
+export type Verdict = "COMBINA" | "NAO_COMBINA";
 
-export interface VereditoPar {
+export interface PairVerdict {
   id: number;
-  pecaA: PecaResumo;
-  pecaB: PecaResumo;
-  veredito: Veredito;
+  pieceA: PieceSummary;
+  pieceB: PieceSummary;
+  verdict: Verdict;
 }
 
-export interface ItemEstatistica {
+export interface StatsItem {
   id: number;
-  nome: string | null;
-  categoriaId: number | null;
+  name: string | null;
+  categoryId: number | null;
   slot: Slot;
-  corPrimariaId: number | null;
-  fotoUrl: string | null;
-  vezesUsada: number;
-  ultimoUso: string | null;
-  nuncaUsada: boolean;
+  primaryColorId: number | null;
+  photoUrl: string | null;
+  timesUsed: number;
+  lastUse: string | null;
+  neverUsed: boolean;
 }
 
-export interface Estatistica {
-  totalPecas: number;
-  nuncaUsadas: number;
-  totalUsos: number;
-  itens: ItemEstatistica[];
+export interface Stats {
+  totalPieces: number;
+  neverUsedOnes: number;
+  totalUses: number;
+  items: StatsItem[];
 }
 
 // ---------- Fase 3: sugestao por regras ----------
 
-export interface SugestaoCorpo {
-  ocasiaoIds: number[];
-  pecaFixaIds?: number[];
-  excluirCategoriaIds?: number[];
-  exigirTerceiraPeca?: boolean;
-  incluirAcessorios?: boolean;
-  temperaturaMaximaC?: number;
-  temperaturaMinimaC?: number;
+export interface SuggestionBody {
+  occasionIds: number[];
+  pinnedPieceIds?: number[];
+  excludedCategoryIds?: number[];
+  requireLayer?: boolean;
+  includeAccessories?: boolean;
+  maxTemperatureC?: number;
+  minTemperatureC?: number;
 }
 
-export interface LookProposto {
-  itens: PecaResumo[];
-  pontuacao: number;
-  motivos: string[];
-  alertas: string[];
-  formalidade: number | null;
-  faixaSemTerceira: number | null;
-  faixaComTerceira: number | null;
-  comTerceiraPeca: boolean;
+export interface ProposedLook {
+  items: PieceSummary[];
+  score: number;
+  reasons: string[];
+  warnings: string[];
+  formality: number | null;
+  bandWithoutLayer: number | null;
+  bandWithLayer: number | null;
+  withLayer: boolean;
 }
 
-export interface Sugestao {
-  looks: LookProposto[];
-  avisos: string[];
+export interface Suggestion {
+  looks: ProposedLook[];
+  notices: string[];
   /** Explica o efeito da previsão do dia; nulo quando ela não foi enviada. */
-  clima: string | null;
+  weather: string | null;
 }
 
-export type OrigemPreferencia = "MANUAL" | "APRENDIDA";
+export type PreferenceOrigin = "MANUAL" | "APRENDIDA";
 
-export interface PreferenciaCor {
+export interface ColorPreference {
   id: number;
-  corAId: number;
-  corBId: number;
-  veredito: Veredito;
-  peso: number;
-  origem: OrigemPreferencia;
+  colorAId: number;
+  colorBId: number;
+  verdict: Verdict;
+  weight: number;
+  origin: PreferenceOrigin;
 }
 
 /** Par de cores que o app está contando, mas que ainda não virou preferência. */
-export interface ObservacaoCor {
-  corAId: number;
-  corBId: number;
-  peso: number;
+export interface ColorObservation {
+  colorAId: number;
+  colorBId: number;
+  weight: number;
 }
 
-export interface Preferencias {
-  preferencias: PreferenciaCor[];
-  emObservacao: ObservacaoCor[];
+export interface PreferencesPage {
+  preferences: ColorPreference[];
+  underObservation: ColorObservation[];
 }
 
-export interface PreferenciaCorpo {
-  corAId: number;
-  corBId: number;
-  veredito: Veredito;
+export interface PreferenceBody {
+  colorAId: number;
+  colorBId: number;
+  verdict: Verdict;
 }
 
-export interface Conta {
+export interface Account {
   id: number;
-  nome: string;
+  name: string;
   email: string;
-  fotoUrl: string | null;
+  photoUrl: string | null;
   /** falso = conta criada pelo Google que ainda não definiu uma senha */
-  temSenha: boolean;
+  hasPassword: boolean;
   google: boolean;
 }

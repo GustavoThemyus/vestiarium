@@ -4,16 +4,16 @@ const TOKEN_KEY = "vestiarium.token";
 export class ApiError extends Error {
   constructor(
     public status: number,
-    public codigo: string,
-    mensagem: string,
-    public campo: string | null = null,
+    public code: string,
+    message: string,
+    public field: string | null = null,
   ) {
-    super(mensagem);
+    super(message);
   }
 }
 
 // ---------- token (localStorage + assinatura para useSyncExternalStore) ----------
-const ouvintesToken = new Set<() => void>();
+const tokenListeners = new Set<() => void>();
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -22,62 +22,62 @@ export function getToken(): string | null {
 export function setToken(token: string | null) {
   if (token) localStorage.setItem(TOKEN_KEY, token);
   else localStorage.removeItem(TOKEN_KEY);
-  ouvintesToken.forEach((l) => l());
+  tokenListeners.forEach((l) => l());
 }
 
 export function subscribeToken(l: () => void) {
-  ouvintesToken.add(l);
+  tokenListeners.add(l);
   window.addEventListener("storage", l);
   return () => {
-    ouvintesToken.delete(l);
+    tokenListeners.delete(l);
     window.removeEventListener("storage", l);
   };
 }
 
 // ---------- aviso de servidor lento (RNF-08: plano gratuito hiberna) ----------
-const LIMITE_LENTO_MS = 4000;
-const ouvintesLento = new Set<() => void>();
-let pendentes = 0;
-let lento = false;
-let temporizador: ReturnType<typeof setTimeout> | null = null;
+const SLOW_LIMIT_MS = 4000;
+const slowListeners = new Set<() => void>();
+let pending = 0;
+let slow = false;
+let timer: ReturnType<typeof setTimeout> | null = null;
 
-function notificarLento(valor: boolean) {
-  if (lento === valor) return;
-  lento = valor;
-  ouvintesLento.forEach((l) => l());
+function notifySlow(value: boolean) {
+  if (slow === value) return;
+  slow = value;
+  slowListeners.forEach((l) => l());
 }
 
-export function getServidorLento() {
-  return lento;
+export function getSlowServer() {
+  return slow;
 }
 
-export function subscribeServidorLento(l: () => void) {
-  ouvintesLento.add(l);
+export function subscribeSlowServer(l: () => void) {
+  slowListeners.add(l);
   return () => {
-    ouvintesLento.delete(l);
+    slowListeners.delete(l);
   };
 }
 
-function iniciarRequisicao() {
-  pendentes++;
-  if (pendentes === 1) {
-    temporizador = setTimeout(() => notificarLento(true), LIMITE_LENTO_MS);
+function startRequest() {
+  pending++;
+  if (pending === 1) {
+    timer = setTimeout(() => notifySlow(true), SLOW_LIMIT_MS);
   }
 }
 
-function terminarRequisicao() {
-  pendentes = Math.max(0, pendentes - 1);
-  if (pendentes === 0) {
-    if (temporizador) clearTimeout(temporizador);
-    temporizador = null;
-    notificarLento(false);
+function finishRequest() {
+  pending = Math.max(0, pending - 1);
+  if (pending === 0) {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    notifySlow(false);
   }
 }
 
 // ---------- requisicao ----------
 type Params = Record<string, string | number | boolean | null | undefined | (string | number)[]>;
 
-function montarQuery(params?: Params) {
+function buildQuery(params?: Params) {
   const q = new URLSearchParams();
   if (!params) return "";
   for (const [k, v] of Object.entries(params)) {
@@ -90,44 +90,44 @@ function montarQuery(params?: Params) {
 }
 
 export async function api<T>(
-  caminho: string,
-  opcoes: { metodo?: string; corpo?: unknown; params?: Params; semToken?: boolean } = {},
+  path: string,
+  options: { method?: string; body?: unknown; params?: Params; withoutToken?: boolean } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
-  const ehForm = opcoes.corpo instanceof FormData; // o navegador define o Content-Type com o boundary
-  if (opcoes.corpo !== undefined && !ehForm) headers["Content-Type"] = "application/json";
-  const token = opcoes.semToken ? null : getToken();
+  const isForm = options.body instanceof FormData; // o navegador define o Content-Type com o boundary
+  if (options.body !== undefined && !isForm) headers["Content-Type"] = "application/json";
+  const token = options.withoutToken ? null : getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  iniciarRequisicao();
+  startRequest();
   let res: Response;
   try {
-    res = await fetch(`${BASE}${caminho}${montarQuery(opcoes.params)}`, {
-      method: opcoes.metodo ?? "GET",
+    res = await fetch(`${BASE}${path}${buildQuery(options.params)}`, {
+      method: options.method ?? "GET",
       headers,
-      body: opcoes.corpo === undefined ? undefined : ehForm ? (opcoes.corpo as FormData) : JSON.stringify(opcoes.corpo),
+      body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError(0, "REDE", "Não consegui falar com o servidor. Confira a conexão.");
   } finally {
-    terminarRequisicao();
+    finishRequest();
   }
 
-  if (res.status === 401 && !opcoes.semToken) {
+  if (res.status === 401 && !options.withoutToken) {
     setToken(null); // token vencido: volta para o login
   }
   if (!res.ok) {
-    let corpo: { codigo?: string; mensagem?: string; campo?: string | null } = {};
+    let body: { code?: string; message?: string; field?: string | null } = {};
     try {
-      corpo = await res.json();
+      body = await res.json();
     } catch {
       /* corpo vazio */
     }
     throw new ApiError(
       res.status,
-      corpo.codigo ?? "ERRO",
-      corpo.mensagem ?? (res.status === 401 ? "Sessão expirada" : "Algo deu errado"),
-      corpo.campo ?? null,
+      body.code ?? "ERRO",
+      body.message ?? (res.status === 401 ? "Sessão expirada" : "Algo deu errado"),
+      body.field ?? null,
     );
   }
   if (res.status === 204) return undefined as T;

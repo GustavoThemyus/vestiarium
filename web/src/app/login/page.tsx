@@ -7,33 +7,33 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api, setToken } from "@/lib/api";
 import { useToken } from "@/lib/auth";
-import { temContas } from "@/lib/contas";
-import { BotaoGoogle } from "@/components/google-login";
-import { MarcaV } from "@/components/marca";
-import { Botao, Campo, CLASSE_INPUT, Erro, mensagemDeErro } from "@/components/ui";
+import { hasAccounts } from "@/lib/accounts";
+import { GoogleButton } from "@/components/google-login";
+import { LogoV } from "@/components/logo";
+import { Button, Field, INPUT_CLASS, ErrorBanner, errorMessage } from "@/components/ui";
 
-const esquema = z.object({
-  nome: z.string().optional(),
+const schema = z.object({
+  name: z.string().optional(),
   email: z.email("E-mail inválido"),
-  senha: z.string().min(8, "A senha precisa ter ao menos 8 caracteres"),
+  password: z.string().min(8, "A senha precisa ter ao menos 8 caracteres"),
 });
-type Dados = z.infer<typeof esquema>;
+type Details = z.infer<typeof schema>;
 
 export default function Login() {
   const router = useRouter();
   const token = useToken();
-  const [criando, setCriando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const {
     register,
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<Dados>({ resolver: zodResolver(esquema) });
+  } = useForm<Details>({ resolver: zodResolver(schema) });
 
   useEffect(() => {
-    if (token) router.replace("/pecas");
+    if (token) router.replace("/pieces");
   }, [token, router]);
 
   // vindo da tela de contas (conta sem sessao): o e-mail ja vem preenchido
@@ -42,88 +42,88 @@ export default function Login() {
     if (email) setValue("email", email);
   }, [setValue]);
 
-  async function enviar(dados: Dados) {
-    setErro(null);
-    if (criando && !dados.nome?.trim()) {
-      setErro("Informe o nome");
+  async function upload(values: Details) {
+    setError(null);
+    if (creating && !values.name?.trim()) {
+      setError("Informe o nome");
       return;
     }
-    setEnviando(true);
+    setSubmitting(true);
     try {
-      const r = await api<{ token: string }>(criando ? "/auth/registrar" : "/auth/login", {
-        metodo: "POST",
-        semToken: true,
-        corpo: criando
-          ? { nome: dados.nome, email: dados.email, senha: dados.senha }
-          : { email: dados.email, senha: dados.senha },
+      const r = await api<{ token: string }>(creating ? "/auth/register" : "/auth/login", {
+        method: "POST",
+        withoutToken: true,
+        body: creating
+          ? { name: values.name, email: values.email, password: values.password }
+          : { email: values.email, password: values.password },
       });
       setToken(r.token);
     } catch (e) {
-      setErro(mensagemDeErro(e));
+      setError(errorMessage(e));
     } finally {
-      setEnviando(false);
+      setSubmitting(false);
     }
   }
 
-  async function entrarComGoogle(credential: string) {
-    setErro(null);
+  async function signInWithGoogle(credential: string) {
+    setError(null);
     try {
-      const r = await api<{ token: string }>("/auth/google", { metodo: "POST", semToken: true, corpo: { credential } });
+      const r = await api<{ token: string }>("/auth/google", { method: "POST", withoutToken: true, body: { credential } });
       setToken(r.token);
     } catch (e) {
-      setErro(mensagemDeErro(e));
+      setError(errorMessage(e));
     }
   }
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-8 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))]">
       <div className="text-center">
-        <MarcaV className="mx-auto h-20 w-auto text-vinho" />
-        <p className="mt-4 text-xs uppercase tracking-[0.3em] text-vinho">Vestiarium</p>
-        <h1 className="titulo-serif mt-5 text-[2.5rem]">
-          {criando ? "Crie seu armário digital" : "Seu guarda-roupa, organizado"}
+        <LogoV className="mx-auto h-20 w-auto text-wine" />
+        <p className="mt-4 text-xs uppercase tracking-[0.3em] text-wine">Vestiarium</p>
+        <h1 className="title-serif mt-5 text-[2.5rem]">
+          {creating ? "Crie seu armário digital" : "Seu guarda-roupa, organizado"}
         </h1>
-        <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-tinta/60">
+        <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-ink/60">
           Suas peças, suas ocasiões e o que combina com o seu gosto, em um lugar só.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(enviar)} className="flex flex-col gap-4" noValidate>
-        {criando && (
-          <Campo rotulo="Nome">
-            <input {...register("nome")} autoComplete="name" className={CLASSE_INPUT} />
-          </Campo>
+      <form onSubmit={handleSubmit(upload)} className="flex flex-col gap-4" noValidate>
+        {creating && (
+          <Field label="Nome">
+            <input {...register("name")} autoComplete="name" className={INPUT_CLASS} />
+          </Field>
         )}
-        <Campo rotulo="E-mail" erro={errors.email?.message}>
+        <Field label="E-mail" error={errors.email?.message}>
           <input
             {...register("email")}
             type="email"
             inputMode="email"
             autoComplete="email"
             autoCapitalize="none"
-            className={CLASSE_INPUT}
+            className={INPUT_CLASS}
           />
-        </Campo>
-        <Campo rotulo="Senha" erro={errors.senha?.message}>
+        </Field>
+        <Field label="Senha" error={errors.password?.message}>
           <input
-            {...register("senha")}
+            {...register("password")}
             type="password"
-            autoComplete={criando ? "new-password" : "current-password"}
-            className={CLASSE_INPUT}
+            autoComplete={creating ? "new-password" : "current-password"}
+            className={INPUT_CLASS}
           />
-        </Campo>
-        {erro && <Erro mensagem={erro} />}
-        <Botao type="submit" disabled={enviando} className="mt-2">
-          {enviando ? "Aguarde…" : criando ? "Criar conta" : "Entrar"}
-        </Botao>
-        <BotaoGoogle aoReceber={entrarComGoogle} />
-        <Botao variante="fantasma" tamanho="pequeno" onClick={() => setCriando((v) => !v)}>
-          {criando ? "Já tenho conta" : "Ainda não tenho conta"}
-        </Botao>
-        {temContas() && (
-          <Botao variante="fantasma" tamanho="pequeno" onClick={() => router.push("/contas")}>
+        </Field>
+        {error && <ErrorBanner message={error} />}
+        <Button type="submit" disabled={submitting} className="mt-2">
+          {submitting ? "Aguarde…" : creating ? "Criar conta" : "Entrar"}
+        </Button>
+        <GoogleButton onReceive={signInWithGoogle} />
+        <Button variant="ghost" size="small" onClick={() => setCreating((v) => !v)}>
+          {creating ? "Já tenho conta" : "Ainda não tenho conta"}
+        </Button>
+        {hasAccounts() && (
+          <Button variant="ghost" size="small" onClick={() => router.push("/accounts")}>
             Escolher uma conta deste aparelho
-          </Botao>
+          </Button>
         )}
       </form>
     </main>

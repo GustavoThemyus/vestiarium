@@ -1,0 +1,132 @@
+"use client";
+
+import { useState } from "react";
+import { Collage } from "@/components/collage";
+import { CloseIcon } from "@/components/icons";
+import { Button, ScreenHeader, CARD_CLASS, Loading, ErrorBanner, Sheet, EmptyState, errorMessage } from "@/components/ui";
+import { dayLabel } from "@/lib/dates";
+import { useSchedule, useBookSchedule, useLooks, useOccasions, useUnschedule } from "@/lib/queries";
+import type { ScheduleDay } from "@/lib/types";
+import Link from "next/link";
+
+function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
+  const removeItem = useUnschedule();
+  const occasions = useOccasions(true);
+  const { main, secondary } = dayLabel(day.date);
+  const names = day.occasionIds.map((id) => occasions.data?.find((o) => o.id === id)?.name).filter(Boolean);
+  const usedOnes = day.look?.items.filter((p) => !p.available).length ?? 0;
+
+  return (
+    <li className={`${CARD_CLASS} flex items-center gap-4 p-3 pr-4`}>
+      <div className="w-[4.5rem] shrink-0 pl-2">
+        <p className="title-serif text-xl leading-tight">{main}</p>
+        <p className="text-xs text-ink/55">{secondary}</p>
+      </div>
+      {day.look ? (
+        <>
+          <Link href={`/looks/${day.look.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="w-[4.5rem] shrink-0 rounded-2xl bg-cream p-1.5">
+              <Collage items={day.look.items} />
+            </div>
+            <span className="min-w-0">
+              <span className="line-clamp-2 text-sm font-medium">{day.look.name ?? "Look sem nome"}</span>
+              <span className="block truncate text-xs text-ink/55">{names.join(" · ") || `${day.look.items.length} peças`}</span>
+              {usedOnes > 0 && <span className="block text-xs text-wine">{usedOnes === 1 ? "1 peça em uso agora" : `${usedOnes} peças em uso agora`}</span>}
+            </span>
+          </Link>
+          <button
+            type="button"
+            aria-label={`Tirar o look de ${main}`}
+            disabled={removeItem.isPending}
+            onClick={() => removeItem.mutate(day.date)}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream"
+          >
+            <CloseIcon width={18} height={18} />
+          </button>
+        </>
+      ) : (
+        <button type="button" onClick={onChoose} className="flex h-16 flex-1 items-center justify-center rounded-2xl border border-dashed border-edge text-sm text-ink/60">
+          Dia livre · escolher look
+        </button>
+      )}
+    </li>
+  );
+}
+
+export default function Schedule() {
+  const schedule = useSchedule();
+  const looks = useLooks();
+  const book = useBookSchedule();
+  const [picking, setPicking] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function choose(lookId: number) {
+    if (!picking) return;
+    setError(null);
+    try {
+      await book.mutateAsync({ date: picking, lookId });
+      setPicking(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
+  const validOnes = looks.data?.filter((l) => !l.incomplete) ?? [];
+
+  return (
+    <>
+      <ScreenHeader title="Agenda" />
+      <div className="flex flex-col gap-3 px-5 py-2">
+        <p className="px-1 text-xs text-ink/55">Próximos 30 dias. Agendar não deixa as peças indisponíveis hoje.</p>
+        {error && !picking && <ErrorBanner message={error} />}
+        {schedule.isPending ? (
+          <Loading />
+        ) : schedule.isError ? (
+          <ErrorBanner message={errorMessage(schedule.error)} />
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {schedule.data.map((d) => (
+              <Day key={d.date} day={d} onChoose={() => { setError(null); setPicking(d.date); }} />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Sheet open={!!picking} onClose={() => setPicking(null)} title="Escolher look">
+        <div className="flex flex-col gap-3">
+          {error && <ErrorBanner message={error} />}
+          {looks.isPending ? (
+            <Loading />
+          ) : validOnes.length === 0 ? (
+            <EmptyState title="Nenhum look salvo" text="Monte e salve um look para poder agendá-lo.">
+              <Link href="/build" className="mt-2 flex h-12 items-center rounded-full bg-wine px-6 text-sm font-medium text-on-wine">
+                Montar um look
+              </Link>
+            </EmptyState>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {validOnes.map((l) => (
+                <li key={l.id}>
+                  <button
+                    type="button"
+                    disabled={book.isPending}
+                    onClick={() => choose(l.id)}
+                    className="glass flex w-full items-center gap-3 rounded-3xl bg-card p-3 text-left disabled:opacity-60"
+                  >
+                    <div className="w-16 shrink-0 rounded-2xl bg-cream p-1">
+                      <Collage items={l.items} />
+                    </div>
+                    <span className="min-w-0 truncate text-sm font-medium">{l.name ?? "Look sem nome"}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button variant="secondary" onClick={() => setPicking(null)}>
+            Cancelar
+          </Button>
+        </div>
+      </Sheet>
+    </>
+  );
+}

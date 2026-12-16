@@ -3,285 +3,285 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import type {
-  PreferenciaCor,
-  PreferenciaCorpo,
-  Preferencias,
-  AgendaDia,
-  CatalogoCorpo,
-  Conta,
-  Estatistica,
+  ColorPreference,
+  PreferenceBody,
+  PreferencesPage,
+  ScheduleDay,
+  CatalogBody,
+  Account,
+  Stats,
   Look,
-  LookCorpo,
-  Veredito,
-  VereditoPar,
-  Etiqueta,
-  FiltroPecas,
-  ItemCatalogo,
-  Ocasiao,
-  OcasiaoCorpo,
-  Sugestao,
-  SugestaoCorpo,
-  Pagina,
-  Peca,
-  PecaCorpo,
-  RotaCatalogo,
+  LookBody,
+  Verdict,
+  PairVerdict,
+  Tag,
+  PieceFilters,
+  CatalogItem,
+  Occasion,
+  OccasionBody,
+  Suggestion,
+  SuggestionBody,
+  Page,
+  Piece,
+  PieceBody,
+  CatalogRoute,
   Slot,
 } from "./types";
 
-const TAMANHO_PAGINA = 20;
+const PAGE_SIZE = 20;
 
 // ---------- catalogos ----------
-export function useCatalogo(rota: RotaCatalogo, incluirInativos = false) {
+export function useCatalog(route: CatalogRoute, includeInactiveOnes = false) {
   return useQuery({
-    queryKey: ["catalogo", rota, incluirInativos],
+    queryKey: ["catalog", route, includeInactiveOnes],
     queryFn: () =>
-      api<ItemCatalogo[]>(`/catalogos/${rota}`, { params: { incluirInativos: incluirInativos || undefined } }),
+      api<CatalogItem[]>(`/catalogs/${route}`, { params: { includeInactiveOnes: includeInactiveOnes || undefined } }),
     // o banco ordena sem acento ("Óculos" ia para o fim); mangas ja vem na ordem dela
-    select: (itens) =>
-      rota === "comprimentos-manga" ? itens : [...itens].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+    select: (items) =>
+      route === "sleeve-lengths" ? items : [...items].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
   });
 }
 
-export function useSalvarCatalogo(rota: RotaCatalogo) {
+export function useSaveCatalog(route: CatalogRoute) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, corpo }: { id?: number; corpo: CatalogoCorpo }) =>
+    mutationFn: ({ id, body }: { id?: number; body: CatalogBody }) =>
       id
-        ? api<ItemCatalogo>(`/catalogos/${rota}/${id}`, { metodo: "PUT", corpo })
-        : api<ItemCatalogo>(`/catalogos/${rota}`, { metodo: "POST", corpo }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["catalogo", rota] }),
+        ? api<CatalogItem>(`/catalogs/${route}/${id}`, { method: "PUT", body })
+        : api<CatalogItem>(`/catalogs/${route}`, { method: "POST", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["catalog", route] }),
   });
 }
 
-export function useAtivarCatalogo(rota: RotaCatalogo) {
+export function useActivateCatalog(route: CatalogRoute) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ativo }: { id: number; ativo: boolean }) =>
-      api<ItemCatalogo>(`/catalogos/${rota}/${id}/ativo`, { metodo: "PATCH", corpo: { ativo } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["catalogo", rota] }),
+    mutationFn: ({ id, active }: { id: number; active: boolean }) =>
+      api<CatalogItem>(`/catalogs/${route}/${id}/active`, { method: "PATCH", body: { active } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["catalog", route] }),
   });
 }
 
 // ---------- etiquetas ----------
-export function useEtiquetas() {
-  return useQuery({ queryKey: ["etiquetas"], queryFn: () => api<Etiqueta[]>("/etiquetas") });
+export function useTags() {
+  return useQuery({ queryKey: ["tags"], queryFn: () => api<Tag[]>("/tags") });
 }
 
-export function useCriarEtiqueta() {
+export function useCreateTag() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (nome: string) => api<Etiqueta>("/etiquetas", { metodo: "POST", corpo: { nome } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["etiquetas"] }),
+    mutationFn: (name: string) => api<Tag>("/tags", { method: "POST", body: { name } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["tags"] }),
   });
 }
 
 // ---------- ocasioes ----------
-export function useOcasioes(incluirInativas = false) {
+export function useOccasions(includeInactive = false) {
   return useQuery({
-    queryKey: ["ocasioes", incluirInativas],
-    queryFn: () => api<Ocasiao[]>("/ocasioes", { params: { incluirInativas: incluirInativas || undefined } }),
+    queryKey: ["occasions", includeInactive],
+    queryFn: () => api<Occasion[]>("/occasions", { params: { includeInactive: includeInactive || undefined } }),
   });
 }
 
-export function useSalvarOcasiao() {
+export function useSaveOccasion() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, corpo }: { id?: number; corpo: OcasiaoCorpo }) =>
+    mutationFn: ({ id, body }: { id?: number; body: OccasionBody }) =>
       id
-        ? api<Ocasiao>(`/ocasioes/${id}`, { metodo: "PUT", corpo })
-        : api<Ocasiao>("/ocasioes", { metodo: "POST", corpo }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ocasioes"] }),
+        ? api<Occasion>(`/occasions/${id}`, { method: "PUT", body })
+        : api<Occasion>("/occasions", { method: "POST", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["occasions"] }),
   });
 }
 
-export function useExcluirCatalogo(rota: RotaCatalogo) {
+export function useDeleteCatalog(route: CatalogRoute) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => api<void>(`/catalogos/${rota}/${id}`, { metodo: "DELETE" }),
+    mutationFn: (id: number) => api<void>(`/catalogs/${route}/${id}`, { method: "DELETE" }),
     // apagar cor ou categoria tambem leva gostos e proibicoes, entao recarrega o que depende delas
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["catalogo", rota] });
-      qc.invalidateQueries({ queryKey: ["ocasioes"] });
-      qc.invalidateQueries({ queryKey: ["preferencias"] });
+      qc.invalidateQueries({ queryKey: ["catalog", route] });
+      qc.invalidateQueries({ queryKey: ["occasions"] });
+      qc.invalidateQueries({ queryKey: ["preferences"] });
     },
   });
 }
 
-export function useExcluirOcasiao() {
+export function useDeleteOccasion() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => api<void>(`/ocasioes/${id}`, { metodo: "DELETE" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ocasioes"] }),
+    mutationFn: (id: number) => api<void>(`/occasions/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["occasions"] }),
   });
 }
 
 // ---------- conta ----------
-export function useConta(habilitada = true) {
-  return useQuery({ queryKey: ["conta"], queryFn: () => api<Conta>("/conta"), enabled: habilitada, staleTime: 60_000 });
+export function useAccount(enabledFlag = true) {
+  return useQuery({ queryKey: ["account"], queryFn: () => api<Account>("/account"), enabled: enabledFlag, staleTime: 60_000 });
 }
 
-export function useRenomearConta() {
+export function useRenameAccount() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (nome: string) => api<Conta>("/conta", { metodo: "PUT", corpo: { nome } }),
-    onSuccess: (c) => qc.setQueryData(["conta"], c),
+    mutationFn: (name: string) => api<Account>("/account", { method: "PUT", body: { name } }),
+    onSuccess: (c) => qc.setQueryData(["account"], c),
   });
 }
 
-export function useTrocarSenha() {
+export function useChangePassword() {
   return useMutation({
-    mutationFn: (corpo: { senhaAtual?: string; novaSenha: string }) =>
-      api<void>("/conta/senha", { metodo: "PUT", corpo }),
+    mutationFn: (body: { currentPassword?: string; newPassword: string }) =>
+      api<void>("/account/password", { method: "PUT", body }),
   });
 }
 
-export function useFotoDaConta() {
+export function useAccountPhoto() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (foto: Blob | null) => {
-      if (foto === null) return api<Conta>("/conta/foto", { metodo: "DELETE" });
+    mutationFn: (photo: Blob | null) => {
+      if (photo === null) return api<Account>("/account/photo", { method: "DELETE" });
       const form = new FormData();
-      form.append("arquivo", foto, "perfil.jpg");
-      return api<Conta>("/conta/foto", { metodo: "POST", corpo: form });
+      form.append("file", photo, "perfil.jpg");
+      return api<Account>("/account/photo", { method: "POST", body: form });
     },
-    onSuccess: (c) => qc.setQueryData(["conta"], c),
+    onSuccess: (c) => qc.setQueryData(["account"], c),
   });
 }
 
-export function useAtivarOcasiao() {
+export function useActivateOccasion() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ativo }: { id: number; ativo: boolean }) =>
-      api<Ocasiao>(`/ocasioes/${id}/ativo`, { metodo: "PATCH", corpo: { ativo } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["ocasioes"] }),
+    mutationFn: ({ id, active }: { id: number; active: boolean }) =>
+      api<Occasion>(`/occasions/${id}/active`, { method: "PATCH", body: { active } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["occasions"] }),
   });
 }
 
 // ---------- pecas ----------
-export function usePecas(filtro: FiltroPecas) {
+export function usePieces(filter: PieceFilters) {
   return useInfiniteQuery({
-    queryKey: ["pecas", filtro],
+    queryKey: ["pieces", filter],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      api<Pagina<Peca>>("/pecas", { params: { ...filtro, page: pageParam, size: TAMANHO_PAGINA } }),
-    getNextPageParam: (ultima) => (ultima.pagina + 1 < ultima.totalPaginas ? ultima.pagina + 1 : undefined),
+      api<Page<Piece>>("/pieces", { params: { ...filter, page: pageParam, size: PAGE_SIZE } }),
+    getNextPageParam: (lastOne) => (lastOne.page + 1 < lastOne.totalPages ? lastOne.page + 1 : undefined),
   });
 }
 
-export function usePeca(id: number) {
-  return useQuery({ queryKey: ["peca", id], queryFn: () => api<Peca>(`/pecas/${id}`) });
+export function usePiece(id: number) {
+  return useQuery({ queryKey: ["piece", id], queryFn: () => api<Piece>(`/pieces/${id}`) });
 }
 
-export function useSalvarPeca() {
+export function useSavePiece() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, corpo }: { id?: number; corpo: PecaCorpo }) =>
+    mutationFn: ({ id, body }: { id?: number; body: PieceBody }) =>
       id
-        ? api<Peca>(`/pecas/${id}`, { metodo: "PUT", corpo })
-        : api<Peca>("/pecas", { metodo: "POST", corpo }),
+        ? api<Piece>(`/pieces/${id}`, { method: "PUT", body })
+        : api<Piece>("/pieces", { method: "POST", body }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["pecas"] });
-      qc.invalidateQueries({ queryKey: ["peca"] });
+      qc.invalidateQueries({ queryKey: ["pieces"] });
+      qc.invalidateQueries({ queryKey: ["piece"] });
     },
   });
 }
 
 /** Envia a foto ja recortada e comprimida (JPEG de ate 300 KB) para o servidor guardar no bucket. */
 /** O botão "Melhorar com IA" só existe se o servidor tiver a chave do Gemini. */
-export function useFotoIaAtiva() {
+export function useAiPhotoConfig() {
   return useQuery({
     queryKey: ["ia-foto-config"],
-    queryFn: () => api<{ ativo: boolean }>("/ia/foto/config"),
+    queryFn: () => api<{ active: boolean }>("/ai/photo/config"),
     staleTime: 10 * 60_000,
     retry: false,
   });
 }
 
 /** Manda a foto ao servidor, que pede ao Gemini a versão de catálogo. Devolve a imagem pronta. */
-export function useMelhorarFotoIa() {
+export function useAiImprovePhoto() {
   return useMutation({
-    mutationFn: async (foto: Blob) => {
+    mutationFn: async (photo: Blob) => {
       const form = new FormData();
-      form.append("arquivo", foto, "peca.jpg");
-      const r = await api<{ imagem: string; tipo: string }>("/ia/foto/melhorar", { metodo: "POST", corpo: form });
-      const bytes = Uint8Array.from(atob(r.imagem), (c) => c.charCodeAt(0));
-      return new Blob([bytes], { type: r.tipo });
+      form.append("file", photo, "peca.jpg");
+      const r = await api<{ image: string; type: string }>("/ai/photo/improve", { method: "POST", body: form });
+      const values = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0));
+      return new Blob([values], { type: r.type });
     },
   });
 }
 
-export function useEnviarFoto() {
+export function useUploadPhoto() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, foto }: { id: number; foto: Blob }) => {
+    mutationFn: ({ id, photo }: { id: number; photo: Blob }) => {
       const form = new FormData();
-      form.append("arquivo", foto, "peca.jpg");
-      return api<Peca>(`/pecas/${id}/foto`, { metodo: "POST", corpo: form });
+      form.append("file", photo, "peca.jpg");
+      return api<Piece>(`/pieces/${id}/photo`, { method: "POST", body: form });
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["pecas"] });
-      qc.invalidateQueries({ queryKey: ["peca"] });
-      qc.invalidateQueries({ queryKey: ["pecas-slot"] });
+      qc.invalidateQueries({ queryKey: ["pieces"] });
+      qc.invalidateQueries({ queryKey: ["piece"] });
+      qc.invalidateQueries({ queryKey: ["slot-pieces"] });
       qc.invalidateQueries({ queryKey: ["looks"] });
       qc.invalidateQueries({ queryKey: ["look"] });
-      qc.invalidateQueries({ queryKey: ["agenda"] });
+      qc.invalidateQueries({ queryKey: ["schedule"] });
     },
   });
 }
 
-export function useDisponibilidade() {
+export function useAvailability() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, disponivel }: { id: number; disponivel: boolean }) =>
-      api<Peca>(`/pecas/${id}/disponibilidade`, { metodo: "PATCH", corpo: { disponivel } }),
+    mutationFn: ({ id, available }: { id: number; available: boolean }) =>
+      api<Piece>(`/pieces/${id}/availability`, { method: "PATCH", body: { available } }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["pecas"] });
-      qc.invalidateQueries({ queryKey: ["peca"] });
+      qc.invalidateQueries({ queryKey: ["pieces"] });
+      qc.invalidateQueries({ queryKey: ["piece"] });
       qc.invalidateQueries({ queryKey: ["looks"] });
-      qc.invalidateQueries({ queryKey: ["agenda"] });
+      qc.invalidateQueries({ queryKey: ["schedule"] });
       qc.invalidateQueries({ queryKey: ["estatisticas"] });
     },
   });
 }
 
-export function useExcluirPeca() {
+export function useDeletePiece() {
   const qc = useQueryClient();
   return useMutation({
     // Peca em looks salvos so sai com confirmar=true; o servidor marca esses looks como incompletos (RN-26).
-    mutationFn: ({ id, confirmar }: { id: number; confirmar?: boolean }) =>
-      api<void>(`/pecas/${id}`, { metodo: "DELETE", params: { confirmar: confirmar || undefined } }),
+    mutationFn: ({ id, confirm }: { id: number; confirm?: boolean }) =>
+      api<void>(`/pieces/${id}`, { method: "DELETE", params: { confirm: confirm || undefined } }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["pecas"] });
-      qc.invalidateQueries({ queryKey: ["peca"] });
+      qc.invalidateQueries({ queryKey: ["pieces"] });
+      qc.invalidateQueries({ queryKey: ["piece"] });
       qc.invalidateQueries({ queryKey: ["looks"] });
-      qc.invalidateQueries({ queryKey: ["agenda"] });
+      qc.invalidateQueries({ queryKey: ["schedule"] });
       qc.invalidateQueries({ queryKey: ["estatisticas"] });
-      qc.invalidateQueries({ queryKey: ["vereditos"] });
+      qc.invalidateQueries({ queryKey: ["verdicts"] });
     },
   });
 }
 
 /** Pecas de uma posicao, para os carrosseis da tela Montar (ate 100, as mais novas primeiro). */
-export function usePecasDoSlot(slot: Slot) {
+export function useSlotPieces(slot: Slot) {
   return useQuery({
-    queryKey: ["pecas-slot", slot],
-    queryFn: () => api<Pagina<Peca>>("/pecas", { params: { slot, size: 100 } }),
-    select: (p) => p.itens,
+    queryKey: ["slot-pieces", slot],
+    queryFn: () => api<Page<Piece>>("/pieces", { params: { slot, size: 100 } }),
+    select: (p) => p.items,
   });
 }
 
 /** Qualquer mudanca de look mexe em pecas (uso), agenda e estatisticas. */
-function invalidarLooks(qc: ReturnType<typeof useQueryClient>) {
-  for (const k of ["looks", "look", "agenda", "pecas", "peca", "pecas-slot", "estatisticas"]) {
+function invalidateLooks(qc: ReturnType<typeof useQueryClient>) {
+  for (const k of ["looks", "look", "schedule", "pieces", "piece", "slot-pieces", "estatisticas"]) {
     qc.invalidateQueries({ queryKey: [k] });
   }
 }
 
 // ---------- looks ----------
-export function useLooks(favoritos = false) {
+export function useLooks(favorites = false) {
   return useQuery({
-    queryKey: ["looks", favoritos],
-    queryFn: () => api<Look[]>("/looks", { params: { favoritos: favoritos || undefined } }),
+    queryKey: ["looks", favorites],
+    queryFn: () => api<Look[]>("/looks", { params: { favorites: favorites || undefined } }),
   });
 }
 
@@ -293,125 +293,125 @@ export function useLook(id: number | null) {
   });
 }
 
-export function useSalvarLook() {
+export function useSaveLook() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, corpo }: { id?: number; corpo: LookCorpo }) =>
-      id ? api<Look>(`/looks/${id}`, { metodo: "PUT", corpo }) : api<Look>("/looks", { metodo: "POST", corpo }),
-    onSuccess: () => invalidarLooks(qc),
+    mutationFn: ({ id, body }: { id?: number; body: LookBody }) =>
+      id ? api<Look>(`/looks/${id}`, { method: "PUT", body }) : api<Look>("/looks", { method: "POST", body }),
+    onSuccess: () => invalidateLooks(qc),
   });
 }
 
-export function useSugerir() {
+export function useSuggest() {
   return useMutation({
-    mutationFn: (corpo: SugestaoCorpo) => api<Sugestao>("/sugestoes", { metodo: "POST", corpo }),
+    mutationFn: (body: SuggestionBody) => api<Suggestion>("/suggestions", { method: "POST", body }),
   });
 }
 
 /** RN-22: "não gostei" de um look sugerido. Silencioso: a tela não espera resposta. */
-export function useRecusarLook() {
+export function useRefuseLook() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (pecaIds: number[]) => api<void>("/sugestoes/recusar", { metodo: "POST", corpo: { pecaIds } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferencias"] }),
+    mutationFn: (pieceIds: number[]) => api<void>("/suggestions/refuse", { method: "POST", body: { pieceIds } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferences"] }),
   });
 }
 
-export function usePreferencias() {
-  return useQuery({ queryKey: ["preferencias"], queryFn: () => api<Preferencias>("/preferencias/cores") });
+export function usePreferences() {
+  return useQuery({ queryKey: ["preferences"], queryFn: () => api<PreferencesPage>("/preferences/colors") });
 }
 
-export function useMarcarPreferencia() {
+export function useMarkPreference() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (corpo: PreferenciaCorpo) => api<PreferenciaCor>("/preferencias/cores", { metodo: "POST", corpo }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferencias"] }),
+    mutationFn: (body: PreferenceBody) => api<ColorPreference>("/preferences/colors", { method: "POST", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferences"] }),
   });
 }
 
-export function useRemoverPreferencia() {
+export function useRemovePreference() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => api<void>(`/preferencias/cores/${id}`, { metodo: "DELETE" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferencias"] }),
+    mutationFn: (id: number) => api<void>(`/preferences/colors/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["preferences"] }),
   });
 }
 
-export function useExcluirLook() {
+export function useDeleteLook() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => api<void>(`/looks/${id}`, { metodo: "DELETE" }),
-    onSuccess: () => invalidarLooks(qc),
+    mutationFn: (id: number) => api<void>(`/looks/${id}`, { method: "DELETE" }),
+    onSuccess: () => invalidateLooks(qc),
   });
 }
 
-export function useFavoritarLook() {
+export function useFavoriteLook() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, favorito }: { id: number; favorito: boolean }) =>
-      api<Look>(`/looks/${id}/favorito`, { metodo: "PATCH", corpo: { favorito } }),
-    onSuccess: () => invalidarLooks(qc),
+    mutationFn: ({ id, favorite }: { id: number; favorite: boolean }) =>
+      api<Look>(`/looks/${id}/favorite`, { method: "PATCH", body: { favorite } }),
+    onSuccess: () => invalidateLooks(qc),
   });
 }
 
 /** RN-07: usar marca todas as pecas de uma vez; liberar desfaz, tambem de uma vez (RN-06). */
-export function useUsoDoLook() {
+export function useLookUsage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, usar }: { id: number; usar: boolean }) =>
-      api<Look>(`/looks/${id}/${usar ? "usar" : "liberar"}`, { metodo: "POST" }),
-    onSuccess: () => invalidarLooks(qc),
+    mutationFn: ({ id, use }: { id: number; use: boolean }) =>
+      api<Look>(`/looks/${id}/${use ? "use" : "release"}`, { method: "POST" }),
+    onSuccess: () => invalidateLooks(qc),
   });
 }
 
 // ---------- agenda ----------
-export function useAgenda() {
-  return useQuery({ queryKey: ["agenda"], queryFn: () => api<AgendaDia[]>("/agenda") });
+export function useSchedule() {
+  return useQuery({ queryKey: ["schedule"], queryFn: () => api<ScheduleDay[]>("/schedule") });
 }
 
-export function useAgendar() {
+export function useBookSchedule() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ data, lookId }: { data: string; lookId: number }) =>
-      api<AgendaDia>(`/agenda/${data}`, { metodo: "PUT", corpo: { lookId } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["agenda"] }),
+    mutationFn: ({ date, lookId }: { date: string; lookId: number }) =>
+      api<ScheduleDay>(`/schedule/${date}`, { method: "PUT", body: { lookId } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["schedule"] }),
   });
 }
 
-export function useRemoverDaAgenda() {
+export function useUnschedule() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: string) => api<void>(`/agenda/${data}`, { metodo: "DELETE" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["agenda"] }),
+    mutationFn: (date: string) => api<void>(`/schedule/${date}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["schedule"] }),
   });
 }
 
 // ---------- vereditos ----------
-export function useVereditos(pecaId: number) {
+export function useVerdicts(pieceId: number) {
   return useQuery({
-    queryKey: ["vereditos", pecaId],
-    queryFn: () => api<VereditoPar[]>("/vereditos", { params: { pecaId } }),
+    queryKey: ["verdicts", pieceId],
+    queryFn: () => api<PairVerdict[]>("/verdicts", { params: { pieceId } }),
   });
 }
 
-export function useRegistrarVeredito() {
+export function useRegisterVerdict() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (corpo: { pecaAId: number; pecaBId: number; veredito: Veredito }) =>
-      api<VereditoPar>("/vereditos", { metodo: "POST", corpo }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vereditos"] }),
+    mutationFn: (body: { pieceAId: number; pieceBId: number; verdict: Verdict }) =>
+      api<PairVerdict>("/verdicts", { method: "POST", body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["verdicts"] }),
   });
 }
 
-export function useRemoverVeredito() {
+export function useRemoveVerdict() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => api<void>(`/vereditos/${id}`, { metodo: "DELETE" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vereditos"] }),
+    mutationFn: (id: number) => api<void>(`/verdicts/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["verdicts"] }),
   });
 }
 
 // ---------- estatisticas ----------
-export function useEstatisticas() {
-  return useQuery({ queryKey: ["estatisticas"], queryFn: () => api<Estatistica>("/estatisticas") });
+export function useStats() {
+  return useQuery({ queryKey: ["estatisticas"], queryFn: () => api<Stats>("/stats") });
 }

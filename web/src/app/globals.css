@@ -9,44 +9,44 @@
  * No escuro o destaque vira o creme do ícone escuro, e o texto sobre ele vira vinho.
  */
 :root {
-  --vinho: #3f0714;
-  --vinho-escuro: #2b060d;
-  --sobre-vinho: #fffaf3;
-  --creme: #faf6f1;
-  --cartao: #ffffff;
-  --linha: #e7ded4;
-  --borda: #cbbdae; /* bordas de campos, botões e opções: mais marcadas que as divisórias (--linha) */
-  --tinta: #2a2220;
+  --wine: #3f0714;
+  --wine-dark: #2b060d;
+  --on-wine: #fffaf3;
+  --cream: #faf6f1;
+  --card: #ffffff;
+  --line: #e7ded4;
+  --edge: #cbbdae; /* bordas de campos, botões e opções: mais marcadas que as divisórias (--line) */
+  --ink: #2a2220;
   color-scheme: light;
 }
 
 .dark {
-  --vinho: #f1e9dd;
-  --vinho-escuro: #d6c9ba;
-  --sobre-vinho: #0c0305;
-  --creme: #0c0305;
-  --cartao: #170709;
-  --linha: #2e1519;
-  --borda: #5a343c;
-  --tinta: #f3ede4;
+  --wine: #f1e9dd;
+  --wine-dark: #d6c9ba;
+  --on-wine: #0c0305;
+  --cream: #0c0305;
+  --card: #170709;
+  --line: #2e1519;
+  --edge: #5a343c;
+  --ink: #f3ede4;
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-vinho: var(--vinho);
-  --color-vinho-escuro: var(--vinho-escuro);
-  --color-sobre-vinho: var(--sobre-vinho);
-  --color-creme: var(--creme);
-  --color-cartao: var(--cartao);
-  --color-linha: var(--linha);
-  --color-borda: var(--borda);
-  --color-tinta: var(--tinta);
+  --color-wine: var(--wine);
+  --color-wine-dark: var(--wine-dark);
+  --color-on-wine: var(--on-wine);
+  --color-cream: var(--cream);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
 }
 
 /* Titulos editoriais: serifa leve, como nas referencias */
-.titulo-serif {
+.title-serif {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.015em;
@@ -54,8 +54,8 @@
 }
 
 html {
-  background: var(--creme);
-  color: var(--tinta);
+  background: var(--cream);
+  color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -76,14 +76,14 @@ textarea {
 /* Borda dos cards: a mesma do botão "Add to calendar" da referência. Fio de ~1,25px azul-acinzentado e translúcido,
    igual nos quatro lados, com um halo mínimo para fora */
 :root {
-  --barra: calc(env(safe-area-inset-bottom) + 5rem);
+  --bar: calc(env(safe-area-inset-bottom) + 5rem);
 }
 
-.vidro {
+.glass {
   position: relative;
   box-shadow: 0 0 4px rgb(60 52 48 / 0.06);
 }
-.vidro::before {
+.glass::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -91,10 +91,10 @@ textarea {
   border: 1.25px solid rgb(60 52 48 / 0.11);
   pointer-events: none;
 }
-.dark .vidro {
+.dark .glass {
   box-shadow: 0 0 6px rgb(0 0 0 / 0.5);
 }
-.dark .vidro::before {
+.dark .glass::before {
   border-color: rgb(255 255 255 / 0.14);
 }
 
@@ -106,82 +106,82 @@ textarea {
 }
 
 /* Troca de tela. "backwards" não deixa transform depois do fim, para não prender folhas e barras fixas. */
-.entra-aba > :not(header, [data-folha]) {
-  animation: entra-aba 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+.tab-enter > :not(header, [data-overlay]) {
+  animation: tab-enter 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
-.entra-interna > :not([data-folha]) {
-  animation: entra-interna 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+.page-enter > :not([data-overlay]) {
+  animation: page-enter 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-@keyframes entra-aba {
+@keyframes tab-enter {
   from {
     opacity: 0;
     transform: translateY(10px);
   }
 }
-@keyframes entra-interna {
+@keyframes page-enter {
   from {
     transform: translateX(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .entra-aba > *,
-  .entra-interna > * {
+  .tab-enter > *,
+  .page-enter > * {
     animation: none;
   }
 }
 
 /* Esqueleto de carregamento: bloco neutro com uma faixa de luz translúcida passando. */
-.esqueleto {
+.skeleton {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--tinta) 9%, transparent);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
-.esqueleto::after {
+.skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
-  animation: brilho 1.4s ease-in-out infinite;
+  animation: shimmer 1.4s ease-in-out infinite;
 }
-.dark .esqueleto::after {
+.dark .skeleton::after {
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.08), transparent);
 }
-@keyframes brilho {
+@keyframes shimmer {
   to {
     transform: translateX(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .esqueleto::after {
+  .skeleton::after {
     animation: none;
   }
 }
 
 /* Folha de baixo: sobe de onde vem enquanto o fundo escurece. A volta é feita em lib/transicoes.ts. */
-.folha-fundo {
-  animation: folha-fundo 0.28s ease-out backwards;
+.sheet-backdrop {
+  animation: sheet-backdrop 0.28s ease-out backwards;
 }
-.folha-painel {
-  animation: folha-sobe 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+.sheet-panel {
+  animation: sheet-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-@keyframes folha-fundo {
+@keyframes sheet-backdrop {
   from {
     background-color: transparent;
   }
 }
-@keyframes folha-sobe {
+@keyframes sheet-rise {
   from {
     transform: translateY(100%);
   }
 }
 /* Voltando de uma tela interna: a de baixo já estava ali, não se mexe. */
-html[data-voltando] [data-tela] > * {
+html[data-returning] [data-screen] > * {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .folha-fundo,
-  .folha-painel {
+  .sheet-backdrop,
+  .sheet-panel {
     animation: none;
   }
 }

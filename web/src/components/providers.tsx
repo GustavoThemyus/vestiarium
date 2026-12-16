@@ -2,16 +2,16 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ApiError, getServidorLento, subscribeServidorLento } from "@/lib/api";
-import { aplicarIcone, aplicarTema, lerIcone, lerTema } from "@/lib/aparencia";
+import { ApiError, getSlowServer, subscribeSlowServer } from "@/lib/api";
+import { applyIcon, applyTheme, readIcon, readTheme } from "@/lib/appearance";
 
-function AvisoServidor() {
-  const lento = useSyncExternalStore(subscribeServidorLento, getServidorLento, () => false);
-  if (!lento) return null;
+function ServerNotice() {
+  const slow = useSyncExternalStore(subscribeSlowServer, getSlowServer, () => false);
+  if (!slow) return null;
   return (
     <div
       role="status"
-      className="fixed inset-x-0 top-0 z-50 bg-vinho px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-sm text-sobre-vinho"
+      className="fixed inset-x-0 top-0 z-50 bg-wine px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-sm text-on-wine"
     >
       Acordando o servidor… a primeira abertura do dia pode levar até 30 segundos.
     </div>
@@ -26,7 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 30_000,
             // erro de regra (4xx) nao melhora tentando de novo
-            retry: (n, erro) => !(erro instanceof ApiError && erro.status >= 400 && erro.status < 500) && n < 2,
+            retry: (n, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && n < 2,
           },
         },
       }),
@@ -34,12 +34,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   // Reaplica a aparência guardada: ícone nos links do <head> e, no tema "sistema", segue o aparelho.
   useEffect(() => {
-    aplicarIcone(lerIcone());
-    aplicarTema(lerTema());
-    const escuroDoSistema = window.matchMedia("(prefers-color-scheme: dark)");
-    const seguir = () => lerTema() === "sistema" && aplicarTema("sistema");
-    escuroDoSistema.addEventListener("change", seguir);
-    return () => escuroDoSistema.removeEventListener("change", seguir);
+    applyIcon(readIcon());
+    applyTheme(readTheme());
+    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+    const follow = () => readTheme() === "sistema" && applyTheme("sistema");
+    systemDark.addEventListener("change", follow);
+    return () => systemDark.removeEventListener("change", follow);
   }, []);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={client}>
-      <AvisoServidor />
+      <ServerNotice />
       {children}
     </QueryClientProvider>
   );

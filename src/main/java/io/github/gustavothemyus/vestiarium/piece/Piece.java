@@ -55,7 +55,7 @@ public class Piece {
     private String pieceLength;
 
     @Column(name = "marca")
-    private String mark;
+    private String brand;
 
     @Column(name = "veste_sozinha", nullable = false)
     private boolean wornAlone = true;
@@ -105,7 +105,7 @@ public class Piece {
         this.fabricId = r.fabricId();
         this.sleeveLengthId = r.sleeveLengthId();
         this.pieceLength = blankToNull(r.pieceLength());
-        this.mark = blankToNull(r.mark());
+        this.brand = blankToNull(r.brand());
         this.aloneNotApplicable = Boolean.TRUE.equals(r.aloneNotApplicable());
         // "nao se aplica" nunca vira "pede terceira peca": o motor so olha vesteSozinha == false
         this.wornAlone = this.aloneNotApplicable || r.wornAlone() == null || r.wornAlone();
@@ -150,7 +150,7 @@ public class Piece {
     public Long getFabricId() { return fabricId; }
     public Long getSleeveLengthId() { return sleeveLengthId; }
     public String getPieceLength() { return pieceLength; }
-    public String getMarkedAt() { return mark; }
+    public String getBrand() { return brand; }
     public boolean isWornAlone() { return wornAlone; }
     public boolean isAloneNotApplicable() { return aloneNotApplicable; }
     public String getPhotoUrl() { return photoUrl; }

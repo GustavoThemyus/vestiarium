@@ -305,7 +305,7 @@ class CatalogPieceIntegrationTest {
         long id = createPiece(token, "{\"name\":\"Antes\",\"categoryId\":" + blouse + "}");
 
         upload("PUT", token, "/pieces/" + id, "{\"name\":\"Depois\",\"categoryId\":" + blouse
-                + ",\"formality\":4,\"mark\":\"Zara\",\"wornAlone\":false}")
+                + ",\"formality\":4,\"brand\":\"Zara\",\"wornAlone\":false}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Depois"))
                 .andExpect(jsonPath("$.formality").value(4))

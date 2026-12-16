@@ -5,29 +5,29 @@ import type { NextRequest } from "next/server";
  * a tela Aparência troca o link do manifest para `?i=escuro`. O navegador busca o manifest sem cookies,
  * por isso a escolha viaja na URL, e não em cookie.
  */
-const TEMAS = {
-  claro: { pasta: "claro", fundo: "#f8f9f3" },
-  escuro: { pasta: "escuro", fundo: "#16030a" },
+const THEMES = {
+  light: { folder: "claro", backdrop: "#f8f9f3" },
+  dark: { folder: "escuro", backdrop: "#16030a" },
 } as const;
 
 export function GET(request: NextRequest) {
-  const tema = request.nextUrl.searchParams.get("i") === "escuro" ? TEMAS.escuro : TEMAS.claro;
+  const theme = request.nextUrl.searchParams.get("i") === "escuro" ? THEMES.dark : THEMES.light;
   const manifest = {
     id: "/",
     name: "Vestiarium",
     short_name: "Vestiarium",
     description: "Seu guarda-roupa digital",
     lang: "pt-BR",
-    start_url: "/pecas",
+    start_url: "/pieces",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: tema.fundo,
-    theme_color: tema.fundo,
+    background_color: theme.backdrop,
+    theme_color: theme.backdrop,
     icons: [
-      { src: `/icones/${tema.pasta}/icon-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: `/icones/${tema.pasta}/icon-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: `/icones/${tema.pasta}/icon-maskable-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: `/icons/${theme.folder}/icon-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: `/icons/${theme.folder}/icon-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: `/icons/${theme.folder}/icon-maskable-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
   return new Response(JSON.stringify(manifest), {

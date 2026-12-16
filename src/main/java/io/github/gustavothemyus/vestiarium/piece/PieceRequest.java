@@ -24,7 +24,7 @@ public record PieceRequest(
         Long fabricId,
         Long sleeveLengthId,
         @Size(max = 30, message = "Comprimento com no máximo 30 caracteres") String pieceLength,
-        @Size(max = 80, message = "Marca com no máximo 80 caracteres") String mark,
+        @Size(max = 80, message = "Marca com no máximo 80 caracteres") String brand,
         Boolean wornAlone,
         Boolean aloneNotApplicable,
         @Size(max = 500, message = "URL da foto longa demais") String photoUrl,

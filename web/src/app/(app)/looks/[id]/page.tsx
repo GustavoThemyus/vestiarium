@@ -3,225 +3,225 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Colagem } from "@/components/colagem";
-import { IconeCoracao } from "@/components/icones";
-import { Botao, CabecalhoTela, Campo, CLASSE_CARTAO, CLASSE_INPUT, Carregando, Chip, Erro, Sheet, mensagemDeErro } from "@/components/ui";
-import { amanhaIso, hojeIso, maisDiasIso, ULTIMO_DIA_DA_AGENDA } from "@/lib/datas";
-import { useSalvarLook, useAgendar, useExcluirLook, useFavoritarLook, useLook, useOcasioes, useUsoDoLook } from "@/lib/queries";
+import { Collage } from "@/components/collage";
+import { HeartIcon } from "@/components/icons";
+import { Button, ScreenHeader, Field, CARD_CLASS, INPUT_CLASS, Loading, Chip, ErrorBanner, Sheet, errorMessage } from "@/components/ui";
+import { tomorrowIso, todayIso, plusDaysIso, LAST_SCHEDULE_DAY } from "@/lib/dates";
+import { useSaveLook, useBookSchedule, useDeleteLook, useFavoriteLook, useLook, useOccasions, useLookUsage } from "@/lib/queries";
 
-export default function DetalheLook() {
+export default function LookDetail() {
   const { id } = useParams<{ id: string }>();
   const lookId = Number(id);
   const router = useRouter();
   const look = useLook(lookId);
-  const ocasioes = useOcasioes(true);
-  const favoritar = useFavoritarLook();
-  const uso = useUsoDoLook();
-  const excluir = useExcluirLook();
-  const agendar = useAgendar();
-  const salvar = useSalvarLook();
-  const [renomeando, setRenomeando] = useState(false);
-  const [novoNome, setNovoNome] = useState("");
-  const [agendando, setAgendando] = useState(false);
-  const [data, setData] = useState(amanhaIso());
-  const [confirmando, setConfirmando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const occasions = useOccasions(true);
+  const markFavorite = useFavoriteLook();
+  const usage = useLookUsage();
+  const remove = useDeleteLook();
+  const book = useBookSchedule();
+  const save = useSaveLook();
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [scheduling, setScheduling] = useState(false);
+  const [date, setDate] = useState(tomorrowIso());
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  if (look.isPending) return <Carregando tipo="tela" />;
+  if (look.isPending) return <Loading type="screen" />;
   if (look.isError || !look.data) {
     return (
       <>
-        <CabecalhoTela titulo="Look" voltar="/looks" />
+        <ScreenHeader title="Look" backHref="/looks" />
         <div className="p-5">
-          <Erro mensagem={mensagemDeErro(look.error)} />
+          <ErrorBanner message={errorMessage(look.error)} />
         </div>
       </>
     );
   }
   const l = look.data;
-  const todasUsadas = l.itens.length > 0 && l.itens.every((p) => !p.disponivel);
-  const nomesOcasiao = l.ocasiaoIds.map((oid) => ocasioes.data?.find((o) => o.id === oid)?.nome).filter(Boolean);
+  const allUsed = l.items.length > 0 && l.items.every((p) => !p.available);
+  const occasionNames = l.occasionIds.map((oid) => occasions.data?.find((o) => o.id === oid)?.name).filter(Boolean);
 
-  async function executar(acao: () => Promise<unknown>, sucesso?: string) {
-    setErro(null);
-    setAviso(null);
+  async function run(action: () => Promise<unknown>, success?: string) {
+    setError(null);
+    setNotice(null);
     try {
-      await acao();
-      if (sucesso) setAviso(sucesso);
+      await action();
+      if (success) setNotice(success);
     } catch (e) {
-      setErro(mensagemDeErro(e));
+      setError(errorMessage(e));
     }
   }
 
   return (
     <>
-      <CabecalhoTela
-        titulo={l.nome ?? "Look"}
-        voltar="/looks"
-        acao={
+      <ScreenHeader
+        title={l.name ?? "Look"}
+        backHref="/looks"
+        action={
           <button
             type="button"
-            aria-label={l.favorito ? "Tirar dos favoritos" : "Favoritar"}
-            aria-pressed={l.favorito}
-            onClick={() => executar(() => favoritar.mutateAsync({ id: l.id, favorito: !l.favorito }))}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao text-vinho"
+            aria-label={l.favorite ? "Tirar dos favoritos" : "Favoritar"}
+            aria-pressed={l.favorite}
+            onClick={() => run(() => markFavorite.mutateAsync({ id: l.id, favorite: !l.favorite }))}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-wine"
           >
-            <IconeCoracao cheio={l.favorito} width={22} height={22} />
+            <HeartIcon filled={l.favorite} width={22} height={22} />
           </button>
         }
       />
       <div className="flex flex-col gap-5 px-5 py-2">
-        {l.incompleto && (
+        {l.incomplete && (
           <div role="alert" className="rounded-3xl bg-red-50 dark:bg-red-950/50 p-4 text-sm">
             Este look perdeu peças porque elas foram excluídas. Edite para escolher outras e voltar a usá-lo.
           </div>
         )}
 
-        <div className={`${CLASSE_CARTAO} p-4`}>
+        <div className={`${CARD_CLASS} p-4`}>
           <div className="mx-auto max-w-[19rem]">
-            <Colagem itens={l.itens} rotulos />
+            <Collage items={l.items} labels />
           </div>
         </div>
 
         <div>
           <div className="flex items-start justify-between gap-3">
-            <h2 className="titulo-serif text-[1.75rem]">{l.nome ?? "Look sem nome"}</h2>
-            {!l.incompleto && (
+            <h2 className="title-serif text-[1.75rem]">{l.name ?? "Look sem nome"}</h2>
+            {!l.incomplete && (
               <button
                 type="button"
                 onClick={() => {
-                  setNovoNome(l.nome ?? "");
-                  setRenomeando(true);
+                  setNewName(l.name ?? "");
+                  setRenaming(true);
                 }}
-                className="mt-1.5 shrink-0 rounded-full border border-borda bg-cartao px-4 py-1.5 text-sm"
+                className="mt-1.5 shrink-0 rounded-full border border-edge bg-card px-4 py-1.5 text-sm"
               >
-                {l.nome ? "Renomear" : "Dar nome"}
+                {l.name ? "Renomear" : "Dar nome"}
               </button>
             )}
           </div>
-          <p className="mt-1 text-sm text-tinta/55">{nomesOcasiao.join(" · ") || `${l.itens.length} peças`}</p>
+          <p className="mt-1 text-sm text-ink/55">{occasionNames.join(" · ") || `${l.items.length} peças`}</p>
         </div>
 
-        {aviso && (
+        {notice && (
           <p role="status" className="rounded-2xl bg-green-50 dark:bg-green-950/50 px-4 py-3 text-sm text-green-800 dark:text-green-200">
-            {aviso}
+            {notice}
           </p>
         )}
-        {erro && <Erro mensagem={erro} />}
+        {error && <ErrorBanner message={error} />}
 
         <div className="flex flex-col gap-2">
-          {todasUsadas ? (
-            <Botao
-              variante="secundario"
-              disabled={uso.isPending}
-              onClick={() => executar(() => uso.mutateAsync({ id: l.id, usar: false }), "Peças liberadas.")}
+          {allUsed ? (
+            <Button
+              variant="secondary"
+              disabled={usage.isPending}
+              onClick={() => run(() => usage.mutateAsync({ id: l.id, use: false }), "Peças liberadas.")}
             >
               Liberar as peças
-            </Botao>
+            </Button>
           ) : (
-            <Botao
-              disabled={uso.isPending || l.incompleto}
-              onClick={() => executar(() => uso.mutateAsync({ id: l.id, usar: true }), "Peças marcadas como usadas.")}
+            <Button
+              disabled={usage.isPending || l.incomplete}
+              onClick={() => run(() => usage.mutateAsync({ id: l.id, use: true }), "Peças marcadas como usadas.")}
             >
               Usei este look
-            </Botao>
+            </Button>
           )}
           <div className="flex gap-2">
-            <Botao variante="secundario" className="flex-1" disabled={l.incompleto} onClick={() => setAgendando(true)}>
+            <Button variant="secondary" className="flex-1" disabled={l.incomplete} onClick={() => setScheduling(true)}>
               Agendar
-            </Botao>
+            </Button>
             <Link
-              href={`/montar?editar=${l.id}`}
-              className="flex h-14 flex-1 items-center justify-center rounded-full border border-borda bg-cartao text-[15px] font-medium"
+              href={`/build?edit=${l.id}`}
+              className="flex h-14 flex-1 items-center justify-center rounded-full border border-edge bg-card text-[15px] font-medium"
             >
               Editar
             </Link>
           </div>
         </div>
 
-        {confirmando ? (
+        {confirming ? (
           <div className="flex flex-col gap-3 rounded-3xl bg-red-50 dark:bg-red-950/50 p-4">
             <p className="text-sm">Excluir este look? As peças continuam no armário.</p>
             <div className="flex gap-2">
-              <Botao variante="secundario" className="flex-1" onClick={() => setConfirmando(false)}>
+              <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>
                 Manter
-              </Botao>
-              <Botao
-                variante="perigo"
+              </Button>
+              <Button
+                variant="danger"
                 className="flex-1"
-                disabled={excluir.isPending}
+                disabled={remove.isPending}
                 onClick={() =>
-                  executar(async () => {
-                    await excluir.mutateAsync(l.id);
+                  run(async () => {
+                    await remove.mutateAsync(l.id);
                     router.replace("/looks");
                   })
                 }
               >
                 Excluir
-              </Botao>
+              </Button>
             </div>
           </div>
         ) : (
-          <Botao variante="perigo" onClick={() => setConfirmando(true)}>
+          <Button variant="danger" onClick={() => setConfirming(true)}>
             Excluir look
-          </Botao>
+          </Button>
         )}
       </div>
 
-      <Sheet aberto={renomeando} onFechar={() => setRenomeando(false)} titulo="Nome do look">
+      <Sheet open={renaming} onClose={() => setRenaming(false)} title="Nome do look">
         <div className="flex flex-col gap-5">
           <input
-            value={novoNome}
-            onChange={(e) => setNovoNome(e.target.value)}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
             maxLength={120}
             aria-label="Nome do look"
-            className={CLASSE_INPUT}
+            className={INPUT_CLASS}
             placeholder="Ex.: Reunião de segunda"
           />
-          <Botao
-            disabled={salvar.isPending}
+          <Button
+            disabled={save.isPending}
             onClick={() =>
-              executar(async () => {
-                await salvar.mutateAsync({
+              run(async () => {
+                await save.mutateAsync({
                   id: l.id,
-                  corpo: { nome: novoNome.trim() || undefined, ocasiaoIds: l.ocasiaoIds, pecaIds: l.itens.map((i) => i.id) },
+                  body: { name: newName.trim() || undefined, occasionIds: l.occasionIds, pieceIds: l.items.map((i) => i.id) },
                 });
-                setRenomeando(false);
+                setRenaming(false);
               })
             }
           >
-            {salvar.isPending ? "Salvando…" : "Salvar nome"}
-          </Botao>
+            {save.isPending ? "Salvando…" : "Salvar nome"}
+          </Button>
         </div>
       </Sheet>
 
-      <Sheet aberto={agendando} onFechar={() => setAgendando(false)} titulo="Agendar look">
+      <Sheet open={scheduling} onClose={() => setScheduling(false)} title="Agendar look">
         <div className="flex flex-col gap-5">
           <div className="flex gap-2">
-            <Chip ativo={data === hojeIso()} onClick={() => setData(hojeIso())}>
+            <Chip active={date === todayIso()} onClick={() => setDate(todayIso())}>
               Hoje
             </Chip>
-            <Chip ativo={data === amanhaIso()} onClick={() => setData(amanhaIso())}>
+            <Chip active={date === tomorrowIso()} onClick={() => setDate(tomorrowIso())}>
               Amanhã
             </Chip>
           </div>
-          <Campo rotulo="Data">
-            <input type="date" min={hojeIso()} max={maisDiasIso(ULTIMO_DIA_DA_AGENDA)} value={data} onChange={(e) => setData(e.target.value)} className={CLASSE_INPUT} />
-          </Campo>
-          <p className="text-xs text-tinta/55">Agendar não deixa as peças indisponíveis hoje: elas só contam no dia escolhido.</p>
-          <Botao
-            disabled={agendar.isPending || !data}
+          <Field label="Data">
+            <input type="date" min={todayIso()} max={plusDaysIso(LAST_SCHEDULE_DAY)} value={date} onChange={(e) => setDate(e.target.value)} className={INPUT_CLASS} />
+          </Field>
+          <p className="text-xs text-ink/55">Agendar não deixa as peças indisponíveis hoje: elas só contam no dia escolhido.</p>
+          <Button
+            disabled={book.isPending || !date}
             onClick={() =>
-              executar(async () => {
-                await agendar.mutateAsync({ data, lookId: l.id });
-                setAgendando(false);
-                router.push("/agenda");
+              run(async () => {
+                await book.mutateAsync({ date, lookId: l.id });
+                setScheduling(false);
+                router.push("/schedule");
               })
             }
           >
-            {agendar.isPending ? "Agendando…" : "Agendar"}
-          </Botao>
+            {book.isPending ? "Agendando…" : "Agendar"}
+          </Button>
         </div>
       </Sheet>
     </>

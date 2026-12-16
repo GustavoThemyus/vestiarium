@@ -1,0 +1,553 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { type Resolver, useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { CameraIcon, ImageIcon } from "@/components/icons";
+import { Loading, Button, Field, INPUT_CLASS, Chip, ErrorBanner, errorMessage } from "@/components/ui";
+import { dominantColor, closestColor } from "@/lib/color";
+import { finishAiPhoto, standardizePhoto, preparePhoto, shrinkPhoto } from "@/lib/image";
+import { useCatalog, useCreateTag, useUploadPhoto, useTags, useAiPhotoConfig, useAiImprovePhoto, useSavePiece } from "@/lib/queries";
+import { SLOTS, SLOT_LABEL, type Piece, type PieceBody, type Slot } from "@/lib/types";
+
+const schema = z.object({
+  categoryId: z.number("Escolha a categoria"),
+  slot: z.enum(SLOTS).optional(),
+  name: z.string().max(120, "Nome com no máximo 120 caracteres").optional(),
+  primaryColorId: z.number().optional(),
+  secondaryColorId: z.number().optional(),
+  patternId: z.number().optional(),
+  fabricId: z.number().optional(),
+  sleeveLengthId: z.number().optional(),
+  formality: z.number().min(1).max(5).optional(),
+  thermalBand: z.number().min(1).max(5).optional(),
+  pieceLength: z.string().max(30).optional(),
+  brand: z.string().max(80).optional(),
+  wornAlone: z.boolean(),
+  aloneNotApplicable: z.boolean(),
+  tagIds: z.array(z.number()),
+});
+type Values = z.infer<typeof schema>;
+
+const EMPTY: Partial<Values> = { wornAlone: true, aloneNotApplicable: false, tagIds: [] };
+
+// Calça, calçado, bolsa e acessório não têm manga e não "vestem sozinhos": o formulário já marca isso.
+const SLOTS_WITHOUT_SLEEVE_OR_ALONE: Slot[] = ["BASE", "CALCADO", "BOLSA", "ACESSORIO"];
+const withoutAccents = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function valuesOf(p: Piece): Partial<Values> {
+  return {
+    categoryId: p.categoryId ?? undefined,
+    slot: p.slot,
+    name: p.name ?? "",
+    primaryColorId: p.primaryColorId ?? undefined,
+    secondaryColorId: p.secondaryColorId ?? undefined,
+    patternId: p.patternId ?? undefined,
+    fabricId: p.fabricId ?? undefined,
+    sleeveLengthId: p.sleeveLengthId ?? undefined,
+    formality: p.formality ?? undefined,
+    thermalBand: p.thermalBand ?? undefined,
+    pieceLength: p.pieceLength ?? "",
+    brand: p.brand ?? "",
+    wornAlone: p.wornAlone,
+    aloneNotApplicable: p.aloneNotApplicable,
+    tagIds: p.tagIds,
+  };
+}
+
+function ChoiceGroup({
+  options,
+  value,
+  onChange,
+  color,
+}: {
+  options: { id: number; name: string; hex?: string }[];
+  value: number | undefined;
+  onChange: (id: number | undefined) => void;
+  color?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <Chip key={o.id} active={value === o.id} onClick={() => onChange(value === o.id ? undefined : o.id)}>
+          {color && (
+            <span
+              aria-hidden
+              className="mr-2 inline-block h-3.5 w-3.5 rounded-full border border-black/15 align-middle"
+              style={{ backgroundColor: o.hex }}
+            />
+          )}
+          {o.name}
+        </Chip>
+      ))}
+    </div>
+  );
+}
+
+function Level({ value, onChange }: { value: number | undefined; onChange: (n: number | undefined) => void }) {
+  return (
+    <div className="flex gap-2">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          onClick={() => onChange(value === n ? undefined : n)}
+          className={`h-12 flex-1 rounded-full border text-base ${
+            value === n ? "border-wine bg-wine text-on-wine" : "border-edge bg-card"
+          }`}
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Cadastro rapido (RF-09, RNF-01): foto, categoria e salvar. Todo o resto fica em "Mais detalhes".
+ * Na criacao ha "Salvar e cadastrar outra" para fazer varias pecas em sequencia (RF-10).
+ */
+export function PieceForm({ piece }: { piece?: Piece }) {
+  const router = useRouter();
+  const editingItem = !!piece;
+  const categories = useCatalog("categories");
+  const colors = useCatalog("colors");
+  const patterns = useCatalog("patterns");
+  const fabrics = useCatalog("fabrics");
+  const sleeves = useCatalog("sleeve-lengths");
+  const tags = useTags();
+  const createTag = useCreateTag();
+  const save = useSavePiece();
+  const uploadPhoto = useUploadPhoto();
+  const aiConfig = useAiPhotoConfig();
+  const aiImprove = useAiImprovePhoto();
+
+  const { control, handleSubmit, setValue, register, reset, formState } = useForm<Values>({
+    resolver: zodResolver(schema) as Resolver<Values>,
+    defaultValues: piece ? valuesOf(piece) : EMPTY,
+  });
+  const v = useWatch({ control }) as Partial<Values>;
+  const set = <K extends keyof Values>(k: K, value: Values[K] | undefined) =>
+    // cast: o RHF nao aceita undefined em campo obrigatorio, mas limpar uma escolha e valido aqui
+    setValue(k, value as never, { shouldValidate: formState.isSubmitted, shouldDirty: true });
+
+  const [preview, setPreview] = useState<string | null>(piece?.photoUrl ?? null);
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  // as duas versões da foto nova: a padronizada (recortada, 4:5, fundo branco) e a original (quadrada); null = não deu para recortar
+  const [versions, setVersions] = useState<{ original: Blob; standard: Blob | null; ia: Blob | null; file: File } | null>(null);
+  const [currentVersion, setCurrentVersion] = useState<"standard" | "original" | "ia">("original");
+  const [showingStandard, setShowingStandard] = useState(false);
+  // se a peca ja foi salva mas a foto falhou, tentar de novo atualiza a mesma peca em vez de duplicar
+  const [savedId, setSavedId] = useState<number | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [suggestedColor, setSuggestedColor] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [newTag, setNewTag] = useState("");
+  const camera = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
+
+  const chosenCategory = categories.data?.find((c) => c.id === v.categoryId);
+  const effectiveSlot: Slot | undefined = v.slot ?? chosenCategory?.defaultSlot;
+
+  const sleeveNotApplicable = sleeves.data?.find((m) => withoutAccents(m.name) === "nao se enquadra");
+
+  /** Ao mudar a posição da peça, ajusta manga e "pode ser usada sozinha" para o que faz sentido nela. */
+  function applySlotDefaults(slot: Slot | undefined) {
+    if (!slot) return;
+    const noSleeve = SLOTS_WITHOUT_SLEEVE_OR_ALONE.includes(slot);
+    if (sleeveNotApplicable) {
+      if (noSleeve) set("sleeveLengthId", sleeveNotApplicable.id);
+      else if (v.sleeveLengthId === sleeveNotApplicable.id) set("sleeveLengthId", undefined);
+    }
+    set("aloneNotApplicable", noSleeve);
+    if (noSleeve) set("wornAlone", true);
+  }
+
+  function pickVersion(blob: Blob, which: "standard" | "original" | "ia") {
+    setPhoto(blob);
+    setCurrentVersion(which);
+    setShowingStandard(which !== "original");
+    setPreview((oldOne) => {
+      if (oldOne?.startsWith("blob:")) URL.revokeObjectURL(oldOne);
+      return URL.createObjectURL(blob);
+    });
+  }
+
+  async function improve() {
+    if (!versions) return;
+    setError(null);
+    try {
+      const generated = await aiImprove.mutateAsync(await shrinkPhoto(versions.file));
+      const finalBlob = await finishAiPhoto(generated);
+      setVersions({ ...versions, ia: finalBlob });
+      pickVersion(finalBlob, "ia");
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
+  async function onPickPhoto(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    setProcessing(true);
+    try {
+      const ready = await preparePhoto(file);
+      let standard: Blob | null = null;
+      try {
+        standard = await standardizePhoto(file);
+      } catch {
+        standard = null; // se o recorte falhar por qualquer motivo, a foto original segue valendo
+      }
+      setVersions({ original: ready, standard, ia: null, file });
+      pickVersion(standard ?? ready, standard ? "standard" : "original");
+      const rgb = await dominantColor(ready);
+      const palette = colors.data ?? [];
+      const suggested = rgb ? closestColor(rgb, palette) : null;
+      if (suggested) {
+        set("primaryColorId", suggested.id);
+        setSuggestedColor(suggested.name);
+      } else {
+        setSuggestedColor(null);
+      }
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  async function addTag() {
+    const name = newTag.trim();
+    if (!name) return;
+    try {
+      const e = await createTag.mutateAsync(name);
+      const currentOnes = v.tagIds ?? [];
+      if (!currentOnes.includes(e.id)) set("tagIds", [...currentOnes, e.id]);
+      setNewTag("");
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
+  function bodyOf(d: Values): PieceBody {
+    return {
+      categoryId: d.categoryId,
+      slot: d.slot ?? chosenCategory?.defaultSlot,
+      name: d.name?.trim() || undefined,
+      primaryColorId: d.primaryColorId ?? null,
+      secondaryColorId: d.secondaryColorId ?? null,
+      patternId: d.patternId ?? null,
+      fabricId: d.fabricId ?? null,
+      sleeveLengthId: d.sleeveLengthId ?? null,
+      formality: d.formality ?? null,
+      thermalBand: d.thermalBand ?? null,
+      pieceLength: d.pieceLength?.trim() || undefined,
+      brand: d.brand?.trim() || undefined,
+      wornAlone: d.wornAlone,
+      aloneNotApplicable: d.aloneNotApplicable,
+      // a foto nova sobe por POST /pecas/{id}/foto logo apos salvar; aqui so se mantem a atual
+      photoUrl: piece?.photoUrl ?? undefined,
+      tagIds: d.tagIds,
+    };
+  }
+
+  const upload = (other: boolean) =>
+    handleSubmit(async (values) => {
+      setError(null);
+      setNotice(null);
+      try {
+        const savedLook = await save.mutateAsync({ id: piece?.id ?? savedId ?? undefined, body: bodyOf(values) });
+        if (photo) {
+          setSavedId(savedLook.id);
+          try {
+            await uploadPhoto.mutateAsync({ id: savedLook.id, photo });
+          } catch (e) {
+            setError(`A peça foi salva, mas a foto não subiu: ${errorMessage(e)} Toque em salvar para tentar de novo.`);
+            return;
+          }
+        }
+        setSavedId(null);
+        setPhoto(null);
+        if (other) {
+          reset(EMPTY);
+          setPreview(null);
+          setSuggestedColor(null);
+          setNotice("Peça salva. Pode cadastrar a próxima.");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          router.push(editingItem ? `/pieces/${piece!.id}` : "/pieces");
+        }
+      } catch (e) {
+        setError(errorMessage(e));
+      }
+    });
+
+  const primaryColor = colors.data?.find((c) => c.id === v.primaryColorId);
+
+  return (
+    <form onSubmit={upload(false)} className="flex flex-col gap-4 px-5 py-2" noValidate>
+      {notice && (
+        <p role="status" className="rounded-2xl bg-green-50 dark:bg-green-950/50 px-4 py-3 text-sm text-green-800 dark:text-green-200">
+          {notice}
+        </p>
+      )}
+
+        <section aria-label="Foto" className="glass flex flex-col gap-3 rounded-3xl bg-card p-2 pb-4">
+          <div className={`flex w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-cream ${showingStandard ? "aspect-[4/5]" : "aspect-square"}`}>
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={preview} alt="Prévia da peça" className="h-full w-full object-cover" />
+            ) : (
+              <p className="px-6 text-center text-sm text-ink/60">
+                {processing ? "Preparando a foto…" : "Peça esticada, fundo liso e luz de janela deixam a foto mais bonita."}
+              </p>
+            )}
+          </div>
+          {versions && (versions.standard || versions.ia) && (
+            <div className="flex flex-wrap gap-2 px-3" role="group" aria-label="Versão da foto">
+              {versions.standard && (
+                <Chip active={currentVersion === "standard"} onClick={() => pickVersion(versions.standard!, "standard")}>
+                  Padronizada
+                </Chip>
+              )}
+              {versions.ia && (
+                <Chip active={currentVersion === "ia"} onClick={() => pickVersion(versions.ia!, "ia")}>
+                  IA
+                </Chip>
+              )}
+              <Chip active={currentVersion === "original"} onClick={() => pickVersion(versions.original, "original")}>
+                Original
+              </Chip>
+            </div>
+          )}
+          {versions && aiConfig.data?.active && (
+            <div className="flex flex-col gap-1 px-3">
+              <Button variant="secondary" onClick={improve} disabled={processing || aiImprove.isPending}>
+                {aiImprove.isPending ? "A IA está arrumando a foto…" : versions.ia ? "Refazer com IA" : "Melhorar com IA"}
+              </Button>
+              <p className="px-2 text-xs text-ink/55">Usa o Gemini (Google): esta foto é enviada ao Google. Pode levar até meio minuto.</p>
+            </div>
+          )}
+          {versions && !versions.standard && (
+            <p className="px-5 text-xs text-ink/60">
+              Não consegui separar a peça do fundo (peça da cor do fundo ou fundo cheio de coisas). Usei a foto original.
+            </p>
+          )}
+          <div className="flex gap-2 px-3">
+            <Button className="flex-1" onClick={() => camera.current?.click()} disabled={processing}>
+              <CameraIcon width={20} height={20} />
+              Tirar foto
+            </Button>
+            <Button variant="secondary" className="flex-1" onClick={() => gallery.current?.click()} disabled={processing}>
+              <ImageIcon width={20} height={20} />
+              Galeria
+            </Button>
+          </div>
+          <input
+            ref={camera}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(e) => {
+              onPickPhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <input
+            ref={gallery}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              onPickPhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <p className="px-5 text-xs text-ink/55">
+            A peça é recortada do fundo, centralizada em uma moldura 4:5 branca com sombra e reduzida para até 300 KB no seu celular antes de subir. Peça esticada em fundo liso fica melhor.
+          </p>
+        </section>
+
+      <section aria-label="Categoria" className="glass flex flex-col gap-3 rounded-3xl bg-card p-5">
+        <h2 className="text-base font-medium">Categoria</h2>
+        {categories.isPending ? (
+          <Loading type="chips" text="Carregando categorias…" />
+        ) : (
+          <ChoiceGroup
+            options={categories.data ?? []}
+            value={v.categoryId}
+            onChange={(id) => {
+              set("categoryId", id);
+              set("slot", undefined);
+              applySlotDefaults(categories.data?.find((c) => c.id === id)?.defaultSlot);
+            }}
+          />
+        )}
+        {formState.errors.categoryId && <ErrorBanner message={formState.errors.categoryId.message ?? "Escolha a categoria"} />}
+        {effectiveSlot && <p className="text-xs text-ink/60">Posição no look: {SLOT_LABEL[effectiveSlot]}</p>}
+      </section>
+
+      <section aria-label="Cor" className="glass flex flex-col gap-3 rounded-3xl bg-card p-5">
+        <h2 className="text-base font-medium">Cor principal</h2>
+        {suggestedColor && (
+          <p className="text-xs text-ink/60">Sugerida pela foto: {suggestedColor}. Toque em outra para corrigir.</p>
+        )}
+        <ChoiceGroup options={colors.data ?? []} value={v.primaryColorId} onChange={(id) => set("primaryColorId", id)} color />
+      </section>
+
+      <details className="glass rounded-3xl bg-card p-5">
+        <summary className="flex h-10 cursor-pointer items-center text-base font-medium">Mais detalhes (opcional)</summary>
+        <div className="mt-4 flex flex-col gap-5">
+          <Field label="Nome">
+            <input {...register("name")} className={INPUT_CLASS} placeholder="Ex.: Blusa de seda branca" />
+          </Field>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Posição no look</h3>
+            <div className="flex flex-wrap gap-2">
+              {SLOTS.map((s) => (
+                <Chip
+                  key={s}
+                  active={effectiveSlot === s}
+                  onClick={() => {
+                    set("slot", s);
+                    applySlotDefaults(s);
+                  }}
+                >
+                  {SLOT_LABEL[s]}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Formalidade (1 pijama, 3 casual arrumado, 5 cerimônia)</h3>
+            <Level value={v.formality} onChange={(n) => set("formality", n)} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Faixa térmica (1 bem ventilada, 5 agasalho pesado)</h3>
+            <Level value={v.thermalBand} onChange={(n) => set("thermalBand", n)} />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Cor secundária</h3>
+            <ChoiceGroup options={colors.data ?? []} value={v.secondaryColorId} onChange={(id) => set("secondaryColorId", id)} color />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Estampa</h3>
+            <ChoiceGroup options={patterns.data ?? []} value={v.patternId} onChange={(id) => set("patternId", id)} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Tecido</h3>
+            <ChoiceGroup options={fabrics.data ?? []} value={v.fabricId} onChange={(id) => set("fabricId", id)} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Comprimento da manga</h3>
+            <ChoiceGroup options={sleeves.data ?? []} value={v.sleeveLengthId} onChange={(id) => set("sleeveLengthId", id)} />
+            {effectiveSlot && SLOTS_WITHOUT_SLEEVE_OR_ALONE.includes(effectiveSlot) && (
+              <p className="text-xs text-ink/60">Esta peça não tem manga: ficou como “Não se enquadra”.</p>
+            )}
+          </div>
+
+          <Field label="Comprimento da peça">
+            <input {...register("pieceLength")} className={INPUT_CLASS} placeholder="Ex.: midi" />
+          </Field>
+          <Field label="Marca">
+            <input {...register("brand")} className={INPUT_CLASS} />
+          </Field>
+
+          <div className="flex flex-col gap-1 rounded-2xl bg-cream px-4 py-2">
+            <label className={`flex min-h-12 items-center gap-3 ${v.aloneNotApplicable ? "opacity-45" : ""}`}>
+              <input
+                type="checkbox"
+                checked={!!v.wornAlone}
+                disabled={!!v.aloneNotApplicable}
+                onChange={(e) => set("wornAlone", e.target.checked)}
+                className="h-6 w-6 shrink-0 accent-wine"
+              />
+              <span className="text-base">Pode ser usada sozinha (desmarque para regata, que pede terceira peça)</span>
+            </label>
+            <label className="flex min-h-12 items-center gap-3">
+              <input
+                type="checkbox"
+                checked={!!v.aloneNotApplicable}
+                onChange={(e) => {
+                  set("aloneNotApplicable", e.target.checked);
+                  if (e.target.checked) set("wornAlone", true);
+                }}
+                className="h-6 w-6 shrink-0 accent-wine"
+              />
+              <span className="text-base">Não se aplica (calça, saia, calçado, bolsa, acessório)</span>
+            </label>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm text-ink/70">Etiquetas</h3>
+            <div className="flex flex-wrap gap-2">
+              {tags.data?.map((e) => {
+                const isCurrent = !!v.tagIds?.includes(e.id);
+                return (
+                  <Chip
+                    key={e.id}
+                    active={isCurrent}
+                    onClick={() =>
+                      set(
+                        "tagIds",
+                        isCurrent ? (v.tagIds ?? []).filter((x) => x !== e.id) : [...(v.tagIds ?? []), e.id],
+                      )
+                    }
+                  >
+                    {e.name}
+                  </Chip>
+                );
+              })}
+            </div>
+            <div className="flex gap-2">
+              <input
+                value={newTag}
+                onChange={(e) => setNewTag(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addTag();
+                  }
+                }}
+                placeholder="Nova etiqueta (ex.: queridinha)"
+                className={INPUT_CLASS}
+              />
+              <Button variant="secondary" onClick={addTag}>
+                Criar
+              </Button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      {error && <ErrorBanner message={error} />}
+
+      {primaryColor && !editingItem && (
+        <p className="text-xs text-ink/60">Cor escolhida: {primaryColor.name}</p>
+      )}
+
+      <div className="sticky bottom-(--bar) after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream -mx-5 flex gap-2 bg-cream/95 px-5 pb-3 pt-3 backdrop-blur">
+        <Button type="submit" className="flex-1" disabled={save.isPending || uploadPhoto.isPending || processing}>
+          {save.isPending ? "Salvando…" : "Salvar"}
+        </Button>
+        {!editingItem && (
+          <Button
+            variant="secondary"
+            className="flex-1"
+            disabled={save.isPending || uploadPhoto.isPending || processing}
+            onClick={upload(true)}
+          >
+            Salvar e outra
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}

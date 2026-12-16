@@ -1,0 +1,89 @@
+"use client";
+
+import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { setToken } from "@/lib/api";
+import { signOut } from "@/lib/accounts";
+import { useAccount } from "@/lib/queries";
+import { Avatar } from "@/components/avatar";
+import { Button, ScreenHeader, CARD_CLASS } from "@/components/ui";
+import { LogoutIcon, ArrowIcon } from "@/components/icons";
+
+const USO = [
+  { href: "/looks", label: "Meus looks", help: "Looks salvos e favoritos" },
+  { href: "/stats", label: "Uso das peças", help: "Mais usadas, último uso e nunca usadas" },
+  { href: "/preferences", label: "Seu gosto de cores", help: "O que combina, o que não, e o que o app aprendeu" },
+];
+
+const CONFIGURACAO = [
+  { href: "/account", label: "Conta", help: "Foto de perfil, nome, senha e trocar de conta" },
+  { href: "/appearance", label: "Aparência", help: "Modo escuro e ícone do app" },
+];
+
+const ITEMS = [
+  { href: "/catalogs/categories", label: "Categorias", help: "Blusa, calça, blazer…" },
+  { href: "/catalogs/colors", label: "Cores", help: "Sua paleta, com hexadecimal" },
+  { href: "/catalogs/patterns", label: "Estampas", help: "Listrada, xadrez, floral…" },
+  { href: "/catalogs/fabrics", label: "Tecidos", help: "Algodão, linho, malha…" },
+  { href: "/catalogs/sleeve-lengths", label: "Comprimentos de manga", help: "Do mais curto ao mais longo" },
+  { href: "/occasions", label: "Ocasiões", help: "Dress code de cada ocasião" },
+];
+
+export default function MorePage() {
+  const router = useRouter();
+  const qc = useQueryClient();
+
+  const account = useAccount();
+
+  function leave() {
+    if (account.data) signOut(account.data.id);
+    qc.clear();
+    setToken(null);
+    router.replace("/accounts");
+  }
+
+  return (
+    <>
+      <ScreenHeader title="Mais" />
+      <div className="flex flex-col gap-6 px-5 py-2">
+        <Link href="/account" className={`${CARD_CLASS} flex items-center gap-4 px-5 py-4 active:bg-cream`}>
+          <Avatar name={account.data?.name ?? ""} photoUrl={account.data?.photoUrl} className="h-14 w-14 text-xl" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-lg">{account.data?.name ?? "Sua conta"}</span>
+            <span className="block truncate text-xs text-ink/55">{account.data?.email ?? "Configurações da conta"}</span>
+          </span>
+          <ArrowIcon width={20} height={20} className="shrink-0 text-ink/35" />
+        </Link>
+        <ListPage title="Configuração" items={CONFIGURACAO} />
+        <ListPage title="Looks e uso" items={USO} />
+        <ListPage title="Suas listas, você cria e edita" items={ITEMS} />
+        <Button variant="secondary" onClick={leave}>
+          <LogoutIcon width={20} height={20} />
+          Sair
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function ListPage({ title, items }: { title: string; items: { href: string; label: string; help: string }[] }) {
+  return (
+        <section>
+          <h2 className="mb-2 px-1 text-sm text-ink/55">{title}</h2>
+          <ul className={`${CARD_CLASS} overflow-hidden`}>
+            {items.map((i) => (
+              <li key={i.href} className="border-b border-line/70 last:border-0">
+                <Link href={i.href} className="flex min-h-[4.25rem] items-center gap-3 px-5 py-3 active:bg-cream">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base">{i.label}</span>
+                    <span className="block truncate text-xs text-ink/55">{i.help}</span>
+                  </span>
+                  <ArrowIcon width={20} height={20} className="shrink-0 text-ink/35" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+  );
+}

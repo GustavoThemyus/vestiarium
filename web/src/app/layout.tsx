@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { SCRIPT_TEMA } from "@/lib/aparencia";
+import { THEME_SCRIPT } from "@/lib/appearance";
 
 export const metadata: Metadata = {
   title: "Vestiarium",
   description: "Seu guarda-roupa digital",
   appleWebApp: { capable: true, title: "Vestiarium", statusBarStyle: "default" },
   manifest: "/manifest.webmanifest",
-  icons: { apple: "/icones/claro/apple-180.png" },
+  icons: { apple: "/icons/claro/apple-180.png" },
 };
 
 export const viewport: Viewport = {
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // suppressHydrationWarning: o script abaixo põe a classe "dark" antes do React hidratar
     <html lang="pt-BR" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <Providers>{children}</Providers>
