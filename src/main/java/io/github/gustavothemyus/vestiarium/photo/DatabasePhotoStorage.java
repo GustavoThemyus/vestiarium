@@ -4,12 +4,15 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
 
 /**
  * Stores the photo in a Postgres table. The app already sends a JPEG of up to 300 KB (RNF-04), so 300 pieces
- * take about 90 MB and need no paid bucket. The API serves it at GET /fotos/{id} with a long cache.
+ * take about 90 MB and need no separate bucket. The API serves it at GET /fotos/{id} with a long cache.
  */
+@Component
 public class DatabasePhotoStorage implements PhotoStorage {
 
     public record Image(String type, byte[] content) {
@@ -20,7 +23,7 @@ public class DatabasePhotoStorage implements PhotoStorage {
     private final JdbcClient jdbc;
     private final String prefix;
 
-    public DatabasePhotoStorage(JdbcClient jdbc, String apiPublicUrl) {
+    public DatabasePhotoStorage(JdbcClient jdbc, @Value("${vestiarium.public-url}") String apiPublicUrl) {
         this.jdbc = jdbc;
         this.prefix = apiPublicUrl.replaceAll("/+$", "") + "/fotos/";
     }

@@ -132,7 +132,6 @@ public final class Lang {
             Map.entry("URL da foto longa demais", "The photo URL is too long"),
             Map.entry("A melhoria de foto com IA não está ativa", "AI photo improvement is not enabled"),
             Map.entry("Escolha um look", "Choose a look"),
-            Map.entry("Não consegui guardar a foto agora. Tente de novo em instantes.", "Could not store the photo right now. Try again in a moment."),
             Map.entry("sem nome", "unnamed"),
             Map.entry("Esta peça está em {0} look(s) salvo(s) ({1}). Excluir deixa esses looks incompletos.", "This piece is in {0} saved look(s) ({1}). Deleting it leaves those looks incomplete."),
             Map.entry("Escolha ao menos uma ocasião", "Choose at least one occasion"),

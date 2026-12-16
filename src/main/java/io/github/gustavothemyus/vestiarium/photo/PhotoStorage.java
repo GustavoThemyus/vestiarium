@@ -1,6 +1,6 @@
 package io.github.gustavothemyus.vestiarium.photo;
 
-/** Where the piece photos are stored. Default: the peca_foto table in Postgres; optional: Supabase Storage. */
+/** Where the piece photos are stored. Today: the peca_foto table in Postgres. */
 public interface PhotoStorage {
 
     /** Saves the user's image and returns its public URL (with a random, unguessable id). */

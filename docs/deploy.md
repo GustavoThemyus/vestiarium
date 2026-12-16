@@ -10,8 +10,6 @@ Tudo em plano gratuito, sem cartão:
 
 As fotos ficam na tabela `peca_foto` do próprio Postgres (JPEG de até 300 KB, já comprimido no celular), e a API
 serve em `/fotos/{id}` com cache de 1 ano no navegador. 300 peças ocupam cerca de 90 MB dos 512 MB do Neon.
-Se um dia precisar de mais espaço, definir `SUPABASE_URL` e `SUPABASE_SERVICE_KEY` troca para o Supabase Storage
-sem mudar o app (fotos já existentes continuam no banco).
 
 ## 1. Neon (banco)
 
