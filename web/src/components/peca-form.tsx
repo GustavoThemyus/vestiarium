@@ -8,7 +8,7 @@ import { z } from "zod";
 import { IconeCamera, IconeImagem } from "@/components/icones";
 import { Botao, Campo, CLASSE_INPUT, Chip, Erro, mensagemDeErro } from "@/components/ui";
 import { corDominante, corMaisProxima } from "@/lib/cor";
-import { prepararFoto } from "@/lib/imagem";
+import { padronizarFoto, prepararFoto } from "@/lib/imagem";
 import { useCatalogo, useCriarEtiqueta, useEnviarFoto, useEtiquetas, useSalvarPeca } from "@/lib/queries";
 import { SLOTS, SLOT_ROTULO, type Peca, type PecaCorpo, type Slot } from "@/lib/types";
 
@@ -133,6 +133,9 @@ export function PecaForm({ peca }: { peca?: Peca }) {
 
   const [preview, setPreview] = useState<string | null>(peca?.fotoUrl ?? null);
   const [foto, setFoto] = useState<Blob | null>(null);
+  // as duas versões da foto nova: a padronizada (recortada, 4:5, fundo branco) e a original (quadrada); null = não deu para recortar
+  const [versoes, setVersoes] = useState<{ original: Blob; padrao: Blob | null } | null>(null);
+  const [mostrandoPadrao, setMostrandoPadrao] = useState(false);
   // se a peca ja foi salva mas a foto falhou, tentar de novo atualiza a mesma peca em vez de duplicar
   const [salvaId, setSalvaId] = useState<number | null>(null);
   const [processando, setProcessando] = useState(false);
@@ -160,17 +163,29 @@ export function PecaForm({ peca }: { peca?: Peca }) {
     if (semManga) set("vesteSozinha", true);
   }
 
+  function escolherVersao(blob: Blob, padrao: boolean) {
+    setFoto(blob);
+    setMostrandoPadrao(padrao);
+    setPreview((antigo) => {
+      if (antigo?.startsWith("blob:")) URL.revokeObjectURL(antigo);
+      return URL.createObjectURL(blob);
+    });
+  }
+
   async function aoEscolherFoto(arquivo: File | undefined) {
     if (!arquivo) return;
     setErro(null);
     setProcessando(true);
     try {
       const pronta = await prepararFoto(arquivo);
-      setFoto(pronta);
-      setPreview((antigo) => {
-        if (antigo?.startsWith("blob:")) URL.revokeObjectURL(antigo);
-        return URL.createObjectURL(pronta);
-      });
+      let padrao: Blob | null = null;
+      try {
+        padrao = await padronizarFoto(arquivo);
+      } catch {
+        padrao = null; // se o recorte falhar por qualquer motivo, a foto original segue valendo
+      }
+      setVersoes({ original: pronta, padrao });
+      escolherVersao(padrao ?? pronta, !!padrao);
       const rgb = await corDominante(pronta);
       const paleta = cores.data ?? [];
       const sugerida = rgb ? corMaisProxima(rgb, paleta) : null;
@@ -264,16 +279,31 @@ export function PecaForm({ peca }: { peca?: Peca }) {
       )}
 
         <section aria-label="Foto" className="vidro flex flex-col gap-3 rounded-3xl bg-cartao p-2 pb-4">
-          <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-creme">
+          <div className={`flex w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-creme ${mostrandoPadrao ? "aspect-[4/5]" : "aspect-square"}`}>
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="Prévia da peça" className="h-full w-full object-cover" />
             ) : (
               <p className="px-6 text-center text-sm text-tinta/60">
-                {processando ? "Preparando a foto…" : "Fundo liso e luz de janela deixam a colagem mais bonita."}
+                {processando ? "Preparando a foto…" : "Peça esticada, fundo liso e luz de janela deixam a foto mais bonita."}
               </p>
             )}
           </div>
+          {versoes?.padrao && (
+            <div className="flex gap-2 px-3" role="group" aria-label="Versão da foto">
+              <Chip ativo={mostrandoPadrao} onClick={() => escolherVersao(versoes.padrao!, true)}>
+                Padronizada
+              </Chip>
+              <Chip ativo={!mostrandoPadrao} onClick={() => escolherVersao(versoes.original, false)}>
+                Original
+              </Chip>
+            </div>
+          )}
+          {versoes && !versoes.padrao && (
+            <p className="px-5 text-xs text-tinta/60">
+              Não consegui separar a peça do fundo (peça da cor do fundo ou fundo cheio de coisas). Usei a foto original.
+            </p>
+          )}
           <div className="flex gap-2 px-3">
             <Botao className="flex-1" onClick={() => camera.current?.click()} disabled={processando}>
               <IconeCamera width={20} height={20} />
@@ -306,7 +336,7 @@ export function PecaForm({ peca }: { peca?: Peca }) {
             }}
           />
           <p className="px-5 text-xs text-tinta/55">
-            A foto é recortada em quadrado e reduzida para até 300 KB no seu celular antes de subir.
+            A peça é recortada do fundo, centralizada em uma moldura 4:5 branca com sombra e reduzida para até 300 KB no seu celular antes de subir. Peça esticada em fundo liso fica melhor.
           </p>
         </section>
 
