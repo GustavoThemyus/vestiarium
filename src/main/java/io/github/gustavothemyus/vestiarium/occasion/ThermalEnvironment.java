@@ -1,6 +1,6 @@
 package io.github.gustavothemyus.vestiarium.occasion;
 
-/** Como é o lugar da ocasião (RN-14): escritório gelado, faculdade quente. O motor compara por nome. */
+/** What the occasion's place feels like (RN-14): cold office, hot college. The engine compares by name. */
 public enum ThermalEnvironment {
     FRIO, NEUTRO, QUENTE
 }

@@ -5,7 +5,9 @@ import java.util.List;
 
 public record SuggestionResponse(List<ProposedLook> looks, List<String> notices, String weather) {
 
-    /** Faixas térmicas com e sem a terceira peça (RN-13); a com terceira vem nula quando o look não tem. */
+    /**
+     * Thermal bands with and without the third piece (RN-13); the one with it is null when the look has none.
+     */
     public record ProposedLook(List<PieceSummary> items, int score, List<String> reasons, List<String> warnings,
                                Integer formality, Integer bandWithoutLayer, Integer bandWithLayer,
                                boolean withLayer) {

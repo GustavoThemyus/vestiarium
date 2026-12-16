@@ -36,7 +36,7 @@ export default function Login() {
     if (token) router.replace("/pieces");
   }, [token, router]);
 
-  // vindo da tela de contas (conta sem sessao): o e-mail ja vem preenchido
+  // coming from the accounts screen (account without a session): the e-mail is already filled in
   useEffect(() => {
     const email = new URLSearchParams(window.location.search).get("email");
     if (email) setValue("email", email);

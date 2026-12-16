@@ -52,7 +52,7 @@ public class OccasionService {
         return repo.find(userId, id).orElseThrow();
     }
 
-    /** Apaga de vez, desde que nenhum look salvo nem dia da agenda use a ocasiao (RN-25). */
+    /** Deletes for good, as long as no saved look or schedule day uses the occasion (RN-25). */
     @Transactional
     public void remove(Long userId, Long id) {
         repo.find(userId, id).orElseThrow(OccasionService::notFoundFemale);
@@ -67,7 +67,7 @@ public class OccasionService {
         repo.remove(userId, id);
     }
 
-    /** Desativar tira a ocasiao das escolhas novas e preserva o historico (RN-25). */
+    /** Disabling removes the occasion from new choices and keeps the history (RN-25). */
     @Transactional
     public OccasionResponse setActive(Long userId, Long id, boolean active) {
         if (repo.setActive(userId, id, active) == 0) {
@@ -80,7 +80,7 @@ public class OccasionService {
         List<Long> ids = req.bannedCategoryIds() == null ? List.of()
                 : req.bannedCategoryIds().stream().distinct().toList();
         for (Long c : ids) {
-            // categoria desativada pode continuar proibida: idAtual = c libera esse caso
+            // a disabled category can stay banned: currentId = c allows that case
             catalog.validateReference(CatalogType.CATEGORY, userId, c, c, "bannedCategoryIds");
         }
         return ids;

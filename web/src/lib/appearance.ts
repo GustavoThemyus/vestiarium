@@ -3,9 +3,9 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Aparência: tema (claro, escuro ou o do aparelho) e qual ícone usar ao adicionar o app à tela inicial.
- * Fica só no aparelho (localStorage). O tema vale na hora; o ícone só vale para a próxima vez que ela
- * adicionar o app à tela inicial, porque o sistema lê o ícone no momento de instalar.
+ * Appearance: theme (light, dark or the device's) and which icon to use when adding the app to the home screen.
+ * Stays on the device only (localStorage). The theme applies at once; the icon only applies the next time the
+ * app is added to the home screen, because the system reads the icon at install time.
  */
 export type Theme = "claro" | "escuro" | "sistema";
 export type AppIcon = "claro" | "escuro";
@@ -14,7 +14,7 @@ const THEME_KEY = "vestiarium.tema";
 const ICON_KEY = "vestiarium.icone";
 const THEME_BAR_COLOR = { claro: "#3f0714", escuro: "#0c0305" } as const;
 
-/** Roda no <head>, antes da pintura, para a tela não piscar clara antes de ficar escura. */
+/** Runs in <head>, before paint, so the screen does not flash light before turning dark. */
 export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_KEY}')||'claro';var e=t==='escuro'||(t==='sistema'&&matchMedia('(prefers-color-scheme: dark)').matches);if(e)document.documentElement.classList.add('dark')}catch(_){}})()`;
 
 function read<T extends string>(key: string, validOnes: readonly T[], standard: T): T {
@@ -30,7 +30,7 @@ const CHANGE_EVENT = "vestiarium:aparencia";
 
 function subscribe(notice: () => void) {
   window.addEventListener(CHANGE_EVENT, notice);
-  window.addEventListener("storage", notice); // outra aba mudou
+  window.addEventListener("storage", notice); // another tab changed it
   return () => {
     window.removeEventListener(CHANGE_EVENT, notice);
     window.removeEventListener("storage", notice);
@@ -55,13 +55,13 @@ export function saveTheme(theme: Theme) {
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {
-    /* modo privado: vale só nesta visita */
+    /* private mode: applies only to this visit */
   }
   applyTheme(theme);
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-/** Aponta manifest, ícone da aba e ícone da tela inicial (iPhone) para a arte escolhida. */
+/** Points manifest, tab icon and home screen icon (iPhone) to the chosen artwork. */
 export function applyIcon(icon: AppIcon) {
   const dark = icon === "escuro";
   document.querySelectorAll<HTMLLinkElement>('link[rel="manifest"]').forEach((l) => {
@@ -80,7 +80,7 @@ export function saveIcon(icon: AppIcon) {
   try {
     localStorage.setItem(ICON_KEY, icon);
   } catch {
-    /* modo privado */
+    /* private mode */
   }
   applyIcon(icon);
   window.dispatchEvent(new Event(CHANGE_EVENT));

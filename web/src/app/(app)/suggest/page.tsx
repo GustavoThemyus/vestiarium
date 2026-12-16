@@ -170,7 +170,7 @@ export default function SuggestPage() {
     }
   }
 
-  // RN-22: descartar também ensina: as combinações de cor do look recusado perdem 1 na contagem
+  // RN-22: dismissing also teaches: the color combinations of the refused look lose 1 in the count
   const discard = (i: number) => {
     const look = result?.looks[i];
     if (look) refuse.mutate(look.items.map((p) => p.id));

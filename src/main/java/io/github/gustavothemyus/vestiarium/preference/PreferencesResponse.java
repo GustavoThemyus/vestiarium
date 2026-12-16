@@ -4,8 +4,8 @@ import io.github.gustavothemyus.vestiarium.shared.Verdict;
 import java.util.List;
 
 /**
- * Tudo o que o app sabe do gosto dela (RN-23): as preferências, com a origem, e o que está só em observação
- * (contagem ainda abaixo de 3 ou recusada), para nunca esconder por que sugeriu uma combinação.
+ * Everything the app knows about the user's taste (RN-23): the preferences, with their origin, and what is only
+ * being watched (count still below 3, or refused), so it never hides why it suggested a combination.
  */
 public record PreferencesResponse(List<Preference> preferences, List<Observation> underObservation) {
 

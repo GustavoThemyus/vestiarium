@@ -4,7 +4,10 @@ import io.github.gustavothemyus.vestiarium.piece.Slot;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Campos extras so valem para o tipo que os usa (slotPadrao e calcadoAberto: categoria; hex e neutra: cor; ordem: manga). */
+/**
+ * Extra fields only apply to the type that uses them (defaultSlot and openFootwear: category; hex and neutral:
+ * color; order: sleeve).
+ */
 public record CatalogRequest(
         @NotBlank(message = "Informe o nome") @Size(max = 80, message = "Nome com no máximo 80 caracteres") String name,
         Slot defaultSlot,

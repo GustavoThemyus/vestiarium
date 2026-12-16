@@ -22,7 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Servidor HTTP falso no lugar das chaves do Google: confere assinatura, emissor, publico, validade e e-mail. */
+/** Fake HTTP server in place of Google's keys: checks signature, issuer, audience, expiry and e-mail. */
 class GoogleTokenVerifierTest {
 
     private static final String CLIENT_ID = "cliente-de-teste.apps.googleusercontent.com";
@@ -116,7 +116,7 @@ class GoogleTokenVerifierTest {
                 .expiration(new Date(System.currentTimeMillis() + 60_000))
                 .signWith(g.generateKeyPair().getPrivate(), Jwts.SIG.RS256).compact();
         refusal(v, fromAnotherKey);
-        // ataque classico: assinar com HMAC usando a chave publica como segredo
+        // classic attack: signing with HMAC using the public key as the secret
         byte[] secretValue = pair.getPublic().getEncoded();
         String hmac = Jwts.builder().header().keyId("chave-1").and().issuer("https://accounts.google.com")
                 .audience().add(CLIENT_ID).and().subject("x").claim("email", "a@b.com").claim("email_verified", true)

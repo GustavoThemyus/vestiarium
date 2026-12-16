@@ -6,14 +6,16 @@ import { Button, Sheet } from "./ui";
 const EXPORT_SIDE = 512;
 
 interface Adjustment {
-  zoom: number; // 1 = a foto cobre o quadrado
-  rotation: number; // graus
-  x: number; // deslocamento, em fracoes do quadrado
+  zoom: number; // 1 = the photo covers the square
+  rotation: number; // degrees
+  x: number; // offset, in fractions of the square
   y: number;
 }
 const INITIAL: Adjustment = { zoom: 1, rotation: 0, x: 0, y: 0 };
 
-/** Desenha a foto com o ajuste no quadrado `lado`. Serve para a previa e para o arquivo final. */
+/**
+ * Draws the photo with the adjustment in the square of side `lado`. Used for the preview and for the final file.
+ */
 function draw(canvas: HTMLCanvasElement, lado: number, img: ImageBitmap, a: Adjustment) {
   canvas.width = lado;
   canvas.height = lado;
@@ -21,7 +23,7 @@ function draw(canvas: HTMLCanvasElement, lado: number, img: ImageBitmap, a: Adju
   if (!ctx) return;
   ctx.fillStyle = "#1a1a1a";
   ctx.fillRect(0, 0, lado, lado);
-  const base = lado / Math.min(img.width, img.height); // zoom 1 cobre o quadrado
+  const base = lado / Math.min(img.width, img.height); // zoom 1 covers the square
   ctx.save();
   ctx.translate(lado / 2 + a.x * lado, lado / 2 + a.y * lado);
   ctx.rotate((a.rotation * Math.PI) / 180);
@@ -31,8 +33,8 @@ function draw(canvas: HTMLCanvasElement, lado: number, img: ImageBitmap, a: Adju
 }
 
 /**
- * Editor da foto de perfil: arrastar move, dois dedos dão zoom e giram, e há controles para quem prefere
- * deslizar. O recorte é redondo, igual ao que aparece no app.
+ * Profile photo editor: drag to move, two fingers to zoom and rotate, plus controls for those who prefer
+ * sliding. The crop is round, as it appears in the app.
  */
 export function PhotoEditor({
   file,
@@ -150,7 +152,7 @@ function Editor({ file, onCancel, onSave }: { file: File; onCancel: () => void; 
         className="relative mx-auto aspect-square w-full max-w-72 touch-none select-none overflow-hidden rounded-3xl bg-card"
       >
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-        {/* a parte de fora do circulo escurece: o que fica dentro e o que vira foto de perfil */}
+        {/* the part outside the circle is darkened: what is inside is what becomes the profile photo */}
         <div aria-hidden className="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_999px_rgba(0,0,0,0.55)] ring-2 ring-white/80" />
         {!img && !error && <p className="absolute inset-0 flex items-center justify-center text-sm text-ink/60">Abrindo…</p>}
       </div>

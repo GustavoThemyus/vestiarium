@@ -15,16 +15,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const account = useAccount(Boolean(token));
 
   useEffect(() => {
-    // sem login: se este aparelho ja conhece contas, mostra a lista; senao, o login
+    // not logged in: if this device already knows accounts, show the list; otherwise, the login
     if (token === null) router.replace(hasAccounts() ? "/accounts" : "/login");
   }, [token, router]);
 
-  // lembra a conta neste aparelho (e o token dela) para a tela de escolher conta
+  // remembers the account on this device (and its token) for the account picker
   useEffect(() => {
     if (token && account.data) registerAccount(account.data, token);
   }, [token, account.data]);
 
-  // depois de um tempo sem usar o app, ao voltar aparece a escolha de conta
+  // after a while without using the app, coming back shows the account picker
   useEffect(() => {
     if (!token) return;
     function checkIdle() {
@@ -55,23 +55,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       window.removeEventListener("pointerdown", onActivity);
       window.removeEventListener("keydown", onActivity);
     };
-    // so depende do login: trocar de tela nao deve reiniciar a conferencia
+    // depends only on the login: changing screens must not restart the check
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   if (!token) return <Loading type="screen" />;
 
-  // as quatro abas surgem subindo de leve; as telas internas entram puxando do lado
+  // the four tabs appear rising slightly; internal screens slide in from the side
   const animationClass = ["/pieces", "/build", "/schedule", "/more"].includes(path) ? "tab-enter" : "page-enter";
 
   return (
     <>
-      {/* overflow-x-clip: a tela que entra do lado não pode alargar a página (e, sem virar rolagem, não quebra o sticky) */}
+      {/*
+         overflow-x-clip: the screen sliding in must not widen the page (and, not creating a scroll box, it keeps
+         sticky working)
+       */}
       <div className="flex w-full flex-1 flex-col overflow-x-clip">
         <div
           key={path}
           data-screen
-          // a animação vale só para a chegada: depois sai, para o conteúdo que carrega depois não repetir o movimento
+          // the animation is only for the arrival: it is removed afterwards, so content loaded later does not repeat the movement
           onAnimationEnd={(e) => {
             if (e.animationName.startsWith("entra-")) e.currentTarget.classList.remove(animationClass);
           }}

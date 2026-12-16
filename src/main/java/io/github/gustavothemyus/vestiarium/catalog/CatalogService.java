@@ -50,8 +50,8 @@ public class CatalogService {
     }
 
     /**
-     * Apaga de vez. RN-25 continua valendo no que ja esta em uso: peca que usa o valor trava a exclusao
-     * (e a usuaria desativa em vez de apagar). Sem peca, apaga junto o que dependia so dele.
+     * Deletes for good. RN-25 still applies to what is in use: a piece using the value blocks the deletion (and
+     * the user disables it instead). With no piece, whatever depended only on it is deleted too.
      */
     @Transactional
     public void remove(CatalogType type, Long userId, Long id) {
@@ -67,7 +67,7 @@ public class CatalogService {
         repo.remove(type, userId, id);
     }
 
-    /** Desativar tira o valor das escolhas novas e preserva as pecas antigas (RN-25). */
+    /** Disabling removes the value from new choices and keeps it on old pieces (RN-25). */
     @Transactional
     public CatalogResponse setActive(CatalogType type, Long userId, Long id, boolean active) {
         if (repo.setActive(type, userId, id, active) == 0) {
@@ -77,8 +77,8 @@ public class CatalogService {
     }
 
     /**
-     * Garante que o valor e da usuaria. Valor novo precisa estar ativo; manter o valor que a peca
-     * ja tinha e permitido mesmo desativado (RN-25: continua valendo nas pecas antigas).
+     * Makes sure the value belongs to the user. A new value must be active; keeping the value the piece already
+     * had is allowed even if disabled (RN-25: it still applies to old pieces).
      */
     @Transactional(readOnly = true)
     public void validateReference(CatalogType type, Long userId, Long id, Long currentId, String field) {
@@ -105,7 +105,7 @@ public class CatalogService {
                 if (r.defaultSlot() == null) {
                     throw invalid("Informe o slot padrão da categoria", "defaultSlot");
                 }
-                // só calçado pode ser "aberto"; em outro slot o campo não faz sentido
+                // only footwear can be "open"; in any other slot the field makes no sense
                 boolean open = r.defaultSlot() == Slot.CALCADO && Boolean.TRUE.equals(r.openFootwear());
                 return new CatalogRequest(r.name(), r.defaultSlot(), null, null, null, open);
             }

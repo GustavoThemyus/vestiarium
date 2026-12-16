@@ -11,7 +11,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-/** Etiquetas livres (RF-07). Criar com nome que ja existe devolve a existente (200) em vez de erro. */
+/**
+ * Free-form tags (RF-07). Creating one with an existing name returns the existing one (200) instead of an error.
+ */
 @RestController
 @RequestMapping("/tags")
 public class TagController {

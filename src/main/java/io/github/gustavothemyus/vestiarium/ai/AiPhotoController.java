@@ -40,7 +40,7 @@ public class AiPhotoController {
         this.gemini = gemini;
     }
 
-    /** O front só mostra o botão quando isto devolve ativo = true. */
+    /** The front end only shows the button when this returns active = true. */
     @GetMapping("/config")
     public Config config() {
         return new Config(gemini.active());
@@ -60,7 +60,7 @@ public class AiPhotoController {
         return new ImageResponse(Base64.getEncoder().encodeToString(img.bytes()), img.type());
     }
 
-    /** Protege a cota gratuita: no máximo 20 pedidos por hora por pessoa. */
+    /** Protects the free quota: at most 20 requests per hour per person. */
     private synchronized void throttle(Long userId) {
         Deque<Instant> queue = usages.computeIfAbsent(userId, k -> new ArrayDeque<>());
         Instant cutoff = Instant.now().minus(Duration.ofHours(1));

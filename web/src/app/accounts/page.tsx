@@ -9,7 +9,9 @@ import { Button, ConfirmDelete } from "@/components/ui";
 import { setToken } from "@/lib/api";
 import { safePath, type SavedAccount, forgetAccount, markActivity, isTokenValid, useSavedAccounts } from "@/lib/accounts";
 
-/** Contas que já entraram neste aparelho. Aparece quando o app volta depois de um tempo parado, ou ao sair. */
+/**
+ * Accounts that have signed in on this device. Shown when the app comes back after being idle, or on sign out.
+ */
 export default function ChooseAccount() {
   const router = useRouter();
   const accounts = useSavedAccounts();

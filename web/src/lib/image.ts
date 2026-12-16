@@ -3,8 +3,8 @@ import imageCompression from "browser-image-compression";
 export const PHOTO_LIMIT_KB = 300; // RNF-04
 
 /**
- * Recorte quadrado central (risco 3: foto de roupa na cama fica feia na colagem) e compressao no
- * navegador, antes de qualquer upload. Devolve um JPEG de no maximo 300 KB.
+ * Central square crop (risk 3: a photo of clothes on the bed looks bad in the collage) and compression in the
+ * browser, before any upload. Returns a JPEG of at most 300 KB.
  */
 export async function preparePhoto(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
@@ -30,15 +30,18 @@ export async function preparePhoto(file: File): Promise<Blob> {
   return compressed;
 }
 
-/* ---------------------------------------------------------------------------------------------------------------
- * Foto padronizada: a peça recortada do fundo, centralizada numa moldura fixa de 4:5, sobre branco com sombra suave.
- * Tudo no navegador (a foto não sai do aparelho) e sem modelo de IA: parte do princípio de que o fundo é liso
- * (cama, chão, parede). Se não conseguir separar a peça, devolve null e o app fica com a foto original.
- * ------------------------------------------------------------------------------------------------------------- */
+/*
+   ---------------------------------------------------------------------------------------------------------------
+   Standardized photo: the piece cut from the background, centered in a fixed 4:5 frame, over white with a soft
+   shadow. All in the browser (the photo does not leave the device) and with no AI model: it assumes a plain
+   background (bed, floor, wall). If the piece cannot be separated, it returns null and the app keeps the
+   original photo.
+   ---------------------------------------------------------------------------------------------------------------
+ */
 
 export const FRAME_WIDTH = 800;
 export const FRAME_HEIGHT = 1000; // 4:5
-const USABLE_AREA = { width: 0.8, height: 0.74 }; // a peça ocupa no máximo isso da moldura
+const USABLE_AREA = { width: 0.8, height: 0.74 }; // the piece takes at most this much of the frame
 const MASK_SIDE = 640;
 const CUTOUT_SIDE = 1400;
 
@@ -48,7 +51,7 @@ function luma(r: number, g: number, b: number) {
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
-/** Distância entre duas cores dando menos peso ao shimmer: sombra e dobra não são "outra cor". */
+/** Distance between two colors giving less weight to brightness: shadow and fold are not "another color". */
 function distance(r1: number, g1: number, b1: number, r2: number, g2: number, b2: number) {
   const y1 = luma(r1, g1, b1);
   const y2 = luma(r2, g2, b2);
@@ -64,14 +67,14 @@ function median(v: number[]) {
 }
 
 /**
- * Cresce o fundo a partir das bordas da foto e chama de peça tudo o que o fundo não alcançou.
- * Dois limites: o passo entre pixels vizinhos (acompanha degradê e luz) e a distância até a cor mediana da borda
- * (impede que o fundo "escorra" por dentro da peça).
+ * Grows the background from the photo edges and calls "piece" everything the background did not reach. Two
+ * limits: the step between neighbor pixels (follows gradient and light) and the distance to the median color of
+ * the edge (keeps the background from "leaking" into the piece).
  */
 export function segmentPiece(rgba: Uint8ClampedArray, width: number, height: number): Mask | null {
   const n = width * height;
   const px = (i: number, c: number) => rgba[i * 4 + c];
-  // cor do fundo: mediana de uma moldura de 3% nas bordas
+  // background color: median of a 3% frame on the edges
   const margin = Math.max(2, Math.round(Math.min(width, height) * 0.03));
   const rs: number[] = [];
   const gs: number[] = [];
@@ -128,7 +131,7 @@ export function segmentPiece(rgba: Uint8ClampedArray, width: number, height: num
     }
   }
 
-  // peça = o que sobrou; fica só o maior pedaço contínuo (tira sujeira e objetos soltos)
+  // piece = what is left; only the largest continuous part stays (removes dirt and loose objects)
   const piece = new Uint8Array(n);
   for (let i = 0; i < n; i++) piece[i] = backdrop[i] ? 0 : 1;
   const label = new Int32Array(n);
@@ -157,21 +160,21 @@ export function segmentPiece(rgba: Uint8ClampedArray, width: number, height: num
     if (len > bestSize) bestSize = len;
   }
   const ratio = bestSize / n;
-  // sem peça visível, ou o "fundo" não chegou a lugar nenhum (peça da cor do fundo, fundo cheio de coisa): desiste
+  // no visible piece, or the "background" got nowhere (piece the color of the background, cluttered background): give up
   if (ratio < 0.04 || ratio > 0.88) return null;
-  // guarda todo pedaço relevante (par de sapatos, brincos, peça em duas partes) e não só o maior
+  // keeps every relevant part (pair of shoes, earrings, two-part piece) and not only the largest
   const sizes = new Int32Array(current + 1);
   for (let i = 0; i < n; i++) sizes[label[i]]++;
   let output: Uint8Array = new Uint8Array(n);
   for (let i = 0; i < n; i++) output[i] = label[i] && sizes[label[i]] >= bestSize * 0.12 ? 255 : 0;
-  // fecha frestas pequenas (peça com fio ou costura da cor do fundo) e tira o contorno de 1px que ainda é fundo
+  // closes small cracks (thread or seam the color of the background) and removes the 1px outline that is still background
   const r = Math.max(2, Math.round(Math.min(width, height) * 0.006));
   output = erodeMask(dilateMask(output, width, height, r), width, height, r);
   output = erodeMask(output, width, height, 1);
   return { values: output, width, height };
 }
 
-/** Máximo numa janela quadrada (raio r), em duas passadas. */
+/** Maximum in a square window (radius r), in two passes. */
 function dilateMask(m: Uint8Array, w: number, h: number, r: number): Uint8Array {
   const t = new Uint8Array(m.length);
   const o = new Uint8Array(m.length);
@@ -202,8 +205,9 @@ function erodeMask(m: Uint8Array, w: number, h: number, r: number): Uint8Array {
 }
 
 /**
- * Ângulo (em graus, até ±35) que deixa a peça "reta": o que a deixa mais simétrica da esquerda para a direita
- * (camiseta, calça, vestido e saia são simétricas; fotografadas tortas, perdem isso). Sem ganho claro, não gira.
+ * Angle (in degrees, up to ±35) that leaves the piece "straight": the one that makes it most symmetric from left
+ * to right (T-shirt, trousers, dress and skirt are symmetric; photographed crooked, they lose that). Without a
+ * clear gain, no rotation.
  */
 export function straightenAngle(m: Mask): number {
   const { values, width: w, height: h } = m;
@@ -248,7 +252,7 @@ export function straightenAngle(m: Mask): number {
       const gy = Math.round((ry[i] - y0) * esc);
       grid[gy * G + gx] = 1;
     }
-    const gc = (cx - x0) * esc; // eixo do espelho
+    const gc = (cx - x0) * esc; // mirror axis
     let inter = 0;
     let union = 0;
     for (let gy = 0; gy < G; gy++) {
@@ -288,11 +292,14 @@ function newOne(l: number, a: number) {
   return { c, ctx };
 }
 
-/** Devolve a foto padronizada em JPEG (até 300 KB), ou null se não deu para separar a peça do fundo. */
+/**
+ * Returns the standardized photo as JPEG (up to 300 KB), or null if the piece could not be separated from the
+ * background.
+ */
 export async function standardizePhoto(file: File): Promise<Blob | null> {
   const bitmap = await createImageBitmap(file);
   try {
-    // 1) máscara em resolução baixa
+    // 1) mask at low resolution
     const esc = Math.min(1, MASK_SIDE / Math.max(bitmap.width, bitmap.height));
     const mw = Math.max(8, Math.round(bitmap.width * esc));
     const mh = Math.max(8, Math.round(bitmap.height * esc));
@@ -301,7 +308,7 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
     const mask = segmentPiece(low.ctx.getImageData(0, 0, mw, mh).data, mw, mh);
     if (!mask) return null;
 
-    // 2) recorte em resolução maior: a máscara, suavizada, vira o canal alfa
+    // 2) cutout at higher resolution: the smoothed mask becomes the alpha channel
     const esc2 = Math.min(1, CUTOUT_SIDE / Math.max(bitmap.width, bitmap.height));
     const w = Math.round(bitmap.width * esc2);
     const h = Math.round(bitmap.height * esc2);
@@ -320,7 +327,7 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
     cutout.ctx.filter = "none";
     cutout.ctx.globalCompositeOperation = "source-over";
 
-    // 3) endireita: gira o recorte pelo ângulo que deixa a peça mais reta
+    // 3) straighten: rotates the cutout by the angle that leaves the piece straightest
     const degrees = straightenAngle(mask);
     const rad = (degrees * Math.PI) / 180;
     const diag = Math.ceil(Math.hypot(w, h));
@@ -329,7 +336,7 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
     straight.ctx.rotate(rad);
     straight.ctx.drawImage(cutout.c, -w / 2, -h / 2);
 
-    // 4) caixa da peça (já girada), medida num mapa pequeno do canal alfa
+    // 4) box of the piece (already rotated), measured on a small map of the alpha channel
     const lado = 360;
     const k0 = lado / diag;
     const small = newOne(lado, lado);
@@ -349,13 +356,13 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
         }
       }
     }
-    const slack = 2; // não corta a ponta da peça por causa da suavização
+    const slack = 2; // do not clip the tip of the piece because of the smoothing
     const sx = Math.max(0, (x0 - slack) / k0);
     const sy = Math.max(0, (y0 - slack) / k0);
     const sw = Math.min(diag - sx, (x1 - x0 + 1 + 2 * slack) / k0);
     const sh = Math.min(diag - sy, (y1 - y0 + 1 + 2 * slack) / k0);
 
-    // 5) moldura: fundo branco com um leve degradê, peça centralizada com sombra de contato e sombra ampla
+    // 5) frame: white background with a slight gradient, piece centered with a contact shadow and a wide shadow
     const frame = newOne(FRAME_WIDTH, FRAME_HEIGHT);
     const backdrop = frame.ctx.createRadialGradient(FRAME_WIDTH / 2, FRAME_HEIGHT * 0.45, 80, FRAME_WIDTH / 2, FRAME_HEIGHT * 0.5, FRAME_HEIGHT * 0.78);
     backdrop.addColorStop(0, "#ffffff");
@@ -368,8 +375,8 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
     const dx = (FRAME_WIDTH - dw) / 2;
     const dy = (FRAME_HEIGHT - dh) / 2;
     const layers: [string, number, number][] = [
-      ["rgba(45, 30, 30, 0.42)", 22, 14], // sombra ampla, mais escura embaixo
-      ["rgba(30, 18, 18, 0.50)", 7, 5], // sombra de contato, junto da borda
+      ["rgba(45, 30, 30, 0.42)", 22, 14], // wide shadow, darker at the bottom
+      ["rgba(30, 18, 18, 0.50)", 7, 5], // contact shadow, close to the edge
     ];
     for (const [color, blurred, offset] of layers) {
       frame.ctx.save();
@@ -394,12 +401,14 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
   }
 }
 
-/** Foto inteira (sem recortar) reduzida para ir à IA: lado maior até 1024 px, JPEG. */
+/** Whole photo (not cropped), downsized to go to the AI: longest side up to 1024 px, JPEG. */
 export async function shrinkPhoto(file: File): Promise<Blob> {
   return imageCompression(file, { maxSizeMB: 0.8, maxWidthOrHeight: 1024, useWebWorker: true, fileType: "image/jpeg" });
 }
 
-/** Imagem devolvida pela IA: encaixa na moldura 4:5 sobre branco (sem cortar) e comprime até 300 KB. */
+/**
+ * Image returned by the AI: fits it into the 4:5 frame over white (without cropping) and compresses to 300 KB.
+ */
 export async function finishAiPhoto(image: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(image);
   try {

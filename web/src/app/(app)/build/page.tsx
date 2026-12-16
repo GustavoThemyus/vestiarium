@@ -53,14 +53,14 @@ function fromLook(look?: Look): ChoiceGroup {
   return e;
 }
 
-/** Ordem da colagem: topo/peca unica, base, calcado, depois terceira peca, bolsa e acessorios. */
+/** Collage order: top/one-piece, bottom, footwear, then third piece, bag and accessories. */
 function inOrder(e: ChoiceGroup): PieceSummary[] {
   return [e.top, e.onlyOne, e.base, e.footwear, e.layer, e.bag, ...e.accessories].filter(
     (p): p is PieceSummary => !!p,
   );
 }
 
-/** So orienta a tela; quem decide se o look vale e o servidor (RN-01 a RN-04). */
+/** Only guides the screen; the server decides whether the look is valid (RN-01 to RN-04). */
 function whatIsMissing(e: ChoiceGroup, onePieceMode: boolean): string | null {
   if (onePieceMode && !e.onlyOne) return "Escolha a peça única";
   if (!onePieceMode && !e.top) return "Escolha a parte de cima";
@@ -162,7 +162,7 @@ function Builder({ initial }: { initial?: Look }) {
 
   function switchMode(onlyOne: boolean) {
     setOnePieceMode(onlyOne);
-    // RN-02: peca unica bloqueia topo e base; ao trocar de modo, a escolha do outro lado sai.
+    // RN-02: a one-piece blocks top and bottom; when switching modes, the choice on the other side is dropped.
     setChoice((e) => (onlyOne ? { ...e, top: undefined, base: undefined } : { ...e, onlyOne: undefined }));
   }
 

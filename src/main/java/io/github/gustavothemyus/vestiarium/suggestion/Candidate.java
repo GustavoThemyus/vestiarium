@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Peça disponível, no formato que o motor precisa. Sem JPA, para o domínio ser testável sozinho. */
+/** An available piece, in the shape the engine needs. No JPA, so the domain can be tested on its own. */
 public record Candidate(Long id, String label, Slot slot, Long categoryId, Long primaryColorId, Long secondaryColorId,
                         Integer formality, Integer thermalBand, boolean patterned, boolean wornAlone,
                         boolean openFootwear, LocalDate lastUse, int timesUsed, String photoUrl) {

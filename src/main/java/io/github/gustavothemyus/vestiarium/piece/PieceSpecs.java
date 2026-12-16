@@ -6,20 +6,20 @@ import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 
-/** Filtro dinamico da listagem (RF-14), montado em tempo de execucao pela Criteria API. */
+/** Dynamic listing filter (RF-14), built at runtime with the Criteria API. */
 final class PieceSpecs {
 
     private PieceSpecs() {
     }
 
     /**
-     * @param etiquetasDaBusca ids das etiquetas da usuaria cujo nome contem o texto da busca (RF-17);
-     *                         a busca casa no nome da peca OU em alguma dessas etiquetas
+     * @param searchTags ids of the user's tags whose name contains the search text (RF-17); the search matches
+     * the piece name OR any of those tags
      */
     static Specification<Piece> from(Long userId, PieceFilter f, Collection<Long> searchTags) {
         return (root, query, cb) -> {
             List<Predicate> ps = new ArrayList<>();
-            ps.add(cb.equal(root.get("userId"), userId)); // RNF-06: sempre filtra pelo dono
+            ps.add(cb.equal(root.get("userId"), userId)); // RNF-06: always filtered by owner
 
             if (f.category() != null) ps.add(cb.equal(root.get("categoryId"), f.category()));
             if (f.slot() != null) ps.add(cb.equal(root.get("slot"), f.slot()));

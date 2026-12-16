@@ -3,7 +3,7 @@
 import { useCatalog } from "@/lib/queries";
 import type { PieceSummary, Slot } from "@/lib/types";
 
-/** Quadro de uma peca: foto, ou um bloco da cor da peca quando ainda nao ha foto. */
+/** Frame of a piece: the photo, or a block in the piece's color while there is no photo. */
 export function Thumbnail({
   piece,
   className = "",
@@ -37,8 +37,8 @@ export function Thumbnail({
 const MAIN_GROUP: Slot[] = ["TOPO", "PECA_UNICA", "BASE", "CALCADO"];
 
 /**
- * Colagem vertical (RF-19): topo, base e calcado empilhados; terceira peca, bolsa e acessorios na coluna
- * ao lado. Bolsa e acessorio ficam em blocos separados, como no cadastro.
+ * Vertical collage (RF-19): top, bottom and footwear stacked; third piece, bag and accessories in the column
+ * beside them. Bag and accessory stay in separate blocks, as in the registration.
  */
 export function Collage({ items, labels = false }: { items: PieceSummary[]; labels?: boolean }) {
   const main = items.filter((p) => MAIN_GROUP.includes(p.slot));

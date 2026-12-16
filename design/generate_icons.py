@@ -1,26 +1,23 @@
 #!/usr/bin/env python3
-"""
-Gera os ícones do app (a partir de design/icons/new-icons.jpg) e a marca V (a partir das artes antigas em design/icons/).
-
-Uso (precisa do Pillow):  python3 design/generate_icons.py
-
-Para ícone de app o quadrado tem de ir até a borda (o Android e o iOS aplicam a própria máscara), então o
-script leva o fundo até os cantos. No ícone escuro, o fundo é refeito mais escuro e os traços claros são afinados.
-Saídas: web/public/icons/{claro,escuro}/*.png, web/public/logo-full.png, web/src/components/logo-data.ts\ne web/src/app/favicon.ico.
-"""
+"""Generates the app icons (from design/icons/new-icons.jpg) and the V mark (from the old artwork in
+design/icons/). Usage (needs Pillow): python3 design/generate_icons.py An app icon square must reach
+the edge (Android and iOS apply their own mask), so the script takes the background to the corners.
+In the dark icon the background is redone darker and the light strokes are thinned. Outputs:
+web/public/icons/{claro,escuro}/*.png, web/public/logo-full.png, web/src/components/logo-data.ts and
+web/src/app/favicon.ico."""
 import math
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
-# arte antiga (2000x2000): ainda é a fonte do V e da logo completa dentro do app
+# old artwork (2000x2000): still the source of the V and of the full logo inside the app
 ARTES = {"claro": RAIZ / "design/icons/icon-light.jpg", "escuro": RAIZ / "design/icons/icon-dark.jpg"}
-# arte nova dos ícones: as duas versões lado a lado numa imagem 1600x900 (ícone de ~572 px, com sombra e cantos arredondados)
+# new icon artwork: both versions side by side in a 1600x900 image (icon of ~572 px, with shadow and rounded corners)
 ARTE_NOVA = RAIZ / "design/icons/new-icons.jpg"
 CAIXA_NOVA = {"claro": (114, 163, 686, 735), "escuro": (914, 163, 1486, 735)}
 SAIDA = RAIZ / "web/public/icons"
 
-# Ajustes pedidos para o ícone escuro (sobre a arte nova): fundo de vinho bem mais escuro e traços de luz mais finos
+# Adjustments requested for the dark icon (over the new artwork): much darker wine background and thinner light strokes
 FUNDO_ESCURO_CENTRO = (34, 4, 12)   # a arte tinha ~ (75, 13, 28) no alto
 FUNDO_ESCURO_BORDA = (12, 1, 5)     # e ~ (48, 7, 15) embaixo
 AFINAR_PX = 1.5                     # quanto cada traço claro perde de cada lado, em pixels da arte (traço original: ~21 px)
@@ -40,8 +37,8 @@ def _limitar(v):
 
 
 def _erodir(alfa: Image.Image, px: float, sigma: float = 2.5) -> Image.Image:
-    """Encolhe a forma `px` pixels (da arte) em todas as direções, com borda suave.
-    Borra e corta no nível em que a borda de uma reta recua `px`: o contorno recua igual para qualquer ângulo."""
+    """Shrinks the shape by `px` pixels (of the artwork) in every direction, with a soft edge. Blurs and
+cuts at the level where a straight edge recedes `px`: the outline recedes equally at any angle."""
     e = px * SS
     nivel = 0.5 * (1 + math.erf(e / (sigma * SS * math.sqrt(2))))
     centro, meia = nivel * 255, 0.06 * 255
@@ -50,7 +47,8 @@ def _erodir(alfa: Image.Image, px: float, sigma: float = 2.5) -> Image.Image:
 
 
 def _fundo_escuro() -> Image.Image:
-    """Fundo de vinho bem escuro: mais claro no alto e no meio, quase preto nas bordas (como na arte, só mais fundo)."""
+    """Very dark wine background: lighter at the top and middle, almost black at the edges (as in the
+artwork, only deeper)."""
     base = Image.new("RGB", (LADO, LADO), FUNDO_ESCURO_BORDA)
     brilho = Image.new("RGB", (LADO, LADO), FUNDO_ESCURO_CENTRO)
     raio = Image.radial_gradient("L").resize((int(LADO * 1.7), int(LADO * 1.7)), Image.LANCZOS)  # 0 no centro, 255 na borda
@@ -60,16 +58,17 @@ def _fundo_escuro() -> Image.Image:
 
 
 def _glifo_escuro():
-    """Separa o desenho claro (cabide, aro e V) do fundo e afina os traços. Devolve (cores, alfa, brilho da borda)."""
+    """Separates the light drawing (hanger, ring and V) from the background and thins the strokes. Returns
+(colors, alpha, edge highlight)."""
     arte = _recortar("escuro")
     lum = arte.convert("L")
     alfa = lum.point(lambda v: _limitar((v - 60) * 255 / 70))
-    # o que fica perto da borda do ícone é aro/sombra da própria arte, nunca desenho
+    # what is near the icon edge is the artwork's own ring/shadow, never drawing
     seguro = Image.new("L", (LADO, LADO), 0)
     ImageDraw.Draw(seguro).rounded_rectangle((14 * SS, 14 * SS, LADO - 14 * SS, LADO - 14 * SS), radius=120 * SS, fill=255)
     alfa = ImageChops.multiply(alfa, seguro)
     fino = _erodir(alfa, AFINAR_PX)
-    # a arte tinha um fio de luz na borda do traço; o fio é refeito na borda nova, também fino
+    # the artwork had a line of light on the stroke edge; the line is redone on the new edge, also thin
     interno = _erodir(fino, 1.6)
     fio = ImageChops.subtract(fino, interno).point(lambda v: _limitar(v * 0.65))
     cores = Image.composite(Image.new("RGB", (LADO, LADO), BRILHO_DA_BORDA), arte, fio)
@@ -91,19 +90,20 @@ def _escuro(escala: float = 1.0) -> Image.Image:
 
 
 def _claro() -> Image.Image:
-    """A arte clara já tem fundo liso; só preciso levar a cor até os cantos (o recorte traz sombra e o fundo da página)."""
+    """The light artwork already has a flat background; only the color needs to reach the corners (the crop
+brings shadow and page background)."""
     im = _recortar("claro")
     face = im.getpixel((60 * SS, 60 * SS))
     dentro = Image.new("L", (LADO, LADO), 0)
     ImageDraw.Draw(dentro).rounded_rectangle((0, 0, LADO - 1, LADO - 1), radius=150 * SS, fill=255)
     im = Image.composite(im, Image.new("RGB", (LADO, LADO), face), dentro)
-    # vinho do cabide e do V mais escuro: escurece só o desenho (a face creme e a sombra suave ficam como estão)
+    # darker wine for the hanger and the V: darkens only the drawing (the cream face and soft shadow stay as they are)
     desenho = im.convert("L").point(lambda v: _limitar((190 - v) * 255 / 80))
     return Image.composite(im.point(lambda v: round(v * VINHO_CLARO_FATOR)), im, desenho)
 
 
 def mascaravel(im: Image.Image, lado: int, escala: float, fundo) -> Image.Image:
-    """Logo menor no centro: a máscara redonda do Android corta até 10% de cada borda."""
+    """Smaller logo in the middle: Android's round mask cuts up to 10% of each edge."""
     tela = Image.new("RGB", (lado, lado), fundo)
     miolo = int(lado * escala)
     tela.paste(im.resize((miolo, miolo), Image.LANCZOS), ((lado - miolo) // 2, (lado - miolo) // 2))
@@ -121,8 +121,8 @@ def icones():
     face = claro.getpixel((8, 8))
     mascaravel(claro, 512, 0.84, face).save(SAIDA / "claro/icon-maskable-512.png", optimize=True)
     _escuro(0.84).resize((512, 512), Image.LANCZOS).save(SAIDA / "escuro/icon-maskable-512.png", optimize=True)
-    # favicon: o claro, em vários tamanhos
-    # RGBA: o Next recusa .ico com PNG sem canal alfa
+    # favicon: the light one, in several sizes
+    # RGBA: Next rejects a .ico with a PNG without alpha channel
     claro.resize((256, 256), Image.LANCZOS).convert("RGBA").save(RAIZ / "web/src/app/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     print("ícones: fundo escuro", FUNDO_ESCURO_CENTRO, "->", FUNDO_ESCURO_BORDA, "| traço afinado em", AFINAR_PX, "px por lado")
 
@@ -131,7 +131,8 @@ PREENCHER_MIOLO = True  # True: V todo cheio (triângulo de cabeça pra baixo, s
 
 
 def _simplifica(pts, eps):
-    """Ramer-Douglas-Peucker: tira pontos que a reta já descreve (a borda da arte tem ruído de JPEG)."""
+    """Ramer-Douglas-Peucker: removes points the straight line already describes (the artwork edge has JPEG
+noise)."""
     if len(pts) < 3:
         return pts
     (x1, y1), (x2, y2) = pts[0], pts[-1]
@@ -148,9 +149,10 @@ def _simplifica(pts, eps):
 
 
 def marca_v():
-    """Só o V, sem aro nem arara, como caminho SVG de duas partes: o contorno externo e o vão interno do V.
-    Na arte, o aro deixa uma fresta na barra de cima; aqui a fresta é fechada (o topo fica liso) e o vão do V
-    continua aberto, igual ao original. Também sai um caminho só do vão, que o carregamento usa como recipiente."""
+    """Just the V, without ring or rack, as a two-part SVG path: the outer contour and the inner gap of the
+V. In the artwork the ring leaves a slit in the top bar; here the slit is closed (the top is smooth)
+and the gap of the V stays open, as in the original. A path of only the gap also comes out, used by
+the loading animation as its container."""
     im = Image.open(ARTES["claro"]).convert("L")
     x0, x1, y0, y1 = 560, 1440, 1181, 1850  # só o V: começa abaixo da fresta/haste do aro
     tinta = im.crop((x0, y0, x1, y1)).point(lambda v: 255 if v < 128 else 0)
@@ -172,7 +174,7 @@ def marca_v():
     linhas = {y: trechos(y) for y in range(alt)}
     util = [y for y, t in linhas.items() if t]
     ymin, ymax = util[0], util[-1] + 1
-    # o vão começa na primeira linha em que o buraco entre os braços passa de 100 px; acima dele só há a fresta
+    # the gap starts at the first row where the hole between the arms is over 100 px; above it there is only the slit
     topo_vao = next(y for y in util if len(linhas[y]) >= 2 and linhas[y][1][0] - linhas[y][0][1] > 100)
 
     ext_e, ext_d, vao_e, vao_d = [], [], [], []
@@ -185,7 +187,7 @@ def marca_v():
             vao_d.append((t[1][0], y))
 
     def suave(pts):
-        # média móvel de 5 linhas tira o ruído de 1 px do JPEG; amostra de 3 em 3 linhas
+        # moving average of 5 rows removes the 1 px JPEG noise; samples every 3 rows
         por_y = {y: x for x, y in pts}
         ys = sorted(por_y)
         out = []
@@ -198,7 +200,7 @@ def marca_v():
 
     ext = _simplifica(suave(ext_e), 1.1) + _simplifica(list(reversed(suave(ext_d))), 1.1)
     vao = _simplifica(suave(vao_e), 1.1) + _simplifica(list(reversed(suave(vao_d))), 1.1)
-    # o vão acaba em ponta: a última linha esquerda e direita se encontram
+    # the gap ends in a point: the last left and right rows meet
     xs = [p[0] for p in ext]
     ys = [p[1] for p in ext]
     ox, oy = min(xs), min(ys)
@@ -222,10 +224,10 @@ def marca_v():
 
 
 def logo_completa():
-    """Arara + aro + V, como máscara (tinta preta com transparência), para a tela de escolher a conta."""
+    """Rack + ring + V, as a mask (black ink with transparency), for the account picker screen."""
     im = Image.open(ARTES["claro"]).convert("L")
     tinta, papel = 18, 248
-    # abaixo de ~6% é ruído de JPEG no papel: vira transparente (senão a máscara mostra uma névoa)
+    # below ~6% is JPEG noise on the paper: becomes transparent (otherwise the mask shows a haze)
     alfa = im.point(lambda v: 0 if (papel - v) * 255 / (papel - tinta) < 16 else max(0, min(255, round((papel - v) * 255 / (papel - tinta)))))
     alfa = alfa.crop((230, 150, 1770, 1850))
     altura = 640

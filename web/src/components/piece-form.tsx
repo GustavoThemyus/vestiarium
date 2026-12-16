@@ -33,7 +33,7 @@ type Values = z.infer<typeof schema>;
 
 const EMPTY: Partial<Values> = { wornAlone: true, aloneNotApplicable: false, tagIds: [] };
 
-// Calça, calçado, bolsa e acessório não têm manga e não "vestem sozinhos": o formulário já marca isso.
+// Trousers, footwear, bag and accessory have no sleeve and are not "worn alone": the form already sets that.
 const SLOTS_WITHOUT_SLEEVE_OR_ALONE: Slot[] = ["BASE", "CALCADO", "BOLSA", "ACESSORIO"];
 const withoutAccents = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -106,8 +106,8 @@ function Level({ value, onChange }: { value: number | undefined; onChange: (n: n
 }
 
 /**
- * Cadastro rapido (RF-09, RNF-01): foto, categoria e salvar. Todo o resto fica em "Mais detalhes".
- * Na criacao ha "Salvar e cadastrar outra" para fazer varias pecas em sequencia (RF-10).
+ * Quick registration (RF-09, RNF-01): photo, category and save. Everything else is under "Mais detalhes". When
+ * creating there is "Salvar e cadastrar outra" to add several pieces in a row (RF-10).
  */
 export function PieceForm({ piece }: { piece?: Piece }) {
   const router = useRouter();
@@ -130,16 +130,16 @@ export function PieceForm({ piece }: { piece?: Piece }) {
   });
   const v = useWatch({ control }) as Partial<Values>;
   const set = <K extends keyof Values>(k: K, value: Values[K] | undefined) =>
-    // cast: o RHF nao aceita undefined em campo obrigatorio, mas limpar uma escolha e valido aqui
+    // cast: RHF does not accept undefined on a required field, but clearing a choice is valid here
     setValue(k, value as never, { shouldValidate: formState.isSubmitted, shouldDirty: true });
 
   const [preview, setPreview] = useState<string | null>(piece?.photoUrl ?? null);
   const [photo, setPhoto] = useState<Blob | null>(null);
-  // as duas versões da foto nova: a padronizada (recortada, 4:5, fundo branco) e a original (quadrada); null = não deu para recortar
+  // the two versions of the new photo: the standardized one (cut out, 4:5, white background) and the original (square); null = could not cut it out
   const [versions, setVersions] = useState<{ original: Blob; standard: Blob | null; ia: Blob | null; file: File } | null>(null);
   const [currentVersion, setCurrentVersion] = useState<"standard" | "original" | "ia">("original");
   const [showingStandard, setShowingStandard] = useState(false);
-  // se a peca ja foi salva mas a foto falhou, tentar de novo atualiza a mesma peca em vez de duplicar
+  // if the piece was saved but the photo failed, trying again updates the same piece instead of duplicating
   const [savedId, setSavedId] = useState<number | null>(null);
   const [processing, setProcessing] = useState(false);
   const [suggestedColor, setSuggestedColor] = useState<string | null>(null);
@@ -154,7 +154,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
 
   const sleeveNotApplicable = sleeves.data?.find((m) => withoutAccents(m.name) === "nao se enquadra");
 
-  /** Ao mudar a posição da peça, ajusta manga e "pode ser usada sozinha" para o que faz sentido nela. */
+  /** When the piece position changes, adjusts sleeve and "can be worn alone" to what makes sense for it. */
   function applySlotDefaults(slot: Slot | undefined) {
     if (!slot) return;
     const noSleeve = SLOTS_WITHOUT_SLEEVE_OR_ALONE.includes(slot);
@@ -199,7 +199,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
       try {
         standard = await standardizePhoto(file);
       } catch {
-        standard = null; // se o recorte falhar por qualquer motivo, a foto original segue valendo
+        standard = null; // if the cutout fails for any reason, the original photo still applies
       }
       setVersions({ original: ready, standard, ia: null, file });
       pickVersion(standard ?? ready, standard ? "standard" : "original");
@@ -248,7 +248,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
       brand: d.brand?.trim() || undefined,
       wornAlone: d.wornAlone,
       aloneNotApplicable: d.aloneNotApplicable,
-      // a foto nova sobe por POST /pecas/{id}/foto logo apos salvar; aqui so se mantem a atual
+      // the new photo goes up through POST /pieces/{id}/photo right after saving; here we only keep the current one
       photoUrl: piece?.photoUrl ?? undefined,
       tagIds: d.tagIds,
     };

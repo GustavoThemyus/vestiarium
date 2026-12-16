@@ -4,8 +4,8 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Tipos de catalogo editaveis pela usuaria. Os VALORES (ex.: "Blazer") sao linhas de tabela;
- * este enum so roteia para a tabela certa. O nome da tabela vem daqui, nunca do cliente.
+ * Catalog types the user can edit. The VALUES (e.g. "Blazer") are table rows; this enum only routes to the right
+ * table. The table name comes from here, never from the client.
  */
 public enum CatalogType {
     CATEGORY("categoria", "categories"),

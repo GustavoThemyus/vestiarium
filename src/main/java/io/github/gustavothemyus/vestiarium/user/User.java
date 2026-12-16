@@ -49,7 +49,7 @@ public class User {
     public String getGoogleSub() { return googleSub; }
     public boolean isPasswordSet() { return passwordSet; }
 
-    /** Conta criada pelo Google: a senha e sorteada e ninguem a conhece ate a pessoa definir uma. */
+    /** Account created through Google: the password is random and nobody knows it until the person sets one. */
     public static User fromGoogle(String email, String randomPasswordHash, String name, String googleSub) {
         User u = new User(email, randomPasswordHash, name);
         u.googleSub = googleSub;

@@ -21,7 +21,7 @@ function toSummary(p: Piece): PieceSummary {
   };
 }
 
-/** RF-21: o que ela decide sobre um par de pecas. Peca contra peca vale mais que a regra de cor (RN-21). */
+/** RF-21: what the user decides about a pair of pieces. Piece against piece beats the color rule (RN-21). */
 export function VerdictSection({ pieceId }: { pieceId: number }) {
   const verdicts = useVerdicts(pieceId);
   const register = useRegisterVerdict();

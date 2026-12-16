@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Serve as fotos guardadas no banco. Publico: o id e um UUID aleatorio e a tag <img> nao manda token. */
+/**
+ * Serves the photos stored in the database. Public: the id is a random UUID and the <img> tag sends no token.
+ */
 @RestController
 public class PhotoController {
 
@@ -34,7 +36,7 @@ public class PhotoController {
         return database.find(uuid)
                 .map(img -> ResponseEntity.ok()
                         .contentType(MediaType.parseMediaType(img.type()))
-                        // a URL muda a cada foto nova, entao o navegador pode guardar por um ano
+                        // the URL changes with every new photo, so the browser can keep it for a year
                         .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
                         .body(img.content()))
                 .orElseGet(() -> ResponseEntity.notFound().build());

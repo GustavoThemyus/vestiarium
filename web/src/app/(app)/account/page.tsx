@@ -89,7 +89,7 @@ function Photo({ name, photoUrl }: { name: string; photoUrl: string | null }) {
         className="hidden"
         onChange={(e) => {
           setFile(e.target.files?.[0] ?? null);
-          e.target.value = ""; // permite escolher a mesma foto de novo
+          e.target.value = ""; // allows picking the same photo again
         }}
       />
       <PhotoEditor

@@ -25,7 +25,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Melhoria de foto com IA: exige login, valida o tipo, limita por hora e devolve a imagem (Gemini trocado por um falso). */
+/**
+ * AI photo improvement: requires login, validates the type, limits per hour and returns the image (Gemini
+ * replaced by a fake).
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -83,7 +86,7 @@ class AiPhotoIntegrationTest {
         }
         mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).header("Authorization", "Bearer " + t))
                 .andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.code").value("AI_HOURLY_LIMIT"));
-        // outra pessoa não é afetada
+        // another person is not affected
         mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).header("Authorization", "Bearer " + newToken())).andExpect(status().isOk());
     }
 

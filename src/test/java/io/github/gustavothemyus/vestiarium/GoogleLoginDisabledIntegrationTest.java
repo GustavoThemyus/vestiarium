@@ -16,7 +16,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Sem GOOGLE_CLIENT_ID o login com Google nao existe: o botao some e o endpoint recusa. */
+/** Without GOOGLE_CLIENT_ID there is no Google sign-in: the button disappears and the endpoint refuses. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers

@@ -21,7 +21,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Fase 2: looks, uso, agenda, vereditos, estatisticas e exclusao de peca em look (RN-01..08, RN-26). */
+/** Phase 2: looks, use, schedule, verdicts, stats and deleting a piece that is in a look (RN-01..08, RN-26). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -93,7 +93,7 @@ class LookScheduleIntegrationTest {
         return ids.get(0).longValue();
     }
 
-    /** Look completo: blusa, calca, tenis, bolsa e cinto. Devolve os ids na mesma ordem. */
+    /** Full look: blouse, trousers, sneakers, bag and belt. Returns the ids in the same order. */
     private long[] lookPieces(String token) throws Exception {
         return new long[]{piece(token, "Blusa"), piece(token, "Calça"), piece(token, "Tênis"), piece(token, "Bolsa"),
                 piece(token, "Cinto")};
@@ -107,7 +107,7 @@ class LookScheduleIntegrationTest {
         long[] p = lookPieces(token);
         long office = occasion(token, "Escritório");
 
-        // ordem de envio embaralhada de proposito: a colagem sai topo, base, calcado, bolsa, acessorio
+        // sent in shuffled order on purpose: the collage comes out top, bottom, footwear, bag, accessory
         String body = upload("POST", token, "/looks",
                 json("Segunda", List.of(office), p[4], p[3], p[2], p[1], p[0]))
                 .andExpect(status().isCreated())
@@ -163,7 +163,7 @@ class LookScheduleIntegrationTest {
                     .andExpect(jsonPath("$.lastUse").value(Dates.today().toString()));
         }
 
-        // usar de novo nao conta dobrado: so a transicao disponivel para usada conta (RN-06)
+        // using it again does not count twice: only the change from available to used counts (RN-06)
         upload("POST", token, "/looks/" + look + "/use", "").andExpect(status().isOk());
         query(token, "/pieces/" + p[0]).andExpect(jsonPath("$.timesUsed").value(1));
 
@@ -190,7 +190,7 @@ class LookScheduleIntegrationTest {
         query(token, "/pieces/" + p[0]).andExpect(status().isOk());
     }
 
-    // ---------- exclusao de peca (RF-08, RN-26) ----------
+    // ---------- deleting a piece (RF-08, RN-26) ----------
 
     @Test
     void deletingPieceInLookAsksConfirmationAndLeavesItIncomplete() throws Exception {
@@ -210,7 +210,7 @@ class LookScheduleIntegrationTest {
         upload("POST", token, "/looks/" + look + "/use", "")
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("LOOK_INCOMPLETE"));
 
-        // consertar o look com uma blusa nova tira o aviso
+        // fixing the look with a new blouse removes the warning
         long newOne = piece(token, "Camisa");
         upload("PUT", token, "/looks/" + look, json("Faculdade", List.of(), newOne, p[1], p[2]))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.incomplete").value(false));
@@ -223,7 +223,7 @@ class LookScheduleIntegrationTest {
         deleteAs(token, "/pieces/" + loose).andExpect(status().isNoContent());
     }
 
-    // ---------- agenda ----------
+    // ---------- schedule ----------
 
     @Test
     void scheduleShowsThirtyDaysAndDoesNotReserveToday() throws Exception {
@@ -237,7 +237,7 @@ class LookScheduleIntegrationTest {
         upload("PUT", token, "/schedule/" + tomorrow, "{\"lookId\":" + look + "}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.date").value(tomorrow.toString()))
-                .andExpect(jsonPath("$.occasionIds[0]").value((int) office)); // herda do look
+                .andExpect(jsonPath("$.occasionIds[0]").value((int) office)); // inherited from the look
 
         query(token, "/schedule")
                 .andExpect(jsonPath("$.length()").value(30))
@@ -247,10 +247,10 @@ class LookScheduleIntegrationTest {
                 .andExpect(jsonPath("$[1].look.id").value((int) look))
                 .andExpect(jsonPath("$[1].look.items.length()").value(3));
 
-        // RN-08: agendar nao deixa nada indisponivel hoje
+        // RN-08: scheduling does not make anything unavailable today
         query(token, "/pieces/" + p[0]).andExpect(jsonPath("$.available").value(true));
 
-        // reagendar o mesmo dia troca o look, nao duplica
+        // rescheduling the same day swaps the look, it does not duplicate
         long another = id(upload("POST", token, "/looks", json("Outro", List.of(), p[0], p[1], p[2]))
                 .andReturn().getResponse().getContentAsString());
         upload("PUT", token, "/schedule/" + tomorrow, "{\"lookId\":" + another + ",\"occasionIds\":[]}")
@@ -260,7 +260,7 @@ class LookScheduleIntegrationTest {
         deleteAs(token, "/schedule/" + tomorrow).andExpect(status().isNoContent());
         query(token, "/schedule").andExpect(jsonPath("$[1].look").doesNotExist());
 
-        // o ultimo dia da janela (hoje + 29) aceita; o seguinte nao
+        // the last day of the window (today + 29) is accepted; the next one is not
         upload("PUT", token, "/schedule/" + Dates.today().plusDays(29), "{\"lookId\":" + look + "}").andExpect(status().isOk());
         query(token, "/schedule").andExpect(jsonPath("$[29].look.id").value((int) look));
         upload("PUT", token, "/schedule/" + Dates.today().plusDays(30), "{\"lookId\":" + look + "}")
@@ -282,7 +282,7 @@ class LookScheduleIntegrationTest {
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("LOOK_INCOMPLETE"));
     }
 
-    // ---------- veredito (RF-21) ----------
+    // ---------- verdict (RF-21) ----------
 
     @Test
     void pairVerdictIgnoresOrderAndIsReplaced() throws Exception {
@@ -292,7 +292,7 @@ class LookScheduleIntegrationTest {
 
         upload("POST", token, "/verdicts", "{\"pieceAId\":" + b + ",\"pieceBId\":" + a + ",\"verdict\":\"NAO_COMBINA\"}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.verdict").value("NAO_COMBINA"))
-                .andExpect(jsonPath("$.pieceA.id").value((int) a)); // gravado com o menor id primeiro
+                .andExpect(jsonPath("$.pieceA.id").value((int) a)); // stored with the lower id first
         upload("POST", token, "/verdicts", "{\"pieceAId\":" + a + ",\"pieceBId\":" + b + ",\"verdict\":\"COMBINA\"}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.verdict").value("COMBINA"));
 
@@ -310,7 +310,7 @@ class LookScheduleIntegrationTest {
         query(token, "/verdicts").andExpect(jsonPath("$.length()").value(0));
     }
 
-    // ---------- estatistica (RF-28) ----------
+    // ---------- stats (RF-28) ----------
 
     @Test
     void statsShowUsesLastUseAndNeverUsed() throws Exception {
@@ -336,7 +336,7 @@ class LookScheduleIntegrationTest {
                 .andExpect(jsonPath("$.totalPieces").value(2));
     }
 
-    // ---------- isolamento (RNF-06) ----------
+    // ---------- isolation (RNF-06) ----------
 
     @Test
     void anotherAccountCannotSeeOrUseOthersData() throws Exception {
@@ -356,7 +356,7 @@ class LookScheduleIntegrationTest {
         upload("POST", other, "/verdicts",
                 "{\"pieceAId\":" + p[0] + ",\"pieceBId\":" + p[1] + ",\"verdict\":\"COMBINA\"}").andExpect(status().isNotFound());
         query(other, "/stats").andExpect(jsonPath("$.totalPieces").value(0));
-        // nada disso mexeu na peca da dona
+        // none of this touched the owner's piece
         query(owner, "/pieces/" + p[0]).andExpect(jsonPath("$.available").value(true));
         assertEquals(3, ((List<?>) JsonPath.read(
                 query(owner, "/looks/" + look).andReturn().getResponse().getContentAsString(), "$.items")).size());

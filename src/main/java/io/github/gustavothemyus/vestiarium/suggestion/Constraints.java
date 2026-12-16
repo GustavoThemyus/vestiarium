@@ -2,11 +2,11 @@ package io.github.gustavothemyus.vestiarium.suggestion;
 
 import java.util.Set;
 
-/** RF-24: fixar peças, excluir categorias, exigir terceira peça e completar com acessórios. */
+/** RF-24: pin pieces, exclude categories, require a third piece and complete with accessories. */
 public record Constraints(Set<Long> pinnedPiecesList, Set<Long> excludedCategories, boolean requireLayer,
                          boolean includeAccessories) {
 
-    /** Sem acessórios sugeridos: só entram os que ela fixou. */
+    /** No suggested accessories: only the pinned ones go in. */
     public Constraints(Set<Long> pinnedPiecesList, Set<Long> excludedCategories, boolean requireLayer) {
         this(pinnedPiecesList, excludedCategories, requireLayer, false);
     }

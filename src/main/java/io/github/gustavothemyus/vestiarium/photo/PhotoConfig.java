@@ -8,7 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Configuration
 public class PhotoConfig {
 
-    /** Com SUPABASE_URL definido usa o bucket do Supabase; sem ele, guarda no Postgres (padrao). */
+    /** With SUPABASE_URL set it uses the Supabase bucket; without it, photos go to Postgres (default). */
     @Bean
     PhotoStorage photoStorage(JdbcClient jdbc,
                             @Value("${vestiarium.storage.supabase-url:}") String supabaseUrl,

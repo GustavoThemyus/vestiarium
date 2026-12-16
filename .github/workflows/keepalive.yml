@@ -1,7 +1,7 @@
-# Mantém a API do Render acordada durante o dia, para a primeira abertura do app não esperar ~50 s.
-# Chama só /health, que não acessa o banco: o Neon continua suspendendo sozinho (poupa as horas gratuitas).
-# Horário: 06h às 23h50 de Brasília (UTC-3), a cada 10 minutos. De madrugada a API hiberna de propósito.
-# Observação: o GitHub pausa workflows agendados de repositório público após 60 dias sem nenhum commit.
+# Keeps the Render API awake during the day, so the first opening of the app does not wait ~50 s.
+# Only calls /health, which does not touch the database: Neon still suspends by itself (saves the free hours).
+# Schedule: 06:00 to 23:50 Brasília time (UTC-3), every 10 minutes. Overnight the API hibernates on purpose.
+# Note: GitHub pauses scheduled workflows of public repositories after 60 days without any commit.
 name: Manter API acordada
 
 on:

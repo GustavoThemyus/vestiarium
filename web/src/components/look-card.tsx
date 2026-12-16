@@ -6,7 +6,7 @@ import { HeartIcon } from "@/components/icons";
 import { useOccasions } from "@/lib/queries";
 import type { Look } from "@/lib/types";
 
-/** Cartao de look na lista: colagem miniatura, nome, ocasioes e selo de incompleto. */
+/** Look card in the list: miniature collage, name, occasions and the incomplete badge. */
 export function LookCard({ look }: { look: Look }) {
   const occasions = useOccasions(true);
   const names = look.occasionIds.map((id) => occasions.data?.find((o) => o.id === id)?.name).filter(Boolean);

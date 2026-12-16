@@ -37,7 +37,7 @@ public class JwtService {
                 .compact();
     }
 
-    /** Devolve o id do usuario ou null se o token for invalido/expirado. */
+    /** Returns the user id, or null if the token is invalid or expired. */
     public Long validate(String token) {
         try {
             Claims c = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();

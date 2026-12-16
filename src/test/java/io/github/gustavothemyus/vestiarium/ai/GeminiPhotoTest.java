@@ -17,7 +17,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Servidor HTTP falso no lugar do Gemini: confere o pedido enviado e como cada resposta vira imagem ou erro. */
+/**
+ * Fake HTTP server in place of Gemini: checks the request sent and how each response becomes an image or an
+ * error.
+ */
 class GeminiPhotoTest {
 
     private HttpServer server;

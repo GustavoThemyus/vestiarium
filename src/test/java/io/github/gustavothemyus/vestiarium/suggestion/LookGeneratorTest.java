@@ -17,12 +17,12 @@ import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Uma regra por teste (RNF-10): RN-09 a RN-24, mais as restrições de RF-24. Sem banco. */
+/** One rule per test (RNF-10): RN-09 to RN-24, plus the RF-24 restrictions. No database. */
 class LookGeneratorTest {
 
-    // cores
+    // colors
     static final long WHITE = 1, BLUE = 2, BLACK = 3, VERMELHO = 4, VINHO = 5, NAVY = 6;
-    // categorias
+    // categories
     static final long CAMISETA = 10, BLUSA = 11, CALCA = 12, TENIS = 13, SANDAL = 14, CARDIGA = 15, REGATA = 16;
 
     static int nextId = 1;
@@ -67,7 +67,7 @@ class LookGeneratorTest {
         return l.items().stream().anyMatch(i -> i.id().equals(c.id()));
     }
 
-    // ---------- composição (RN-01 a RN-04) ----------
+    // ---------- composition (RN-01 to RN-04) ----------
 
     @Test
     void everySuggestedLookPassesCompositionRules() {
@@ -87,11 +87,11 @@ class LookGeneratorTest {
             List<PieceSummary> summaries = l.items().stream()
                     .map(c -> new PieceSummary(c.id(), c.label(), c.slot(), c.categoryId(), c.primaryColorId(), null, true))
                     .toList();
-            LookValidator.validate(summaries); // RN-01 a RN-04: não lança
+            LookValidator.validate(summaries); // RN-01 to RN-04: does not throw
         }
     }
 
-    // ---------- dress code (RN-09 a RN-12) ----------
+    // ---------- dress code (RN-09 to RN-12) ----------
 
     @Test
     void categoryBannedForOccasionNeverAppears() {
@@ -131,7 +131,7 @@ class LookGeneratorTest {
         assertTrue(free.looks().stream().anyMatch(l -> contains(l, sandal)));
     }
 
-    // ---------- compatibilidade (RN-16 a RN-21) ----------
+    // ---------- compatibility (RN-16 to RN-21) ----------
 
     @Test
     void clashingPiecePairNeverAppearsTogether() {
@@ -161,7 +161,7 @@ class LookGeneratorTest {
 
     @Test
     void neutralColorMatchesAllUnlessMarkedOtherwise() {
-        // preto (neutra) com vermelho passa quando não há registro contrário (RN-18)
+        // black (neutral) with red passes when there is no record against it (RN-18)
         List<Candidate> p = new ArrayList<>(List.of(piece(Slot.TOPO, BLUSA, BLACK, 3, 2),
                 piece(Slot.BASE, CALCA, VERMELHO, 3, 2), piece(Slot.CALCADO, TENIS, WHITE, 3, 2)));
 
@@ -200,7 +200,7 @@ class LookGeneratorTest {
         assertTrue(matches.looks().get(0).warnings().stream().noneMatch(a -> a.contains("estampadas")));
     }
 
-    // ---------- pontuação (RN-19) ----------
+    // ---------- scoring (RN-19) ----------
 
     @Test
     void scoreAddsLikedColorVerdictIdleAndSpareFormality() {
@@ -209,18 +209,18 @@ class LookGeneratorTest {
         Candidate footwear = com(piece(Slot.CALCADO, TENIS, BLACK, 4, 2), false, true, LocalDate.of(2026, 1, 1), 5);
         List<Candidate> p = new ArrayList<>(List.of(top, base, footwear));
 
-        // sem gosto nenhum: só a formalidade folgada (4 > 3) e a parada (única de cada posição)
+        // no taste at all: only the spare formality (4 > 3) and the idle piece (the only one in each position)
         SuggestedLook neutralOne = generate(p, day(3, false, Set.of(), false, false), Taste.empty(), Constraints.none())
                 .looks().get(0);
         assertEquals(LookGenerator.IDLE_POINTS + LookGenerator.SPARE_FORMALITY_POINTS, neutralOne.score());
 
-        // + cor positiva (branco com azul) = +3
+        // + positive color (white with blue) = +3
         SuggestedLook withColor = generate(p, day(3, false, Set.of(), false, false),
                 taste(color(WHITE, BLUE, Verdict.COMBINA), Map.of()), Constraints.none()).looks().get(0);
         assertEquals(neutralOne.score() + 3, withColor.score());
         assertTrue(withColor.reasons().stream().anyMatch(m -> m.contains("Branco com Azul")), "RN-23: mostra o motivo");
 
-        // + veredito positivo do par de peças = +3 (substitui a cor do mesmo par, RN-21)
+        // + positive verdict for the piece pair = +3 (replaces the color of the same pair, RN-21)
         SuggestedLook withVerdict = generate(p, day(3, false, Set.of(), false, false),
                 taste(color(WHITE, BLUE, Verdict.COMBINA), color(top.id(), base.id(), Verdict.COMBINA)),
                 Constraints.none()).looks().get(0);
@@ -240,7 +240,7 @@ class LookGeneratorTest {
         assertTrue(contains(r.looks().get(0), whiteTop), "branco com azul vem primeiro (RF-30)");
     }
 
-    // ---------- aprendizado (RN-22, RN-23) ----------
+    // ---------- learning (RN-22, RN-23) ----------
 
     static Taste weightedTaste(Map<Taste.Pair, Verdict> colors, java.util.Set<Taste.Pair> learnedOnes,
                                Map<Taste.Pair, Integer> weights) {
@@ -295,11 +295,11 @@ class LookGeneratorTest {
                 "o que ela marcou como gosto vence a contagem de recusa");
     }
 
-    // ---------- clima e terceira peça (RN-13 a RN-15, RN-24) ----------
+    // ---------- weather and third piece (RN-13 to RN-15, RN-24) ----------
 
     @Test
     void oppositeWeatherOccasionsOnlyGetLooksWithBridgingLayer() {
-        // escritório (frio) + faculdade (quente): base leve e, com a terceira peça, aguenta o frio (RN-14, RN-24)
+        // office (cold) + college (hot): light bottom that, with the third piece, stands the cold (RN-14, RN-24)
         Candidate light = piece(Slot.TOPO, BLUSA, WHITE, 3, 1);
         Candidate heavy = piece(Slot.TOPO, BLUSA, BLUE, 3, 5);
         Candidate base = piece(Slot.BASE, CALCA, NAVY, 3, 2);
@@ -366,7 +366,7 @@ class LookGeneratorTest {
         assertFalse(contains(r.looks().get(0), bag));
     }
 
-    // ---------- acessórios ----------
+    // ---------- accessories ----------
 
     static final Constraints WITH_ACCESSORIES = new Constraints(Set.of(), Set.of(), false, true);
     static final long BRINCO = 30;
@@ -424,7 +424,7 @@ class LookGeneratorTest {
         assertEquals(2, l.items().stream().filter(c -> c.slot() == Slot.ACESSORIO).count(), "1 fixado + 1 sugerido");
     }
 
-    // ---------- restrições (RF-24) ----------
+    // ---------- restrictions (RF-24) ----------
 
     @Test
     void pinningKeepsPieceInEveryLook() {
@@ -474,7 +474,7 @@ class LookGeneratorTest {
         assertTrue(r.looks().get(0).withLayer());
     }
 
-    // ---------- geração ----------
+    // ---------- generation ----------
 
     @Test
     void warnsWhenNoFootwearIsAvailable() {

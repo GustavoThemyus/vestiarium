@@ -3,8 +3,8 @@ package io.github.gustavothemyus.vestiarium.suggestion;
 import java.util.Set;
 
 /**
- * O que o dia exige, já somando todas as ocasiões escolhidas (RN-24): a maior formalidade mínima, a união das
- * categorias proibidas, calçado fechado se qualquer uma pedir, e frio/quente se houver ambientes assim.
+ * What the day requires, already adding up every chosen occasion (RN-24): the highest minimum formality, the
+ * union of banned categories, closed footwear if any asks for it, and cold/hot if there are such places.
  */
 public record Requirements(int minimumFormality, boolean closedFootwear, Set<Long> bannedCategories,
                          boolean cold, boolean hot) {

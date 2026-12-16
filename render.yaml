@@ -1,4 +1,4 @@
-# Blueprint do Render: cria a API a partir deste repositorio. Os segredos sao preenchidos no painel.
+# Render blueprint: creates the API from this repository. Secrets are filled in on the dashboard.
 services:
   - type: web
     name: vestiarium-api

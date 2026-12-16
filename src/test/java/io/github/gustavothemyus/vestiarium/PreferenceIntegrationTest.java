@@ -23,7 +23,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Fase 4: preferências de cor (RF-32, RF-34) e aprendizado por contagem (RN-21, RN-22, RN-23). */
+/** Phase 4: color preferences (RF-32, RF-34) and learning by counting (RN-21, RN-22, RN-23). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -69,7 +69,7 @@ class PreferenceIntegrationTest {
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
-    /** Look de três peças; devolve o id do look e dos pecas. */
+    /** Look with three pieces; returns the id of the look and of the pieces. */
     private long[] look(String token, String topColor, String bottomColor, String footwearColor) throws Exception {
         long t = piece(token, "Blusa", topColor);
         long b = piece(token, "Calça", bottomColor);
@@ -96,7 +96,7 @@ class PreferenceIntegrationTest {
         return ((List<?>) JsonPath.read(body, filter)).size();
     }
 
-    // ---------- testes ----------
+    // ---------- tests ----------
 
     @Test
     void newAccountShowsThreeManualPairs() throws Exception {
@@ -111,7 +111,7 @@ class PreferenceIntegrationTest {
     @Test
     void afterThreeUsesLookPairsBecomeVisibleDeletableLearnedPreference() throws Exception {
         String token = register();
-        long[] l = look(token, "Rosa", "Verde", "Branco"); // nenhum par destes está no seed
+        long[] l = look(token, "Rosa", "Verde", "Branco"); // none of these pairs is in the seed
 
         use(token, l[0]);
         String one = preferences(token);
@@ -126,7 +126,7 @@ class PreferenceIntegrationTest {
         assertEquals(3, howMany(three, "$.preferences[?(@.origin=='APRENDIDA' && @.verdict=='COMBINA' && @.weight==3)]"));
         assertEquals(0, howMany(three, "$.underObservation"), "virou preferência: sai da observação");
 
-        // apagar uma aprendida zera a contagem: ela não volta sozinha no uso seguinte
+        // deleting a learned one resets the count: it does not come back by itself on the next use
         List<Number> learnedOnes = JsonPath.read(three, "$.preferences[?(@.origin=='APRENDIDA')].id");
         long deleted = learnedOnes.get(0).longValue();
         mvc.perform(delete("/preferences/colors/" + deleted).header("Authorization", "Bearer " + token))
@@ -141,7 +141,7 @@ class PreferenceIntegrationTest {
     @Test
     void manualPreferenceIsNeverChangedByLearning() throws Exception {
         String token = register();
-        long[] l = look(token, "Branco", "Azul", "Preto"); // branco com azul já é COMBINA manual no seed
+        long[] l = look(token, "Branco", "Azul", "Preto"); // white with blue is already a manual COMBINA in the seed
 
         use(token, l[0]);
         release(token, l[0]);
@@ -168,7 +168,7 @@ class PreferenceIntegrationTest {
                 .getResponse().getContentAsString();
         long id = ((Number) JsonPath.read(created, "$.id")).longValue();
 
-        // mesma dupla na ordem inversa troca o veredito em vez de duplicar
+        // the same pair in reverse order replaces the verdict instead of duplicating
         upload(token, "/preferences/colors",
                 "{\"colorAId\":" + green + ",\"colorBId\":" + pink + ",\"verdict\":\"COMBINA\"}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(id))

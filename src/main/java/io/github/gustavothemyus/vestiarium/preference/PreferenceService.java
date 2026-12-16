@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** RF-32 (marcar gosta ou não gosta entre duas cores) e RF-34 (ver e apagar, inclusive as aprendidas). */
+/** RF-32 (mark like or dislike between two colors) and RF-34 (see and delete, including the learned ones). */
 @Service
 public class PreferenceService {
 
@@ -45,7 +45,7 @@ public class PreferenceService {
         return new PreferencesResponse.Preference(l.id(), l.colorAId(), l.colorBId(), l.verdict(), l.weight(), l.origin());
     }
 
-    /** Apagar uma aprendida zera a contagem do par, para ela não voltar sozinha no próximo uso. */
+    /** Deleting a learned one resets the pair's count, so it does not come back on the next use. */
     @Transactional
     public void removeItem(Long userId, Long id) {
         var l = repo.find(userId, id).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND,

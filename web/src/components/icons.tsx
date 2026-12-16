@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-/** Icones de linha, tracado uniforme. Sem emoji: o visual fica sobrio e igual em todo aparelho. */
+/** Line icons, uniform stroke. No emoji: the look stays sober and the same on every device. */
 type P = SVGProps<SVGSVGElement>;
 
 function Bottom({ children, ...p }: P) {

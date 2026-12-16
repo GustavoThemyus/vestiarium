@@ -19,7 +19,7 @@ export const SLOT_LABEL: Record<Slot, string> = {
   ACESSORIO: "Acessório",
 };
 
-/** As cinco rotas de catalogo editaveis (valores sao dela; as rotas sao fixas). */
+/** The five editable catalog routes (the values are the user's; the routes are fixed). */
 export type CatalogRoute = "categories" | "colors" | "patterns" | "fabrics" | "sleeve-lengths";
 
 export interface CatalogItem {
@@ -124,7 +124,7 @@ export interface Page<T> {
   totalPages: number;
 }
 
-/** Filtros da grade (RF-14). Todos opcionais e acumulaveis. */
+/** Grid filters (RF-14). All optional and cumulative. */
 export interface PieceFilters {
   category?: number;
   slot?: Slot;
@@ -140,9 +140,9 @@ export interface PieceFilters {
   search?: string;
 }
 
-// ---------- Fase 2: looks, agenda, vereditos, estatisticas ----------
+// ---------- Phase 2: looks, schedule, verdicts, stats ----------
 
-/** Dados minimos da peca para desenhar um look. */
+/** Minimal piece data to draw a look. */
 export interface PieceSummary {
   id: number;
   name: string | null;
@@ -203,7 +203,7 @@ export interface Stats {
   items: StatsItem[];
 }
 
-// ---------- Fase 3: sugestao por regras ----------
+// ---------- Phase 3: rule-based suggestion ----------
 
 export interface SuggestionBody {
   occasionIds: number[];
@@ -229,7 +229,7 @@ export interface ProposedLook {
 export interface Suggestion {
   looks: ProposedLook[];
   notices: string[];
-  /** Explica o efeito da previsão do dia; nulo quando ela não foi enviada. */
+  /** Explains the effect of the day's forecast; null when it was not sent. */
   weather: string | null;
 }
 
@@ -244,7 +244,7 @@ export interface ColorPreference {
   origin: PreferenceOrigin;
 }
 
-/** Par de cores que o app está contando, mas que ainda não virou preferência. */
+/** Color pair the app is counting, but that has not become a preference yet. */
 export interface ColorObservation {
   colorAId: number;
   colorBId: number;
@@ -267,7 +267,7 @@ export interface Account {
   name: string;
   email: string;
   photoUrl: string | null;
-  /** falso = conta criada pelo Google que ainda não definiu uma senha */
+  /** false = account created through Google that has not set a password yet */
   hasPassword: boolean;
   google: boolean;
 }

@@ -1,11 +1,13 @@
 package io.github.gustavothemyus.vestiarium.photo;
 
-/** Onde as fotos das pecas ficam guardadas. Padrao: tabela peca_foto no Postgres; opcional: Supabase Storage. */
+/** Where the piece photos are stored. Default: the peca_foto table in Postgres; optional: Supabase Storage. */
 public interface PhotoStorage {
 
-    /** Grava a imagem do usuario e devolve a URL publica dela (com id aleatorio, nao adivinhavel). */
+    /** Saves the user's image and returns its public URL (with a random, unguessable id). */
     String upload(Long userId, byte[] bytes, String contentType);
 
-    /** Apaga a imagem a partir da URL devolvida por {@link #enviar}. Falhar aqui nao pode derrubar o pedido. */
+    /**
+     * Deletes the image from the URL returned by {@link #upload}. A failure here must not break the request.
+     */
     void removeItem(String url);
 }

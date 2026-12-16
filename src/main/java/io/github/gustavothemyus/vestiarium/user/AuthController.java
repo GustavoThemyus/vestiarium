@@ -31,7 +31,7 @@ public class AuthController {
         return service.signInWithGoogle(req.credential());
     }
 
-    /** O front pergunta aqui se o login com Google existe e qual e o ID do cliente (publico). */
+    /** The front end asks here whether Google sign-in exists and what the (public) client ID is. */
     @GetMapping("/google/config")
     public GoogleConfigResponse googleConfig() {
         return service.googleConfigValue();

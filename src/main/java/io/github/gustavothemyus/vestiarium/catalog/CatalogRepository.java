@@ -9,8 +9,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * Acesso por JDBC aos cinco catalogos. Nome de tabela vem de {@link TipoCatalogo} (lista fechada),
- * valores vao sempre como parametro. Toda consulta filtra por usuario (RNF-06).
+ * JDBC access to the five catalogs. The table name comes from {@link CatalogType} (closed list), values are
+ * always passed as parameters. Every query filters by user (RNF-06).
  */
 @Repository
 public class CatalogRepository {
@@ -56,7 +56,7 @@ public class CatalogRepository {
         return stmt.param("u", userId).param("nome", r.name().trim()).query(Long.class).single();
     }
 
-    /** Devolve quantas linhas mudaram (0 = nao existe para este usuario). */
+    /** Returns how many rows changed (0 = does not exist for this user). */
     public int update(CatalogType type, Long userId, Long id, CatalogRequest r) {
         var stmt = switch (type) {
             case CATEGORY -> jdbc.sql("UPDATE categoria SET nome = :nome, slot_padrao = :slot, calcado_aberto = :aberto "
@@ -79,7 +79,7 @@ public class CatalogRepository {
                 .param("a", active).param("u", userId).param("id", id).update();
     }
 
-    /** Existe para o usuario e (se exigirAtivo) esta ativo. */
+    /** Exists for the user and (if requireActive) is active. */
     public boolean exists(CatalogType type, Long userId, Long id, boolean requireActive) {
         return jdbc.sql("SELECT count(*) FROM " + type.table() + " WHERE usuario_id = :u AND id = :id"
                         + (requireActive ? " AND ativo" : ""))
@@ -99,7 +99,7 @@ public class CatalogRepository {
         };
     }
 
-    /** Quantas pecas usam o valor. Zero = pode apagar. */
+    /** How many pieces use the value. Zero = it can be deleted. */
     public long countPiecesUsing(CatalogType type, Long userId, Long id) {
         String condition = switch (type) {
             case CATEGORY -> "categoria_id = :id";
@@ -112,7 +112,7 @@ public class CatalogRepository {
                 .param("u", userId).param("id", id).query(Long.class).single();
     }
 
-    /** Apaga o valor e o que so existe por causa dele (proibicoes de ocasiao, gostos de cor). */
+    /** Deletes the value and whatever only exists because of it (occasion bans, color tastes). */
     public int remove(CatalogType type, Long userId, Long id) {
         if (type == CatalogType.CATEGORY) {
             jdbc.sql("DELETE FROM ocasiao_categoria_proibida WHERE categoria_id = :id").param("id", id).update();

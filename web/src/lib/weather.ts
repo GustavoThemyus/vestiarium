@@ -1,7 +1,7 @@
 /**
- * RF-25 (opcional): previsão do dia pelo Open-Meteo (gratuito, sem chave), consultada direto do navegador.
- * Só roda quando ela liga "Considerar o clima". A posição é arredondada para ~11 km antes de sair do aparelho,
- * e nada disso passa pelo nosso servidor: ele só recebe a máxima e a mínima.
+ * RF-25 (optional): the day's forecast from Open-Meteo (free, no key), fetched straight from the browser. Only
+ * runs when "Considerar o clima" is on. The position is rounded to about 11 km before leaving the device, and
+ * none of it goes through our server: it only receives the high and the low.
  */
 export interface Forecast {
   maxTemp: number;

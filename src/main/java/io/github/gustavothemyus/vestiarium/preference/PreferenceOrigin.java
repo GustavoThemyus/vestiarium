@@ -1,6 +1,6 @@
 package io.github.gustavothemyus.vestiarium.preference;
 
-/** Enum fixo: diz se a preferencia foi marcada por ela ou aprendida pelo uso. */
+/** Fixed enum: says whether the preference was marked by the user or learned from use. */
 public enum PreferenceOrigin {
     MANUAL, APRENDIDA
 }

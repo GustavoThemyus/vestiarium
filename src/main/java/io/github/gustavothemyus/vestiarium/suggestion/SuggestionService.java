@@ -21,14 +21,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Junta o que está no banco (peças disponíveis, ocasiões, gosto) e entrega ao motor de regras. */
+/** Gathers what is in the database (available pieces, occasions, taste) and hands it to the rules engine. */
 @Service
 public class SuggestionService {
 
-    /** Estampa "Lisa" ou "Mesclada" é tecido sem desenho: não conta como estampada (RN-17). */
+    /**
+     * A "Lisa" (solid) or "Mesclada" (heathered) pattern is fabric without a design: it does not count as
+     * patterned (RN-17).
+     */
     private static final Set<String> PLAIN = Set.of("lisa", "mesclada");
 
-    /** Acima disto o dia é quente; abaixo disto, frio (RF-25). Entre os dois o clima não pesa. */
+    /** Above this the day is hot; below this, cold (RF-25). In between, the weather does not count. */
     static final double HOT_TEMPERATURE = 28.0;
     static final double COLD_TEMPERATURE = 15.0;
 
@@ -75,7 +78,10 @@ public class SuggestionService {
         return new SuggestionResponse(looks, r.notices(), weather);
     }
 
-    /** RF-25: calor pede base leve, frio pede peças quentes. Soma ao que as ocasiões já exigem. */
+    /**
+     * RF-25: heat asks for a light bottom, cold asks for warm pieces. Adds to what the occasions already
+     * require.
+     */
     private Requirements withWeather(Requirements e, SuggestionRequest req) {
         boolean hot = req.maxTemperatureC() != null && req.maxTemperatureC() >= HOT_TEMPERATURE;
         boolean cold = req.minTemperatureC() != null && req.minTemperatureC() <= COLD_TEMPERATURE;
@@ -99,7 +105,10 @@ public class SuggestionService {
         return parts.isEmpty() ? "Clima ameno: sem exigência extra" : "Clima do dia, " + String.join("; ", parts);
     }
 
-    /** RN-24: o dia com várias ocasiões soma as exigências de todas, então o look atende todas ao mesmo tempo. */
+    /**
+     * RN-24: a day with several occasions adds up all their requirements, so the look satisfies all of them at
+     * once.
+     */
     private Requirements requirementsOf(Long userId, Set<Long> ids) {
         int formality = 1;
         boolean closed = false;
@@ -141,7 +150,7 @@ public class SuggestionService {
         String colorName = p.primaryColorId() == null ? null : colors.get(p.primaryColorId());
         String base = p.name() != null && !p.name().isBlank() ? p.name()
                 : (p.category() != null ? p.category() : "Peça");
-        // "Blusa (branco)": evita errar a concordância de gênero ("blusa branco")
+        // "Blusa (branco)": avoids getting Portuguese gender agreement wrong ("blusa branco")
         String label = p.name() != null && !p.name().isBlank() || colorName == null ? base
                 : base + " (" + colorName.toLowerCase() + ")";
         boolean patterned = p.pattern() != null && !PLAIN.contains(withoutAccents(p.pattern()));

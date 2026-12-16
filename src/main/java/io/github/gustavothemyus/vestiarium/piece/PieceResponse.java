@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Catalogos saem como id; o front resolve o nome pelos catalogos que ja tem em cache. */
+/** Catalogs go out as ids; the front end resolves names from the catalogs it has cached. */
 public record PieceResponse(Long id, String name, Slot slot, Long categoryId, Integer formality,
                            Integer thermalBand, Long primaryColorId, Long secondaryColorId, Long patternId,
                            Long fabricId, Long sleeveLengthId, String pieceLength, String brand,

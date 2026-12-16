@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api } from "@/lib/api";
 
-/** O pedaço da biblioteca do Google (Google Identity Services) que o app usa. */
+/** The part of Google's library (Google Identity Services) the app uses. */
 interface GoogleId {
   initialize: (cfg: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string }) => void;
   renderButton: (el: HTMLElement, options: Record<string, unknown>) => void;
@@ -26,7 +26,7 @@ function loadLibrary(): Promise<void> {
     s.async = true;
     s.onload = () => ok();
     s.onerror = () => {
-      isLoading = null; // tenta de novo na próxima vez
+      isLoading = null; // try again next time
       failure(new Error("Não consegui carregar o login do Google"));
     };
     document.head.appendChild(s);
@@ -35,8 +35,8 @@ function loadLibrary(): Promise<void> {
 }
 
 /**
- * Botão "Continuar com Google". Só aparece se o servidor tiver o ID do cliente configurado e se a biblioteca
- * do Google carregar; senão some em silêncio e o login por e-mail e senha continua valendo.
+ * "Continue with Google" button. Only shows if the server has the client ID configured and Google's library
+ * loads; otherwise it disappears silently and e-mail and password sign-in still works.
  */
 export function GoogleButton({ onReceive }: { onReceive: (credential: string) => void }) {
   const config = useQuery({

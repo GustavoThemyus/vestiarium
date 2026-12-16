@@ -3,27 +3,43 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 /**
- * Contas que entraram neste aparelho. Ficam só no localStorage deste navegador (como o token já ficava):
- * a lista alimenta a tela "Escolha uma conta" e guarda o token de cada uma para entrar com um toque.
+ * Accounts that signed in on this device. They live only in this browser's localStorage (as the token already
+ * did): the list feeds the account picker and keeps each one's token to get in with one tap.
  */
 export interface SavedAccount {
   id: number;
   name: string;
   email: string;
   photoUrl: string | null;
-  /** null = a pessoa saiu da conta: precisa digitar a senha de novo. */
+  /** null = the person signed out: the password is needed again. */
   token: string | null;
 }
 
 const ACCOUNTS_KEY = "vestiarium.contas";
 const ACTIVITY_KEY = "vestiarium.atividade";
-/** Depois de tanto tempo sem usar, ao voltar para o app aparece a escolha de conta. */
+/** After this long without use, coming back to the app shows the account picker. */
 export const AWAY_MS = 20 * 60 * 1000;
+
+/** Accounts saved before the English rename use `nome` and `fotoUrl`; they are still read. */
+type StoredAccount = SavedAccount & { nome?: string; fotoUrl?: string | null };
+
+function parseAccounts(raw: string): SavedAccount[] {
+  try {
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return (list as StoredAccount[]).map(({ nome, fotoUrl, ...account }) => ({
+      ...account,
+      name: account.name ?? nome ?? "",
+      photoUrl: account.photoUrl ?? fotoUrl ?? null,
+    }));
+  } catch {
+    return [];
+  }
+}
 
 export function readAccounts(): SavedAccount[] {
   try {
-    const list = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) ?? "[]");
-    return Array.isArray(list) ? list : [];
+    return parseAccounts(localStorage.getItem(ACCOUNTS_KEY) ?? "[]");
   } catch {
     return [];
   }
@@ -45,31 +61,23 @@ function subscribe(notice: () => void) {
   };
 }
 
-/** A lista de contas do aparelho, sempre atual. null = ainda nao hidratou no navegador. */
+/** The device's account list, always current. null = not hydrated in the browser yet. */
 export function useSavedAccounts(): SavedAccount[] | null {
   const raw = useSyncExternalStore(
     subscribe,
     () => localStorage.getItem(ACCOUNTS_KEY) ?? "[]",
     () => null,
   );
-  return useMemo(() => {
-    if (raw === null) return null;
-    try {
-      const list = JSON.parse(raw);
-      return Array.isArray(list) ? (list as SavedAccount[]) : [];
-    } catch {
-      return [];
-    }
-  }, [raw]);
+  return useMemo(() => (raw === null ? null : parseAccounts(raw)), [raw]);
 }
 
 export function registerAccount(values: Omit<SavedAccount, "token">, token: string) {
   const rest = readAccounts().filter((c) => c.id !== values.id);
-  // a conta ativa vai para o topo; as outras mantem a ordem
+  // the active account goes to the top; the others keep their order
   save([{ ...values, token }, ...rest]);
 }
 
-/** Sair da conta: ela continua na lista, mas sem o token. */
+/** Sign out: the account stays in the list, but without the token. */
 export function signOut(id: number) {
   save(readAccounts().map((c) => (c.id === id ? { ...c, token: null } : c)));
 }
@@ -82,7 +90,7 @@ export function hasAccounts(): boolean {
   return readAccounts().length > 0;
 }
 
-/** O token e um JWT: o vencimento (`exp`, em segundos) fica no meio. Vale se faltar mais de 1 minuto. */
+/** The token is a JWT: the expiry (`exp`, in seconds) is in the middle. Valid if more than 1 minute remains. */
 export function isTokenValid(token: string | null): boolean {
   if (!token) return false;
   try {
@@ -97,13 +105,13 @@ export function markActivity() {
   localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
 }
 
-/** Há quanto tempo (ms) o app não é usado; null se nunca foi medido. */
+/** How long (ms) the app has been unused; null if never measured. */
 export function idleDuration(): number | null {
   const v = Number(localStorage.getItem(ACTIVITY_KEY));
   return v > 0 ? Date.now() - v : null;
 }
 
-/** Só aceita caminho interno, para o `voltar` da URL não virar redirecionamento para outro site. */
+/** Only accepts internal paths, so the URL's `back` cannot become a redirect to another site. */
 export function safePath(value: string | null, standard = "/pieces"): string {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : standard;
 }

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Servidor HTTP falso no lugar do Supabase: confere caminho, chave e tipo enviados. */
+/** Fake HTTP server in place of Supabase: checks the path, key and type sent. */
 class SupabasePhotoStorageTest {
 
     private HttpServer server;
@@ -76,6 +76,6 @@ class SupabasePhotoStorageTest {
 
         var e = assertThrows(BusinessException.class, () -> storage.upload(7L, new byte[]{1}, "image/jpeg"));
         assertEquals("PHOTO_FAILED", e.getCode());
-        storage.removeItem(base + "/storage/v1/object/public/pecas/7/a.jpg"); // nao lanca
+        storage.removeItem(base + "/storage/v1/object/public/pecas/7/a.jpg"); // does not throw
     }
 }

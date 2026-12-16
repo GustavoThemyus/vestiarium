@@ -14,8 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Lista inicial de cada conta nova (risco 10: ela nunca comeca do zero). Os catalogos tem usuario_id,
- * entao o seed roda no registro e nao em migration. Ela renomeia, desativa e amplia tudo depois.
+ * Starting list of every new account (risk 10: the user never starts from zero). Catalogs have a usuario_id, so
+ * the seed runs on registration and not in a migration. Everything can be renamed, disabled and extended later.
  */
 @Service
 public class InitialSeedService {
@@ -35,7 +35,7 @@ public class InitialSeedService {
             new ColorSeed("Amarelo", "#F6C90E", false), new ColorSeed("Laranja", "#F28C28", false),
             new ColorSeed("Marrom", "#6F4E37", false), new ColorSeed("Roxo", "#7B4FA8", false));
 
-    /** Calçados do seed que são abertos (RN-10); ela marca os dela na tela de categorias. */
+    /** Seeded footwear that is open (RN-10); the user marks their own on the categories screen. */
     private static final java.util.Set<String> OPEN_FOOTWEAR = java.util.Set.of("Sandália");
 
     private static final Map<String, Slot> CATEGORIES = new LinkedHashMap<>();
@@ -100,7 +100,7 @@ public class InitialSeedService {
                     new CatalogRequest(SLEEVES.get(i), null, null, null, i + 1, null));
         }
 
-        // RN-10: escritorio exige formalidade 3, proibe camiseta e exige calcado fechado.
+        // RN-10: the office requires formality 3, bans T-shirts and requires closed footwear.
         Long office = occasions.insert(userId, new OccasionRequest("Escritório", 3, true, ThermalEnvironment.FRIO, null));
         occasions.replaceBanned(office, List.of(category.get("Camiseta")));
         occasions.insert(userId, new OccasionRequest("Faculdade", 2, false, ThermalEnvironment.QUENTE, null));
@@ -108,7 +108,7 @@ public class InitialSeedService {
         occasions.insert(userId, new OccasionRequest("Passeio", 2, false, ThermalEnvironment.NEUTRO, null));
         occasions.insert(userId, new OccasionRequest("Casa", 1, false, ThermalEnvironment.NEUTRO, null));
 
-        // Gosto da Fernanda, marcado por ela (origem MANUAL, RN-21).
+        // Fernanda's taste, marked by her (origin MANUAL, RN-21).
         pair(userId, color, "Branco", "Azul", Verdict.COMBINA);
         pair(userId, color, "Vinho", "Azul-marinho", Verdict.COMBINA);
         pair(userId, color, "Preto", "Vermelho", Verdict.NAO_COMBINA);

@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-/** Rotas: /catalogos/{categorias|cores|estampas|tecidos|comprimentos-manga}. Nao existe DELETE (RN-25). */
+/** Routes: /catalogs/{categories|colors|patterns|fabrics|sleeve-lengths}. There is no DELETE (RN-25). */
 @RestController
 @RequestMapping("/catalogs/{route}")
 public class CatalogController {

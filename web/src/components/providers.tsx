@@ -25,14 +25,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 30_000,
-            // erro de regra (4xx) nao melhora tentando de novo
+            // a rule error (4xx) does not get better by retrying
             retry: (n, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && n < 2,
           },
         },
       }),
   );
 
-  // Reaplica a aparência guardada: ícone nos links do <head> e, no tema "sistema", segue o aparelho.
+  // Reapplies the saved appearance: icon on the <head> links and, on the "system" theme, follows the device.
   useEffect(() => {
     applyIcon(readIcon());
     applyTheme(readTheme());

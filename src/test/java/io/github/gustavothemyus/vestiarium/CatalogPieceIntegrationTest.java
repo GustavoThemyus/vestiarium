@@ -74,7 +74,7 @@ class CatalogPieceIntegrationTest {
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
-    // ---------- testes ----------
+    // ---------- tests ----------
 
     @Test
     void newAccountHasColorsPatternsAndNotApplicableSleeve() throws Exception {
@@ -91,7 +91,7 @@ class CatalogPieceIntegrationTest {
         query(token, "/catalogs/fabrics")
                 .andExpect(jsonPath("$[?(@.name=='Couro legítimo')]").isNotEmpty())
                 .andExpect(jsonPath("$[?(@.name=='Couro sintético')]").isNotEmpty());
-        // "Não se enquadra" fica depois de "Longa" (a lista de manga segue a ordem dela)
+        // "Não se enquadra" goes after "Longa" (the sleeve list follows its own order)
         query(token, "/catalogs/sleeve-lengths")
                 .andExpect(jsonPath("$[0].name").value("Sem manga"))
                 .andExpect(jsonPath("$[4].name").value("Não se enquadra"))
@@ -103,7 +103,7 @@ class CatalogPieceIntegrationTest {
         String token = register();
         long pants = idOf(token, "categories", "Calça");
 
-        // mesmo que o app mande vesteSozinha=false junto, "nao se aplica" prevalece
+        // even if the app sends wornAlone=false along, "not applicable" wins
         long id = createPiece(token, "{\"categoryId\":" + pants + ",\"aloneNotApplicable\":true,\"wornAlone\":false}");
         query(token, "/pieces/" + id)
                 .andExpect(jsonPath("$.aloneNotApplicable").value(true))
@@ -212,7 +212,7 @@ class CatalogPieceIntegrationTest {
                 .andExpect(status().isNotFound());
         mvc.perform(delete("/pieces/" + ownPiece).header("Authorization", "Bearer " + otherToken))
                 .andExpect(status().isNotFound());
-        // categoria de outra conta nao pode ser usada
+        // a category from another account cannot be used
         upload("POST", otherToken, "/pieces", "{\"categoryId\":" + blouse + "}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("CATALOG_INVALID"))
@@ -233,10 +233,10 @@ class CatalogPieceIntegrationTest {
         query(token, "/catalogs/colors").andExpect(jsonPath("$.length()").value(18));
         query(token, "/catalogs/colors?includeInactiveOnes=true").andExpect(jsonPath("$.length()").value(19));
         query(token, "/pieces/" + oldOne).andExpect(jsonPath("$.primaryColorId").value((int) blue));
-        // editar a peca antiga mantendo o valor desativado e permitido
+        // editing the old piece while keeping the disabled value is allowed
         upload("PUT", token, "/pieces/" + oldOne, "{\"name\":\"Blusa\",\"categoryId\":" + blouse
                 + ",\"primaryColorId\":" + blue + "}").andExpect(status().isOk());
-        // peca nova nao pode escolher valor desativado
+        // a new piece cannot pick a disabled value
         upload("POST", token, "/pieces", "{\"categoryId\":" + blouse + ",\"primaryColorId\":" + blue + "}")
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("primaryColorId"));
     }
@@ -262,7 +262,7 @@ class CatalogPieceIntegrationTest {
         upload("POST", token, "/catalogs/categories", "{\"name\":\"Kimono\",\"defaultSlot\":\"TERCEIRA_PECA\"}")
                 .andExpect(status().isCreated());
         query(token, "/catalogs/inexistente").andExpect(status().isNotFound());
-        // apagar de verdade passou a valer (sem peca usando); o que ja esta em uso fica no teste de exclusao
+        // real deletion is allowed now (no piece using it); what is in use is covered by the deletion test
         mvc.perform(delete("/catalogs/fabrics/" + id).header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
     }
@@ -285,7 +285,7 @@ class CatalogPieceIntegrationTest {
                 .andExpect(jsonPath("$.available").value(false))
                 .andExpect(jsonPath("$.timesUsed").value(1))
                 .andExpect(jsonPath("$.lastUse").exists());
-        // repetir "usada" nao conta de novo
+        // repeating "used" does not count again
         upload("PATCH", token, "/pieces/" + id + "/availability", "{\"available\":false}")
                 .andExpect(jsonPath("$.timesUsed").value(1));
         upload("PATCH", token, "/pieces/" + id + "/availability", "{\"available\":true}")

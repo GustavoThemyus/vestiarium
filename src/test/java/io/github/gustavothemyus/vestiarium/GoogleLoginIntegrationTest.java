@@ -29,7 +29,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Login com Google com o verificador do token trocado por um falso (a conferencia real tem teste proprio). */
+/** Google sign-in with the token verifier replaced by a fake (the real check has its own test). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -84,11 +84,11 @@ class GoogleLoginIntegrationTest {
         mvc.perform(get("/account").header("Authorization", "Bearer " + t1)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Fernanda Google")).andExpect(jsonPath("$.email").value(email))
                 .andExpect(jsonPath("$.hasPassword").value(false)).andExpect(jsonPath("$.google").value(true));
-        // o seed de catalogos roda como no cadastro normal
+        // the catalog seed runs as in a normal registration
         mvc.perform(get("/catalogs/categories").header("Authorization", "Bearer " + t1))
                 .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThan(5)));
 
-        // a senha sorteada ninguem conhece: entrar por e-mail e senha so depois de definir uma
+        // nobody knows the random password: signing in with e-mail and password only after setting one
         mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"password\":\"qualquer-coisa\"}")).andExpect(status().isUnauthorized());
         mvc.perform(put("/account/password").header("Authorization", "Bearer " + t1).contentType(MediaType.APPLICATION_JSON)
@@ -96,7 +96,7 @@ class GoogleLoginIntegrationTest {
         mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"password\":\"minha-senha-1\"}")).andExpect(status().isOk());
         mvc.perform(get("/account").header("Authorization", "Bearer " + t1)).andExpect(jsonPath("$.hasPassword").value(true));
-        // agora que ha senha, trocar exige a atual
+        // now that there is a password, changing it requires the current one
         mvc.perform(put("/account/password").header("Authorization", "Bearer " + t1).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"newPassword\":\"outra-senha-22\"}")).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("CURRENT_PASSWORD_WRONG"));
@@ -124,7 +124,7 @@ class GoogleLoginIntegrationTest {
         googleSays("sub-" + UUID.randomUUID(), email, true, "Bia do Google");
         String t = token(signIn("x").andExpect(status().isOk()));
         assertEquals(1, users(email));
-        // e a mesma conta: mantem a peca, o nome e a senha antiga
+        // it is the same account: it keeps the piece, the name and the old password
         mvc.perform(get("/pieces").header("Authorization", "Bearer " + t)).andExpect(jsonPath("$.total").value(1));
         mvc.perform(get("/account").header("Authorization", "Bearer " + t)).andExpect(jsonPath("$.name").value("Bia"))
                 .andExpect(jsonPath("$.hasPassword").value(true)).andExpect(jsonPath("$.google").value(true));

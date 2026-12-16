@@ -16,7 +16,7 @@ function Grid() {
   const params = useSearchParams();
   const filter = filterFromUrl(params);
   const [open, setAberto] = useState(false);
-  // a folha recomeca do filtro da URL cada vez que abre
+  // the sheet restarts from the URL filter every time it opens
   const [version, setVersion] = useState(0);
 
   const pieces = usePieces(filter);
@@ -31,7 +31,7 @@ function Grid() {
   const name = (list: { id: number; name: string }[] | undefined, id: number) =>
     list?.find((x) => x.id === id)?.name ?? "?";
 
-  // Filtros ativos como chips removiveis um a um (RF-15).
+  // Active filters as chips removable one by one (RF-15).
   const activeOnes: { key: string; label: string; removeItem: () => void }[] = [];
   const remove = (partial: Partial<PieceFilters>) => () => apply({ ...filter, ...partial });
   if (filter.category) activeOnes.push({ key: "cat", label: name(categories.data, filter.category), removeItem: remove({ category: undefined }) });

@@ -2,6 +2,6 @@ package io.github.gustavothemyus.vestiarium.suggestion;
 
 import java.util.List;
 
-/** Até 5 looks ordenados e, quando faltam, os motivos de não haver mais. */
+/** Up to 5 sorted looks and, when there are fewer, the reasons why. */
 public record Result(List<SuggestedLook> looks, List<String> notices) {
 }

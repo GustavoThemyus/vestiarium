@@ -13,7 +13,7 @@ const TABS = [
 
 export function BottomBar() {
   const path = usePathname();
-  // As telas de catalogo e ocasiao pertencem a aba "Mais".
+  // The catalog and occasion screens belong to the "More" tab.
   const activeTab = ["/catalogs", "/occasions", "/stats", "/preferences", "/appearance"].some((p) => path.startsWith(p))
     ? "/more"
     : path.startsWith("/looks")
@@ -27,7 +27,7 @@ export function BottomBar() {
       className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 mx-auto max-w-md rounded-full border border-ink/10 bg-card shadow-[0_4px_16px_rgb(0_0_0/0.08)]"
     >
       <ul className="relative flex p-1.5">
-        {/* o destaque é um só e desliza até a aba escolhida */}
+        {/* there is a single highlight and it slides to the chosen tab */}
         {position >= 0 && (
           <li
             aria-hidden

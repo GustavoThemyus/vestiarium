@@ -80,7 +80,7 @@ public class OccasionRepository {
                 .param("u", userId).param("id", id).update();
     }
 
-    /** Chamar so depois de confirmar que a ocasiao e do usuario. */
+    /** Call only after confirming that the occasion belongs to the user. */
     public void replaceBanned(Long occasionId, List<Long> categoryIds) {
         jdbc.sql("DELETE FROM ocasiao_categoria_proibida WHERE ocasiao_id = :o").param("o", occasionId).update();
         for (Long c : categoryIds) {

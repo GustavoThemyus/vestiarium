@@ -1,4 +1,4 @@
-/** Datas da agenda trafegam como "yyyy-MM-dd" (o servidor usa o fuso de Sao Paulo). */
+/** Schedule dates travel as "yyyy-MM-dd" (the server uses the São Paulo time zone). */
 export function toIso(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
@@ -23,7 +23,7 @@ export function tomorrowIso(): string {
   return plusDaysIso(1);
 }
 
-/** A agenda vai até 30 dias à frente (hoje + 29). */
+/** The schedule goes up to 30 days ahead (today + 29). */
 export const LAST_SCHEDULE_DAY = 29;
 
 export function dayLabel(iso: string): { main: string; secondary: string } {

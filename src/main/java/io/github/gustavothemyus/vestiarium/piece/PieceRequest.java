@@ -7,8 +7,8 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * Cadastro rapido (RF-09): categoria basta; o slot cai no slot padrao da categoria e o resto entra depois.
- * No PUT os campos substituem os atuais.
+ * Quick registration (RF-09): the category is enough; the slot falls back to the category's default and the rest
+ * comes later. On PUT the fields replace the current ones.
  */
 public record PieceRequest(
         @Size(max = 120, message = "Nome com no máximo 120 caracteres") String name,

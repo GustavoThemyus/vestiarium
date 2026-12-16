@@ -1,6 +1,6 @@
 import type { PieceFilters, Slot } from "./types";
 
-/** Os filtros vivem na URL: ao refinar, os anteriores continuam la (RF-15), e o botao voltar funciona. */
+/** Filters live in the URL: when refining, the previous ones stay (RF-15), and the back button works. */
 export function filterFromUrl(p: URLSearchParams): PieceFilters {
   const num = (k: string) => {
     const v = p.get(k);

@@ -6,7 +6,7 @@ import { TrashIcon } from "@/components/icons";
 import { useCatalog, useMarkPreference, usePreferences, useRemovePreference } from "@/lib/queries";
 import type { CatalogItem, ColorPreference, Verdict } from "@/lib/types";
 
-/** Quantas confirmações o app espera antes de tratar um par como gosto seu (espelha o backend). */
+/** How many confirmations the app waits for before treating a pair as your taste (mirrors the backend). */
 const CONFIRMACOES = 3;
 
 function Dot({ color }: { color?: CatalogItem }) {

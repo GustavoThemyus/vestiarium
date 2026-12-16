@@ -26,7 +26,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Upload de foto da peca guardada no Postgres (o cliente do Supabase tem teste proprio). */
+/** Upload of a piece photo stored in Postgres (the Supabase client has its own test). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -86,7 +86,7 @@ class PhotoIntegrationTest {
         String first = uploadPhoto(token, piece, JPEG, "image/jpeg").andExpect(status().isOk())
                 .andExpect(jsonPath("$.photoUrl").isNotEmpty()).andReturn().getResponse().getContentAsString();
         String url1 = JsonPath.read(first, "$.photoUrl");
-        // a URL e publica (o navegador carrega em <img> sem token) e fica em cache por um ano
+        // the URL is public (the browser loads it in <img> without a token) and cached for a year
         byte[] served = mvc.perform(get("/fotos/" + idOfThe(url1))).andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", "image/jpeg"))
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("immutable")))

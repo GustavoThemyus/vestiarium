@@ -26,7 +26,7 @@ public class Piece {
     @Column(name = "slot", nullable = false)
     private Slot slot;
 
-    // Catalogos entram como id, nunca como texto solto (modelo de dados).
+    // Catalogs come in as ids, never as loose text (data model).
     @Column(name = "categoria_id")
     private Long categoryId;
 
@@ -60,7 +60,9 @@ public class Piece {
     @Column(name = "veste_sozinha", nullable = false)
     private boolean wornAlone = true;
 
-    /** Calca, saia, calcado, bolsa e acessorio nao "vestem sozinhos": a pergunta nao faz sentido para eles. */
+    /**
+     * Trousers, skirt, footwear, bag and accessory are never "worn alone": the question makes no sense for them.
+     */
     @Column(name = "sozinha_nao_se_aplica", nullable = false)
     private boolean aloneNotApplicable;
 
@@ -92,7 +94,7 @@ public class Piece {
         this.userId = userId;
     }
 
-    /** Copia os campos editaveis do request. O slot ja vem resolvido pelo servico. */
+    /** Copies the editable fields of the request. The service has already resolved the slot. */
     void apply(PieceRequest r, Slot resolvedSlot) {
         this.name = blankToNull(r.name());
         this.slot = resolvedSlot;
@@ -107,7 +109,7 @@ public class Piece {
         this.pieceLength = blankToNull(r.pieceLength());
         this.brand = blankToNull(r.brand());
         this.aloneNotApplicable = Boolean.TRUE.equals(r.aloneNotApplicable());
-        // "nao se aplica" nunca vira "pede terceira peca": o motor so olha vesteSozinha == false
+        // "not applicable" never turns into "needs a third piece": the engine only looks at wornAlone == false
         this.wornAlone = this.aloneNotApplicable || r.wornAlone() == null || r.wornAlone();
         this.photoUrl = blankToNull(r.photoUrl());
     }
@@ -122,8 +124,8 @@ public class Piece {
     }
 
     /**
-     * RN-05/RN-06: marcar como usada deixa indisponivel, livre e manual. A transicao disponivel para
-     * indisponivel conta um uso (RF-28); desmarcar nao desfaz a contagem.
+     * RN-05/RN-06: marking as used makes the piece unavailable, free and manual. Going from available to
+     * unavailable counts one use (RF-28); unmarking does not undo the count.
      */
     public void setAvailable(boolean fresh) {
         if (this.available && !fresh) {

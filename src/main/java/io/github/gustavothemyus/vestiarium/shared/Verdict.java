@@ -1,6 +1,6 @@
 package io.github.gustavothemyus.vestiarium.shared;
 
-/** Enum fixo: o motor de regras compara por nome. */
+/** Fixed enum: the rules engine compares by name. */
 public enum Verdict {
     COMBINA, NAO_COMBINA
 }

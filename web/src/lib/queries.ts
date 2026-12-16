@@ -30,13 +30,13 @@ import type {
 
 const PAGE_SIZE = 20;
 
-// ---------- catalogos ----------
+// ---------- catalogs ----------
 export function useCatalog(route: CatalogRoute, includeInactiveOnes = false) {
   return useQuery({
     queryKey: ["catalog", route, includeInactiveOnes],
     queryFn: () =>
       api<CatalogItem[]>(`/catalogs/${route}`, { params: { includeInactiveOnes: includeInactiveOnes || undefined } }),
-    // o banco ordena sem acento ("Óculos" ia para o fim); mangas ja vem na ordem dela
+    // the database sorts ignoring no accents ("Óculos" went last); sleeves already come in their own order
     select: (items) =>
       route === "sleeve-lengths" ? items : [...items].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
   });
@@ -62,7 +62,7 @@ export function useActivateCatalog(route: CatalogRoute) {
   });
 }
 
-// ---------- etiquetas ----------
+// ---------- tags ----------
 export function useTags() {
   return useQuery({ queryKey: ["tags"], queryFn: () => api<Tag[]>("/tags") });
 }
@@ -75,7 +75,7 @@ export function useCreateTag() {
   });
 }
 
-// ---------- ocasioes ----------
+// ---------- occasions ----------
 export function useOccasions(includeInactive = false) {
   return useQuery({
     queryKey: ["occasions", includeInactive],
@@ -98,7 +98,7 @@ export function useDeleteCatalog(route: CatalogRoute) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => api<void>(`/catalogs/${route}/${id}`, { method: "DELETE" }),
-    // apagar cor ou categoria tambem leva gostos e proibicoes, entao recarrega o que depende delas
+    // deleting a color or category also removes tastes and bans, so reload what depends on them
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["catalog", route] });
       qc.invalidateQueries({ queryKey: ["occasions"] });
@@ -115,7 +115,7 @@ export function useDeleteOccasion() {
   });
 }
 
-// ---------- conta ----------
+// ---------- account ----------
 export function useAccount(enabledFlag = true) {
   return useQuery({ queryKey: ["account"], queryFn: () => api<Account>("/account"), enabled: enabledFlag, staleTime: 60_000 });
 }
@@ -157,7 +157,7 @@ export function useActivateOccasion() {
   });
 }
 
-// ---------- pecas ----------
+// ---------- pieces ----------
 export function usePieces(filter: PieceFilters) {
   return useInfiniteQuery({
     queryKey: ["pieces", filter],
@@ -186,8 +186,8 @@ export function useSavePiece() {
   });
 }
 
-/** Envia a foto ja recortada e comprimida (JPEG de ate 300 KB) para o servidor guardar no bucket. */
-/** O botão "Melhorar com IA" só existe se o servidor tiver a chave do Gemini. */
+/** Sends the already cropped and compressed photo (JPEG up to 300 KB) for the server to store. */
+/** The "Melhorar com IA" button only exists if the server has the Gemini key. */
 export function useAiPhotoConfig() {
   return useQuery({
     queryKey: ["ia-foto-config"],
@@ -197,7 +197,7 @@ export function useAiPhotoConfig() {
   });
 }
 
-/** Manda a foto ao servidor, que pede ao Gemini a versão de catálogo. Devolve a imagem pronta. */
+/** Sends the photo to the server, which asks Gemini for the catalog version. Returns the finished image. */
 export function useAiImprovePhoto() {
   return useMutation({
     mutationFn: async (photo: Blob) => {
@@ -247,7 +247,7 @@ export function useAvailability() {
 export function useDeletePiece() {
   const qc = useQueryClient();
   return useMutation({
-    // Peca em looks salvos so sai com confirmar=true; o servidor marca esses looks como incompletos (RN-26).
+    // A piece in saved looks is only removed with confirm=true; the server marks those looks as incomplete (RN-26).
     mutationFn: ({ id, confirm }: { id: number; confirm?: boolean }) =>
       api<void>(`/pieces/${id}`, { method: "DELETE", params: { confirm: confirm || undefined } }),
     onSuccess: () => {
@@ -261,7 +261,7 @@ export function useDeletePiece() {
   });
 }
 
-/** Pecas de uma posicao, para os carrosseis da tela Montar (ate 100, as mais novas primeiro). */
+/** Pieces of one position, for the carousels of the Build screen (up to 100, newest first). */
 export function useSlotPieces(slot: Slot) {
   return useQuery({
     queryKey: ["slot-pieces", slot],
@@ -270,7 +270,7 @@ export function useSlotPieces(slot: Slot) {
   });
 }
 
-/** Qualquer mudanca de look mexe em pecas (uso), agenda e estatisticas. */
+/** Any change to a look touches pieces (use), schedule and stats. */
 function invalidateLooks(qc: ReturnType<typeof useQueryClient>) {
   for (const k of ["looks", "look", "schedule", "pieces", "piece", "slot-pieces", "estatisticas"]) {
     qc.invalidateQueries({ queryKey: [k] });
@@ -308,7 +308,7 @@ export function useSuggest() {
   });
 }
 
-/** RN-22: "não gostei" de um look sugerido. Silencioso: a tela não espera resposta. */
+/** RN-22: "did not like" on a suggested look. Silent: the screen does not wait for the response. */
 export function useRefuseLook() {
   const qc = useQueryClient();
   return useMutation({
@@ -354,7 +354,7 @@ export function useFavoriteLook() {
   });
 }
 
-/** RN-07: usar marca todas as pecas de uma vez; liberar desfaz, tambem de uma vez (RN-06). */
+/** RN-07: using marks every piece at once; releasing undoes it, also at once (RN-06). */
 export function useLookUsage() {
   const qc = useQueryClient();
   return useMutation({
@@ -364,7 +364,7 @@ export function useLookUsage() {
   });
 }
 
-// ---------- agenda ----------
+// ---------- schedule ----------
 export function useSchedule() {
   return useQuery({ queryKey: ["schedule"], queryFn: () => api<ScheduleDay[]>("/schedule") });
 }
@@ -386,7 +386,7 @@ export function useUnschedule() {
   });
 }
 
-// ---------- vereditos ----------
+// ---------- verdicts ----------
 export function useVerdicts(pieceId: number) {
   return useQuery({
     queryKey: ["verdicts", pieceId],
@@ -411,7 +411,7 @@ export function useRemoveVerdict() {
   });
 }
 
-// ---------- estatisticas ----------
+// ---------- stats ----------
 export function useStats() {
   return useQuery({ queryKey: ["estatisticas"], queryFn: () => api<Stats>("/stats") });
 }

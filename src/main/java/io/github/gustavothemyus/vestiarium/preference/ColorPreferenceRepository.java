@@ -8,7 +8,10 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Preferência entre duas cores (RN-21). Par gravado com o menor id primeiro. Tudo filtrado por usuário. */
+/**
+ * Preference between two colors (RN-21). The pair is stored with the lower id first. Everything filtered by
+ * user.
+ */
 @Repository
 public class ColorPreferenceRepository {
 
@@ -24,7 +27,7 @@ public class ColorPreferenceRepository {
         this.jdbc = jdbc;
     }
 
-    /** Grava o par com o menor id primeiro, para nao duplicar (A,B) e (B,A). */
+    /** Stores the pair with the lower id first, so (A,B) and (B,A) are not duplicated. */
     public void insert(Long userId, Long colorX, Long colorY, Verdict verdict, int weight, PreferenceOrigin origin) {
         long a = Math.min(colorX, colorY);
         long b = Math.max(colorX, colorY);
@@ -54,7 +57,7 @@ public class ColorPreferenceRepository {
                 .query(ColorPreferenceRepository::row).optional();
     }
 
-    /** Marcada por ela (RF-32): cria ou troca o que existir, inclusive uma aprendida. */
+    /** Marked by the user (RF-32): creates or replaces whatever exists, including a learned one. */
     public Long saveManual(Long userId, Long colorX, Long colorY, Verdict verdict) {
         return jdbc.sql("INSERT INTO preferencia_cor (usuario_id, cor_a_id, cor_b_id, veredito, peso, origem) "
                         + "VALUES (:u, :a, :b, :v, 0, 'MANUAL') "
@@ -74,9 +77,9 @@ public class ColorPreferenceRepository {
                 .param("u", userId).param("id", id).update();
     }
 
-    // ---------- contagem do aprendizado (afinidade_cor) ----------
+    // ---------- learning count (afinidade_cor) ----------
 
-    /** Soma delta ao par (nunca abaixo de piso) e devolve o peso novo. */
+    /** Adds delta to the pair (never below the floor) and returns the new weight. */
     public int addAffinity(Long userId, Long colorX, Long colorY, int delta, int floor) {
         return jdbc.sql("INSERT INTO afinidade_cor (usuario_id, cor_a_id, cor_b_id, peso) "
                         + "VALUES (:u, :a, :b, GREATEST(:piso, :d)) "
@@ -91,7 +94,7 @@ public class ColorPreferenceRepository {
                 .param("u", userId).param("a", Math.min(colorX, colorY)).param("b", Math.max(colorX, colorY)).update();
     }
 
-    /** Pares com contagem diferente de zero e sem preferência registrada: o que o app está observando. */
+    /** Pairs with a non-zero count and no recorded preference: what the app is watching. */
     public List<Observation> observations(Long userId) {
         return jdbc.sql("SELECT f.cor_a_id, f.cor_b_id, f.peso FROM afinidade_cor f "
                         + "WHERE f.usuario_id = :u AND f.peso <> 0 AND NOT EXISTS (SELECT 1 FROM preferencia_cor p "

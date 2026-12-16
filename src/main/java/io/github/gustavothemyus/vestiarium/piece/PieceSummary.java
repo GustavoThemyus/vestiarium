@@ -1,6 +1,6 @@
 package io.github.gustavothemyus.vestiarium.piece;
 
-/** Dados minimos da peca para desenhar um look (colagem, agenda). */
+/** Minimal piece data to draw a look (collage, schedule). */
 public record PieceSummary(Long id, String name, Slot slot, Long categoryId, Long primaryColorId, String photoUrl,
                          boolean available) {
 

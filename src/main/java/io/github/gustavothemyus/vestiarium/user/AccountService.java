@@ -9,7 +9,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Dados da propria conta: nome, senha e foto de perfil. Tudo parte do usuario autenticado (RNF-06). */
+/**
+ * Data of the account itself: name, password and profile photo. Everything starts from the authenticated user
+ * (RNF-06).
+ */
 @Service
 public class AccountService {
 
@@ -45,7 +48,7 @@ public class AccountService {
         u.changePassword(encoder.encode(newPassword));
     }
 
-    /** A tela ja manda o recorte quadrado final (JPEG), entao o limite e o mesmo das pecas. */
+    /** The app already sends the final square crop (JPEG), so the limit is the same as for pieces. */
     @Transactional
     public AccountResponse setPhoto(Long userId, byte[] bytes) {
         User u = find(userId);

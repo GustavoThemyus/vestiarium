@@ -16,7 +16,7 @@ public class StatsService {
         this.jdbc = jdbc;
     }
 
-    /** Ordena por mais usadas; com {@code somenteNunca}, lista so as que nunca sairam do armario. */
+    /** Sorts by most used; with {@code neverOnly}, lists just the ones that never left the wardrobe. */
     @Transactional(readOnly = true)
     public StatsResponse calculate(Long userId, boolean neverOnly) {
         List<StatsResponse.Item> all = jdbc.sql(

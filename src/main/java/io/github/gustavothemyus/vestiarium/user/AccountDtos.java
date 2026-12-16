@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 public final class AccountDtos {
     private AccountDtos() {}
 
-    /** `temSenha` falso = conta criada pelo Google que ainda nao definiu senha. */
+    /** `hasPassword` false = account created through Google that has no password yet. */
     public record AccountResponse(Long id, String name, String email, String photoUrl, boolean hasPassword, boolean google) {
         static AccountResponse from(User u) {
             return new AccountResponse(u.getId(), u.getName(), u.getEmail(), u.getPhotoUrl(),
@@ -17,7 +17,7 @@ public final class AccountDtos {
     public record NameRequest(@NotBlank(message = "Informe o nome") @Size(max = 80, message = "Nome muito longo") String name) {}
 
     public record PasswordRequest(
-            String currentPassword, // obrigatoria, exceto na conta do Google que ainda nao tem senha
+            String currentPassword, // required, except for a Google account that has no password yet
             @NotBlank(message = "Informe a nova senha")
             @Size(min = 8, message = "A senha precisa ter ao menos 8 caracteres") String newPassword) {}
 }

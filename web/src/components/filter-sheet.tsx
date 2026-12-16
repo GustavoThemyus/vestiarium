@@ -16,7 +16,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-/** Folha de filtros. Edita uma copia e so aplica ao tocar em "Aplicar". */
+/** Filter sheet. Edits a copy and only applies on "Aplicar". */
 export function FilterSheet({
   open,
   initial,

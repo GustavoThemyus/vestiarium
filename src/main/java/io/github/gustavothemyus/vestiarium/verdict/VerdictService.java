@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** RF-21: o que ela decide sobre um par de pecas vale mais que a regra de cor (RN-21, usado na Fase 3). */
+/** RF-21: what the user decides about a pair of pieces beats the color rule (RN-21, used in Phase 3). */
 @Service
 public class VerdictService {
 

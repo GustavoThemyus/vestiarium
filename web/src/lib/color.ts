@@ -1,4 +1,6 @@
-/** RF-11: sugere a cor primaria a partir da foto, aproximando da paleta dela. A correcao e manual. */
+/**
+ * RF-11: suggests the primary color from the photo, matching it to the user's palette. Correction is manual.
+ */
 
 type Rgb = [number, number, number];
 type Lab = [number, number, number];
@@ -28,7 +30,7 @@ export function labDistance(a: Rgb, b: Rgb): number {
   return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
 }
 
-/** Cor da paleta mais proxima (menor distancia em Lab). */
+/** Nearest palette color (smallest distance in Lab). */
 export function closestColor<T extends { hex?: string }>(rgb: Rgb, palette: T[]): T | null {
   let best: T | null = null;
   let lesser = Infinity;
@@ -44,8 +46,8 @@ export function closestColor<T extends { hex?: string }>(rgb: Rgb, palette: T[])
 }
 
 /**
- * Cor dominante: olha so o miolo da foto (50% central, onde fica a roupa), agrupa os pixels em baldes
- * de 5 bits por canal e devolve a media do balde mais cheio.
+ * Dominant color: looks only at the middle of the photo (central 50%, where the clothing is), groups pixels into
+ * buckets of 5 bits per channel and returns the average of the fullest one.
  */
 export async function dominantColor(image: Blob): Promise<Rgb | null> {
   const bitmap = await createImageBitmap(image);

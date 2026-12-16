@@ -36,7 +36,7 @@ public class PieceService {
         this.looksRepo = looksRepo;
     }
 
-    /** Todo acesso filtra pelo usuario na camada de servico (RNF-06). */
+    /** Every access is filtered by user in the service layer (RNF-06). */
     @Transactional(readOnly = true)
     public PageResponse<PieceResponse> list(Long userId, PieceFilter filter, int page, int size) {
         Collection<Long> searchTags = List.of();
@@ -69,8 +69,8 @@ public class PieceService {
     }
 
     /**
-     * RF-08 / RN-26: se a peca esta em looks salvos, so exclui com confirmacao e marca esses looks como
-     * incompletos em vez de apaga-los.
+     * RF-08 / RN-26: if the piece is in saved looks, it is only deleted with confirmation, and those looks are
+     * marked incomplete instead of being removed.
      */
     @Transactional
     public void remove(Long userId, Long id, boolean confirm) {
@@ -93,7 +93,7 @@ public class PieceService {
 
     public static final int PHOTO_MAX_BYTES = 1024 * 1024;
 
-    /** Guarda a foto no bucket e aponta a peca para ela. A tela ja manda JPEG de ate 300 KB (RNF-04). */
+    /** Stores the photo and points the piece to it. The app already sends a JPEG of up to 300 KB (RNF-04). */
     @Transactional
     public PieceResponse setPhoto(Long userId, Long id, byte[] bytes) {
         Piece p = find(userId, id);
@@ -115,7 +115,7 @@ public class PieceService {
         return PieceResponse.from(p);
     }
 
-    /** Confere os primeiros bytes, em vez de confiar no tipo que o cliente declarou. */
+    /** Checks the first bytes instead of trusting the type the client declared. */
     public static String imageType(byte[] b) {
         if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
             return "image/jpeg";
@@ -130,21 +130,21 @@ public class PieceService {
         return null;
     }
 
-    /** Dados minimos para desenhar looks; ignora ids que nao sao do usuario. */
+    /** Minimal data to draw looks; ignores ids that do not belong to the user. */
     @Transactional(readOnly = true)
     public List<PieceSummary> summaries(Long userId, Collection<Long> ids) {
         return pieces.findAllById(ids).stream()
                 .filter(p -> p.getUserId().equals(userId)).map(PieceSummary::from).toList();
     }
 
-    /** RN-07: usar um look marca todas as pecas de uma vez. */
+    /** RN-07: using a look marks all its pieces at once. */
     @Transactional
     public void setAvailabilityInBatch(Long userId, Collection<Long> ids, boolean available) {
         pieces.findAllById(ids).stream().filter(p -> p.getUserId().equals(userId))
                 .forEach(p -> p.setAvailable(available));
     }
 
-    /** RF-26 / RN-05 / RN-06: marcar ou desmarcar uso, livre e manual. */
+    /** RF-26 / RN-05 / RN-06: mark or unmark use, free and manual. */
     @Transactional
     public PieceResponse setAvailability(Long userId, Long id, boolean available) {
         Piece p = find(userId, id);
@@ -159,7 +159,7 @@ public class PieceService {
     }
 
     private void fill(Long userId, Piece p, PieceRequest r) {
-        // Valor novo precisa estar ativo; o que a peca ja tinha continua valendo mesmo desativado (RN-25).
+        // A new value must be active; what the piece already had still applies even if disabled (RN-25).
         catalog.validateReference(CatalogType.CATEGORY, userId, r.categoryId(), p.getCategoryId(), "categoryId");
         catalog.validateReference(CatalogType.COLOR, userId, r.primaryColorId(), p.getPrimaryColorId(), "primaryColorId");
         catalog.validateReference(CatalogType.COLOR, userId, r.secondaryColorId(), p.getSecondaryColorId(), "secondaryColorId");

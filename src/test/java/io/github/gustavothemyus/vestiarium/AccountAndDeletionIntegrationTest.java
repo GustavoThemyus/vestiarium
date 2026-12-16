@@ -26,7 +26,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Dados da conta (nome, senha, foto de perfil) e exclusao de verdade de catalogos e ocasioes. */
+/** Account data (name, password, profile photo) and real deletion of catalogs and occasions. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -87,7 +87,7 @@ class AccountAndDeletionIntegrationTest {
                 .query(Long.class).single();
     }
 
-    // ---------- conta ----------
+    // ---------- account ----------
 
     @Test
     void accountShowsRenamesAndChangesPassword() throws Exception {
@@ -149,7 +149,7 @@ class AccountAndDeletionIntegrationTest {
                 .andExpect(jsonPath("$.code").value("PHOTO_TOO_LARGE"));
     }
 
-    // ---------- exclusao ----------
+    // ---------- deletion ----------
 
     @Test
     void deletesUnusedCatalogValueAndBlocksOneInUse() throws Exception {
@@ -162,7 +162,7 @@ class AccountAndDeletionIntegrationTest {
         assertTrue(JsonPath.<List<Object>>read(all, "$[?(@.id==" + free + ")]").isEmpty());
         deleteAs(token, "/catalogs/patterns/" + free).andExpect(status().isNotFound());
 
-        // categoria em uso por uma peca: bloqueia e a mensagem manda desativar
+        // category used by a piece: it blocks and the message says to disable instead
         long blouse = idByName(token, "/catalogs/categories", "Blusa");
         upload("POST", token, "/pieces", "{\"categoryId\":" + blouse + "}").andExpect(status().isCreated());
         deleteAs(token, "/catalogs/categories/" + blouse).andExpect(status().isConflict())
@@ -184,7 +184,7 @@ class AccountAndDeletionIntegrationTest {
         assertTrue(JsonPath.<List<Object>>read(after, "$.preferences[?(@.colorAId==" + red + " || @.colorBId==" + red + ")]").isEmpty());
         query(token, "/catalogs/colors").andExpect(jsonPath("$[?(@.id==" + black + ")]").isNotEmpty());
 
-        // categoria proibida numa ocasiao: apagar a categoria tira a proibicao em vez de falhar
+        // category banned in an occasion: deleting the category removes the ban instead of failing
         long tshirt = idByName(token, "/catalogs/categories", "Camiseta");
         String occasions = query(token, "/occasions").andReturn().getResponse().getContentAsString();
         assertFalse(JsonPath.<List<Object>>read(occasions, "$[?(@.name=='Escritório')].bannedCategoryIds[?(@==" + tshirt + ")]").isEmpty());
@@ -222,7 +222,7 @@ class AccountAndDeletionIntegrationTest {
                 .andExpect(jsonPath("$.code").value("OCCASION_IN_USE"))
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Desative")));
 
-        // apagando o look, a ocasiao fica livre
+        // once the look is deleted, the occasion is free
         jdbc.sql("DELETE FROM look WHERE id = :l").param("l", look).update();
         deleteAs(token, "/occasions/" + home).andExpect(status().isNoContent());
         assertNull(jdbc.sql("SELECT id FROM ocasiao WHERE id = :o").param("o", home).query(Long.class).optional().orElse(null));

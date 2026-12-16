@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-// ---------- token (localStorage + assinatura para useSyncExternalStore) ----------
+// ---------- token (localStorage + subscription for useSyncExternalStore) ----------
 const tokenListeners = new Set<() => void>();
 
 export function getToken(): string | null {
@@ -34,7 +34,7 @@ export function subscribeToken(l: () => void) {
   };
 }
 
-// ---------- aviso de servidor lento (RNF-08: plano gratuito hiberna) ----------
+// ---------- slow server notice (RNF-08: the free plan hibernates) ----------
 const SLOW_LIMIT_MS = 4000;
 const slowListeners = new Set<() => void>();
 let pending = 0;
@@ -74,7 +74,7 @@ function finishRequest() {
   }
 }
 
-// ---------- requisicao ----------
+// ---------- request ----------
 type Params = Record<string, string | number | boolean | null | undefined | (string | number)[]>;
 
 function buildQuery(params?: Params) {
@@ -94,7 +94,7 @@ export async function api<T>(
   options: { method?: string; body?: unknown; params?: Params; withoutToken?: boolean } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
-  const isForm = options.body instanceof FormData; // o navegador define o Content-Type com o boundary
+  const isForm = options.body instanceof FormData; // the browser sets the Content-Type with the boundary
   if (options.body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   const token = options.withoutToken ? null : getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -114,14 +114,14 @@ export async function api<T>(
   }
 
   if (res.status === 401 && !options.withoutToken) {
-    setToken(null); // token vencido: volta para o login
+    setToken(null); // expired token: back to login
   }
   if (!res.ok) {
     let body: { code?: string; message?: string; field?: string | null } = {};
     try {
       body = await res.json();
     } catch {
-      /* corpo vazio */
+      /* empty body */
     }
     throw new ApiError(
       res.status,

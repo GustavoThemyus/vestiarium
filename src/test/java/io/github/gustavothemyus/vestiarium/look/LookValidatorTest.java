@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Uma regra por teste, sem banco (RNF-10). */
+/** One rule per test, no database (RNF-10). */
 class LookValidatorTest {
 
     private static long seq = 1;
@@ -75,7 +75,7 @@ class LookValidatorTest {
 
     @Test
     void rn03BagIsNotAnAccessory() {
-        // Tres acessorios e uma bolsa cabem juntos: sao slots separados.
+        // Three accessories and a bag fit together: they are separate slots.
         assertDoesNotThrow(() -> LookValidator.validate(look(Slot.PECA_UNICA, Slot.CALCADO, Slot.BOLSA,
                 Slot.ACESSORIO, Slot.ACESSORIO, Slot.ACESSORIO)));
     }

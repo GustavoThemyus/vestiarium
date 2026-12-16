@@ -10,11 +10,11 @@ import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Leituras que o motor precisa, todas filtradas por usuário (RNF-06). */
+/** Reads the engine needs, all filtered by user (RNF-06). */
 @Repository
 public class SuggestionRepository {
 
-    /** Peça com os nomes de catálogo já resolvidos, antes de virar {@link Candidata}. */
+    /** Piece with catalog names already resolved, before becoming a {@link Candidate}. */
     public record PieceRow(Long id, String name, Slot slot, Long categoryId, String category, Long primaryColorId,
                             Long secondaryColorId, Integer formality, Integer thermalBand, String pattern,
                             boolean wornAlone, boolean openFootwear, java.time.LocalDate lastUse, int timesUsed,
@@ -46,7 +46,7 @@ public class SuggestionRepository {
                 }).list();
     }
 
-    /** id -> disponível, só das peças do usuário: o que não vier aqui não existe para ele. */
+    /** id -> available, only for the user's pieces: what is not here does not exist for them. */
     public Map<Long, Boolean> availabilityOf(Long userId, Collection<Long> ids) {
         Map<Long, Boolean> r = new HashMap<>();
         if (ids.isEmpty()) {
@@ -67,14 +67,14 @@ public class SuggestionRepository {
         return r;
     }
 
-    /** Pares que o app aprendeu pelo uso (origem APRENDIDA). */
+    /** Pairs the app learned from use (origin APRENDIDA). */
     public java.util.Set<Taste.Pair> learnedPreferences(Long userId) {
         return new java.util.HashSet<>(jdbc.sql("SELECT cor_a_id, cor_b_id FROM preferencia_cor "
                         + "WHERE usuario_id = :u AND origem = 'APRENDIDA'")
                 .param("u", userId).query((rs, i) -> Taste.Pair.from(rs.getLong(1), rs.getLong(2))).list());
     }
 
-    /** Contagem do aprendizado por par de cores (RN-22). */
+    /** Learning count per color pair (RN-22). */
     public Map<Taste.Pair, Integer> affinities(Long userId) {
         Map<Taste.Pair, Integer> r = new HashMap<>();
         jdbc.sql("SELECT cor_a_id, cor_b_id, peso FROM afinidade_cor WHERE usuario_id = :u AND peso <> 0")

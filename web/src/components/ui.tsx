@@ -36,7 +36,7 @@ export function Button({
   );
 }
 
-/** Pilula de filtro/escolha. Ativa = preenchida; inativa = branca com fio. */
+/** Filter/choice pill. Active = filled; inactive = white with a hairline. */
 export function Chip({
   active = false,
   onClick,
@@ -63,7 +63,7 @@ export function Chip({
   );
 }
 
-/** Bolinha de opção escolhida (lista de opções de escolha única): anel vazio, ou anel com miolo cheio quando marcada. */
+/** Dot of the chosen option (single-choice lists): empty ring, or ring with a filled center when selected. */
 export function RadioMark({ active, className = "" }: { active: boolean; className?: string }) {
   return (
     <span
@@ -77,14 +77,17 @@ export function RadioMark({ active, className = "" }: { active: boolean; classNa
   );
 }
 
-/** Classes de uma opção de escolha única: marcada = borda forte de vinho e fundo do cartão; as outras, preenchidas e sem borda. */
+/**
+ * Classes of a single-choice option: selected = strong wine border and card background; the others are filled
+ * and borderless.
+ */
 export function optionClass(isCurrent: boolean) {
   return isCurrent
     ? "border-wine bg-card ring-1 ring-wine text-ink"
     : "border-transparent bg-line/60 text-ink/70";
 }
 
-/** Interruptor acessivel (ativar/desativar valores de catalogo). */
+/** Accessible switch (enable/disable catalog values). */
 export function Toggle({
   enabledOn,
   onChange,
@@ -128,17 +131,17 @@ export function Field({ label, error, children }: { label: string; error?: strin
 export const INPUT_CLASS =
   "h-14 w-full rounded-2xl border border-edge bg-card px-4 text-base outline-none placeholder:text-ink/40 focus:border-wine focus:ring-1 focus:ring-wine";
 
-/** Superficie padrao: cartao branco grande com a borda dos cards (.glass). */
+/** Default surface: large white card with the card border (.glass). */
 export const CARD_CLASS = "glass rounded-3xl bg-card";
 
-/** Bloco anônimo com a faixa de luz correndo (ver .skeleton no globals.css). */
+/** Anonymous block with a running band of light (see .skeleton in globals.css). */
 function Bone({ className = "" }: { className?: string }) {
   return <span aria-hidden className={`skeleton block ${className}`} />;
 }
 
 type SkeletonShape = "cards" | "grid" | "rows" | "chips" | "carousel" | "screen";
 
-/** Carregamento em skeleton: a silhueta do que vai aparecer, no lugar de um indicador girando. */
+/** Skeleton loading: the silhouette of what is about to appear, instead of a spinner. */
 export function Loading({
   text = "Carregando…",
   type = "cards",
@@ -217,7 +220,7 @@ export function EmptyState({ title, text, children }: { title: string; text?: st
   );
 }
 
-/** Pergunta antes de apagar de vez. Mostra a mensagem do servidor se ele recusar (ex.: valor em uso). */
+/** Asks before deleting for good. Shows the server's message if it refuses (e.g. value in use). */
 export function ConfirmDelete({
   target,
   text,
@@ -289,12 +292,12 @@ export function Sheet({
   const backdrop = useRef<HTMLDivElement>(null);
   const scrollPosition = useRef(0);
 
-  // ao fechar (ou a tela tirar a folha), ela desce de volta em vez de sumir
+  // on close (or when the screen removes the sheet), it slides back down instead of vanishing
   useLayoutEffect(() => {
     const el = backdrop.current;
     if (!open || !el) return;
     return () => {
-      // a microtarefa roda antes da pintura; se o elemento continua no documento, não foi um fechamento
+      // the microtask runs before paint; if the element is still in the document, it was not a close
       queueMicrotask(() => {
         if (!el.isConnected) closeSheet(el, scrollPosition.current);
       });
@@ -330,9 +333,9 @@ export function Sheet({
 }
 
 /**
- * Cabecalho de tela. Sem `voltar` (telas raiz das abas): o V onde ficava o titulo (a esquerda), o titulo serifado no
- * meio e a acao a direita. Se a acao for larga, o titulo pode sair do centro.
- * Com `voltar`: botao circular, titulo pequeno centralizado (telas internas).
+ * Screen header. Without `voltar` (tab root screens): the V where the title used to be (left), the serif title
+ * in the middle and the action on the right. A wide action can push the title off center. With `voltar`: round
+ * button, small centered title (internal screens).
  */
 export function ScreenHeader({ title, action, backHref }: { title: string; action?: ReactNode; backHref?: string }) {
   const top = "pt-[calc(0.75rem+env(safe-area-inset-top))]";

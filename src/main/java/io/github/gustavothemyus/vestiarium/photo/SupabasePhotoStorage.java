@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
-/** Supabase Storage pela API REST, com a chave de servico (fica so no servidor, nunca no front). */
+/** Supabase Storage through the REST API, with the service key (kept on the server, never on the front end). */
 public class SupabasePhotoStorage implements PhotoStorage {
 
     private static final Logger log = LoggerFactory.getLogger(SupabasePhotoStorage.class);
@@ -29,7 +29,7 @@ public class SupabasePhotoStorage implements PhotoStorage {
     @Override
     public String upload(Long userId, byte[] bytes, String contentType) {
         String extension = contentType.substring(contentType.indexOf('/') + 1).replace("jpeg", "jpg");
-        // caminho com UUID: a URL e publica, entao nao pode ser adivinhavel
+        // path with a UUID: the URL is public, so it cannot be guessable
         String path = userId + "/" + java.util.UUID.randomUUID() + "." + extension;
         try {
             http.post().uri("/{bucket}/{caminho}", bucket, path)
@@ -49,7 +49,7 @@ public class SupabasePhotoStorage implements PhotoStorage {
     public void removeItem(String url) {
         String prefix = publicUrl("");
         if (url == null || !url.startsWith(prefix)) {
-            return; // foto de outra origem: nao e nossa para apagar
+            return; // photo from another origin: not ours to delete
         }
         try {
             http.delete().uri("/{bucket}/{caminho}", bucket, url.substring(prefix.length()))

@@ -72,7 +72,7 @@ public class LookService {
         looks.remove(userId, id);
     }
 
-    /** RF-22 (opcional). */
+    /** RF-23 (optional). */
     @Transactional
     public LookResponse markFavorite(Long userId, Long id, boolean favorite) {
         find(userId, id);
@@ -80,7 +80,7 @@ public class LookService {
         return detail(userId, id);
     }
 
-    /** RN-07: marca todas as pecas do look como usadas de uma vez. */
+    /** RN-07: marks every piece of the look as used at once. */
     @Transactional
     public LookResponse use(Long userId, Long id) {
         LookRow l = find(userId, id);
@@ -90,11 +90,11 @@ public class LookService {
         }
         List<Long> ids = pieceIdsOf(id);
         pieces.setAvailabilityInBatch(userId, ids, false);
-        learning.confirm(userId, ids); // RN-22: look usado reforça os pares de cores dele
+        learning.confirm(userId, ids); // RN-22: a used look reinforces its color pairs
         return detail(userId, id);
     }
 
-    /** RN-06: desmarcar e livre e manual; aqui libera o look inteiro de uma vez. */
+    /** RN-06: unmarking is free and manual; here it releases the whole look at once. */
     @Transactional
     public LookResponse release(Long userId, Long id) {
         find(userId, id);

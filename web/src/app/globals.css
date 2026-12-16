@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
-/* Modo escuro por classe (o app escolhe: claro, escuro ou o do aparelho). */
+/* Class-based dark mode (the app chooses: light, dark or the device's). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Paleta. O vinho do tema claro é o dos ícones (#3f0714). No escuro, fundo quase preto com um fio de vinho (#0c0305)
- * e o creme do ícone escuro como destaque.
- * No escuro o destaque vira o creme do ícone escuro, e o texto sobre ele vira vinho.
+   Palette. The wine of the light theme is the one in the icons (#3f0714). In dark mode, an almost black
+   background with a touch of wine (#0c0305) and the cream of the dark icon as the accent. In dark mode the
+   accent becomes that cream, and the text on it becomes wine.
  */
 :root {
   --wine: #3f0714;
@@ -15,7 +15,7 @@
   --cream: #faf6f1;
   --card: #ffffff;
   --line: #e7ded4;
-  --edge: #cbbdae; /* bordas de campos, botões e opções: mais marcadas que as divisórias (--line) */
+  --edge: #cbbdae; /* borders of fields, buttons and options: stronger than the dividers (--line) */
   --ink: #2a2220;
   color-scheme: light;
 }
@@ -45,7 +45,7 @@
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
 }
 
-/* Titulos editoriais: serifa leve, como nas referencias */
+/* Editorial titles: light serif, as in the references */
 .title-serif {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -65,7 +65,7 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Alvos de toque confortaveis com uma mao (RNF-02) */
+/* Comfortable one-handed touch targets (RNF-02) */
 button,
 select,
 input,
@@ -73,8 +73,10 @@ textarea {
   font: inherit;
 }
 
-/* Borda dos cards: a mesma do botão "Add to calendar" da referência. Fio de ~1,25px azul-acinzentado e translúcido,
-   igual nos quatro lados, com um halo mínimo para fora */
+/*
+   Card border: the same as the "Add to calendar" button of the reference. A ~1.25px translucent bluish-gray
+   line, equal on all four sides, with a minimal outward halo
+ */
 :root {
   --bar: calc(env(safe-area-inset-bottom) + 5rem);
 }
@@ -105,7 +107,7 @@ textarea {
   display: none;
 }
 
-/* Troca de tela. "backwards" não deixa transform depois do fim, para não prender folhas e barras fixas. */
+/* Screen change. "backwards" leaves no transform after the end, so it does not trap sheets and fixed bars. */
 .tab-enter > :not(header, [data-overlay]) {
   animation: tab-enter 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
@@ -130,7 +132,7 @@ textarea {
   }
 }
 
-/* Esqueleto de carregamento: bloco neutro com uma faixa de luz translúcida passando. */
+/* Loading skeleton: neutral block with a translucent band of light passing. */
 .skeleton {
   position: relative;
   overflow: hidden;
@@ -158,7 +160,7 @@ textarea {
   }
 }
 
-/* Folha de baixo: sobe de onde vem enquanto o fundo escurece. A volta é feita em lib/transicoes.ts. */
+/* Bottom sheet: rises from where it comes while the backdrop darkens. The way back is in lib/transitions.ts. */
 .sheet-backdrop {
   animation: sheet-backdrop 0.28s ease-out backwards;
 }
@@ -175,7 +177,7 @@ textarea {
     transform: translateY(100%);
   }
 }
-/* Voltando de uma tela interna: a de baixo já estava ali, não se mexe. */
+/* Returning from an internal screen: the one underneath was already there, it does not move. */
 html[data-returning] [data-screen] > * {
   animation: none !important;
 }

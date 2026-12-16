@@ -16,8 +16,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Pede ao Gemini para refazer a foto de uma peça como foto de catálogo: peça esticada, reta, sem amassados, fundo
- * branco e sombra. Só liga com GEMINI_API_KEY; a chave fica no servidor e nunca vai para o navegador.
+ * Asks Gemini to redo a piece photo as a catalog shot: piece stretched, straight, without creases, white
+ * background and shadow. Only enabled with GEMINI_API_KEY; the key stays on the server and never reaches the
+ * browser.
  */
 @Component
 public class GeminiPhoto {
@@ -86,7 +87,7 @@ public class GeminiPhoto {
         }
     }
 
-    /** A resposta traz a imagem em candidates[0].content.parts[].inlineData (ou inline_data). */
+    /** The response carries the image in candidates[0].content.parts[].inlineData (or inline_data). */
     static Image extract(JsonNode root) {
         for (JsonNode part : root.path("candidates").path(0).path("content").path("parts")) {
             JsonNode d = part.has("inlineData") ? part.get("inlineData") : part.get("inline_data");

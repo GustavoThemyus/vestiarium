@@ -40,7 +40,7 @@ O `.gitignore` já deixa de fora `target/`, `web/node_modules/`, `web/.next/` e 
 1. https://dashboard.render.com → **New → Blueprint** → escolha o repositório. Ele lê o `render.yaml`.
 2. Preencha `DB_URL`, `DB_USER` e `DB_PASSWORD` (do passo 1). `JWT_SECRET` é gerado sozinho.
 3. Deixe `CORS_ORIGENS` e `PUBLIC_URL` em branco por enquanto; preencha depois do passo 4.
-4. Quando o deploy terminar, abra `https://<nome>.onrender.com/saude`: deve responder `{"status":"ok"}`.
+4. Quando o deploy terminar, abra `https://<nome>.onrender.com/health`: deve responder `{"status":"ok"}`.
 
 ## 4. Vercel (front)
 
@@ -58,7 +58,7 @@ Abra o app no celular, crie a conta, cadastre uma peça com foto e use **Adicion
 ## Observações
 
 - A primeira chamada depois de 15 min parada leva cerca de 30 s (o app mostra o aviso de servidor lento).
-  O workflow `.github/workflows/keepalive.yml` chama `/saude` de 10 em 10 min entre 06h e 23h50 (Brasília) e evita isso
+  O workflow `.github/workflows/keepalive.yml` chama `/health` de 10 em 10 min entre 06h e 23h50 (Brasília) e evita isso
   durante o dia. De madrugada a API hiberna de propósito. Se o GitHub pausar o agendamento (60 dias sem commit),
   reative em Actions → Manter API acordada → Enable workflow.
 - Para trocar a chave do JWT, mude `JWT_SECRET`: todo mundo precisa entrar de novo.
@@ -82,5 +82,5 @@ O botão "Melhorar com IA" no cadastro de peça só aparece quando o servidor te
 
 1. Abra <https://aistudio.google.com/apikey> com a conta Google e crie uma chave de API (**Create API key**).
 2. No Render, serviço da API → **Environment** → adicione `GEMINI_API_KEY` com a chave → **Save Changes**.
-3. Confira: `curl -H "Authorization: Bearer SEU_TOKEN" https://vestiarium-api.onrender.com/ia/foto/config` deve devolver `{"ativo":true}`.
+3. Confira: `curl -H "Authorization: Bearer SEU_TOKEN" https://vestiarium-api.onrender.com/ai/photo/config` deve devolver `{"active":true}`.
 4. Se aparecer "A cota gratuita do Gemini acabou", o plano gratuito não cobre modelos de imagem na sua conta. Ative a cobrança no projeto do Google (custa uns US$ 0,03 por foto) ou use só a foto padronizada. O modelo pode ser trocado com `GEMINI_MODELO`.

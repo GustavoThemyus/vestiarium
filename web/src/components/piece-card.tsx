@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { CatalogItem, Piece } from "@/lib/types";
 
-/** Peca na grade: cartao branco com borda de glass, foto arredondada. Indisponivel fica opaca com selo "Usada" (RN-05). */
+/**
+ * Piece in the grid: white card with a glass border, rounded photo. An unavailable one is faded with a "Usada"
+ * badge (RN-05).
+ */
 export function PieceCard({ piece, categories, colors }: { piece: Piece; categories: CatalogItem[]; colors: CatalogItem[] }) {
   const category = categories.find((c) => c.id === piece.categoryId)?.name;
   const color = colors.find((c) => c.id === piece.primaryColorId);

@@ -17,18 +17,17 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Motor de sugestão por regras (RN-09 a RN-24). Domínio puro: recebe as peças disponíveis, o que o dia exige e o
- * gosto dela, e devolve até 5 looks com a explicação de cada ponto. Não usa modelo treinado nem banco.
- *
- * <p>Fluxo: filtra peça a peça (dress code), monta topo+base ou peça única, acrescenta calçado e terceira peça
- * podando cedo qualquer par que ela marcou como "não combina" (RN-16, RN-20), confere clima e terceira peça
- * (RN-13 a 15), pontua (RN-19) e escolhe 5 variados.
+ * Rule-based suggestion engine (RN-09 to RN-24). Pure domain: takes the available pieces, what the day requires
+ * and the user's taste, and returns up to 5 looks with the reason for each point. Uses no trained model and no
+ * database. <p>Flow: filter piece by piece (dress code), build top+bottom or one-piece, add footwear and third
+ * piece pruning early any pair marked as "does not match" (RN-16, RN-20), check weather and third piece (RN-13
+ * to 15), score (RN-19) and pick 5 varied ones.
  */
 public final class LookGenerator {
 
-    /** Look sem a terceira peça só serve a ambiente quente se a faixa dele for até aqui (RN-14). */
+    /** A look without the third piece only suits a hot place if its band goes up to here (RN-14). */
     static final int HOT_LIMIT = 3;
-    /** Para ambiente frio, a faixa efetiva (com a terceira peça, se houver) precisa chegar aqui (RN-14). */
+    /** For a cold place, the effective band (with the third piece, if any) must reach here (RN-14). */
     static final int COLD_LIMIT = 4;
     static final int MAX_PER_SLOT = 20;
     static final int IDLE_PIECES_KEPT = 8;
@@ -39,9 +38,14 @@ public final class LookGenerator {
     static final int LIKED_PAIR_POINTS = 3;
     static final int IDLE_POINTS = 1;
     static final int SPARE_FORMALITY_POINTS = 1;
-    /** Acessório é enfeite: o app sugere até 2 por look (o limite de RN-03 é 3, para ela poder fixar mais um). */
+    /**
+     * Accessories are decoration: the app suggests up to 2 per look (the RN-03 limit is 3, so the user can pin
+     * one more).
+     */
     static final int MAX_SUGGESTED_ACCESSORIES = 2;
-    /** Par de cores recusado até este peso (RN-22) perde 1 ponto: afeta a ordem, nunca elimina. */
+    /**
+     * A color pair refused down to this weight (RN-22) loses 1 point: it affects the order, never eliminates.
+     */
     static final int PENALIZING_WEIGHT = -2;
     static final int REFUSED_PAIR_POINTS = -1;
 
@@ -175,7 +179,7 @@ public final class LookGenerator {
         return new Result(vary(finalistas), List.of());
     }
 
-    // ---------- filtros por peça (RN-09, RN-10) ----------
+    // ---------- per-piece filters (RN-09, RN-10) ----------
 
     private boolean satisfiesAlone(Candidate c) {
         if (ex.bannedCategories().contains(c.categoryId()) || rest.excludedCategories().contains(c.categoryId())) {
@@ -206,7 +210,10 @@ public final class LookGenerator {
         return throttle(bySlot.getOrDefault(slot, List.of()));
     }
 
-    /** Guarda as mais paradas e completa com sorteadas, para guarda-roupa grande não explodir em combinações. */
+    /**
+     * Keeps the longest-idle ones and fills up with random picks, so a large wardrobe does not explode into
+     * combinations.
+     */
     private List<Candidate> throttle(List<Candidate> l) {
         if (l.size() <= MAX_PER_SLOT) {
             return l;
@@ -221,7 +228,7 @@ public final class LookGenerator {
         return chosenOnes;
     }
 
-    // ---------- montagem ----------
+    // ---------- assembly ----------
 
     private List<List<Candidate>> bodies(List<Candidate> tops, List<Candidate> bottoms, List<Candidate> onlyOnes) {
         List<List<Candidate>> bodies = new ArrayList<>();
@@ -244,7 +251,7 @@ public final class LookGenerator {
         return r;
     }
 
-    /** Acrescenta bolsa e acessórios fixados, conferindo os pares; null se algum quebra uma regra. */
+    /** Adds the pinned bag and accessories, checking the pairs; null if any breaks a rule. */
     private List<Candidate> mergeExtras(List<Candidate> items, List<Candidate> extras) {
         List<Candidate> r = new ArrayList<>(items);
         for (Candidate e : extras) {
@@ -266,7 +273,10 @@ public final class LookGenerator {
         return true;
     }
 
-    /** Completa o look com a bolsa que mais pontua; bolsa que não quebra regra nenhuma entra mesmo sem ponto extra. */
+    /**
+     * Completes the look with the highest-scoring bag; a bag that breaks no rule goes in even without an extra
+     * point.
+     */
     private SuggestedLook withBestBag(SuggestedLook base, List<Candidate> bags) {
         SuggestedLook best = null;
         for (Candidate bag : bags) {
@@ -281,7 +291,10 @@ public final class LookGenerator {
         return best != null ? best : base;
     }
 
-    /** Completa com até {@link #MAX_ACESSORIOS_SUGERIDOS} acessórios que não quebram nenhuma regra, os que mais pontuam. */
+    /**
+     * Completes with up to {@link #MAX_SUGGESTED_ACCESSORIES} accessories that break no rule, the highest
+     * scoring ones.
+     */
     private SuggestedLook withAccessories(SuggestedLook base, List<Candidate> accessories) {
         SuggestedLook current = base;
         long alreadyHas = base.items().stream().filter(i -> i.slot() == Slot.ACESSORIO).count();
@@ -304,12 +317,12 @@ public final class LookGenerator {
         return current;
     }
 
-    /** Confere o look inteiro e pontua; null se quebrar dress code, clima ou terceira peça. */
+    /** Checks the whole look and scores it; null if it breaks dress code, weather or third piece. */
     private SuggestedLook build(List<Candidate> items) {
         Candidate layer = items.stream().filter(i -> i.slot() == Slot.TERCEIRA_PECA).findFirst().orElse(null);
 
         Integer formality = items.stream().map(Candidate::formality).filter(f -> f != null)
-                .min(Comparator.naturalOrder()).orElse(null); // RN-11: a menor puxa o conjunto
+                .min(Comparator.naturalOrder()).orElse(null); // RN-11: the lowest one sets the level of the whole look
         if (formality != null && formality < ex.minimumFormality()) {
             return null;
         }
@@ -379,14 +392,14 @@ public final class LookGenerator {
         return new SuggestedLook(sortedList, points, reasons, warnings, formality, without, com, layer != null);
     }
 
-    // ---------- pares (RN-16 a RN-21) ----------
+    // ---------- pairs (RN-16 to RN-21) ----------
 
     private Evaluation evaluate(Candidate a, Candidate b) {
         return pairs.computeIfAbsent(Taste.Pair.from(a.id(), b.id()), k -> calculate(a, b));
     }
 
     private Evaluation calculate(Candidate a, Candidate b) {
-        Verdict specific = taste.pieces().get(Taste.Pair.from(a.id(), b.id())); // RN-21: o específico vence o geral
+        Verdict specific = taste.pieces().get(Taste.Pair.from(a.id(), b.id())); // RN-21: the specific beats the general
         if (specific == Verdict.NAO_COMBINA) {
             return new Evaluation(true, 0, null, null);
         }
@@ -403,7 +416,7 @@ public final class LookGenerator {
                     continue;
                 }
                 Verdict v = taste.colors().get(Taste.Pair.from(x, y));
-                if (v == Verdict.NAO_COMBINA) { // RN-20: elimina o look, não desconta ponto
+                if (v == Verdict.NAO_COMBINA) { // RN-20: eliminates the look, does not just take a point
                     return new Evaluation(true, 0, null, null);
                 }
                 if (v == Verdict.COMBINA && positive == null) {
@@ -425,15 +438,15 @@ public final class LookGenerator {
         if (positive != null) {
             return new Evaluation(false, LIKED_PAIR_POINTS, positive, warning);
         }
-        if (refusedOne != null) { // preferência positiva sempre vence a recusa; aqui não há nenhuma
+        if (refusedOne != null) { // a positive preference always beats a refusal; there is none here
             return new Evaluation(false, REFUSED_PAIR_POINTS, refusedOne, warning);
         }
         return warning == null ? Evaluation.NEUTRA : new Evaluation(false, 0, null, warning);
     }
 
-    // ---------- escolha dos 5 ----------
+    // ---------- choosing the 5 ----------
 
-    /** Pega os melhores, mas sem repetir a mesma peça de cima ou de baixo mais de duas vezes. */
+    /** Takes the best ones, without repeating the same top or bottom more than twice. */
     private List<SuggestedLook> vary(List<SuggestedLook> sortedList) {
         List<SuggestedLook> chosen = new ArrayList<>();
         Map<Long, Integer> usages = new HashMap<>();

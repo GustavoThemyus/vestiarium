@@ -28,9 +28,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 /**
- * Confere o token de identidade que o botao "Entrar com Google" entrega ao navegador: assinatura RS256 com as
- * chaves publicas do Google (guardadas por uma hora), emissor, publico (o ID do cliente deste app) e validade.
- * So aceita chaves RSA, entao um token assinado com HMAC nunca passa.
+ * Checks the identity token the "Sign in with Google" button hands to the browser: RS256 signature with Google's
+ * public keys (kept for one hour), issuer, audience (this app's client ID) and expiry. Only RSA keys are
+ * accepted, so an HMAC-signed token never passes.
  */
 @Component
 public class GoogleTokenVerifier {
@@ -57,7 +57,7 @@ public class GoogleTokenVerifier {
         this.json = json;
     }
 
-    /** O login so existe se o ID do cliente estiver configurado (variavel GOOGLE_CLIENT_ID). */
+    /** The sign-in only exists if the client ID is configured (GOOGLE_CLIENT_ID variable). */
     public boolean active() {
         return !clientId.isEmpty();
     }
@@ -103,7 +103,7 @@ public class GoogleTokenVerifier {
         }
         boolean oldRows = Instant.now().isAfter(keysLoadedAt.plus(KEY_TTL));
         if (oldRows || !keys.containsKey(kid)) {
-            // chave desconhecida pode ser rotacao do Google: recarrega, mas no maximo uma vez por minuto
+            // an unknown key may be Google rotating: reload, but at most once a minute
             if (oldRows || Instant.now().isAfter(keysLoadedAt.plusSeconds(60))) {
                 loadKeys();
             }

@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
 
 /**
- * Manifest do app instalável. É uma rota (e não o manifest.ts) porque o ícone muda conforme a escolha dela:
- * a tela Aparência troca o link do manifest para `?i=escuro`. O navegador busca o manifest sem cookies,
- * por isso a escolha viaja na URL, e não em cookie.
+ * Manifest of the installable app. It is a route (and not manifest.ts) because the icon changes with the user's
+ * choice: the Appearance screen switches the manifest link to `?i=escuro`. The browser fetches the manifest
+ * without cookies, so the choice travels in the URL and not in a cookie.
  */
 const THEMES = {
   light: { folder: "claro", backdrop: "#f8f9f3" },

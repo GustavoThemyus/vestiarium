@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
 
-/** Dominio puro das regras de composicao (RN-01 a RN-04). Sem banco, para teste unitario rapido. */
+/** Pure domain of the composition rules (RN-01 to RN-04). No database, for fast unit tests. */
 public final class LookValidator {
 
     public static final int MAX_ACCESSORIES = 3;
@@ -19,7 +19,7 @@ public final class LookValidator {
     }
 
     public static void validate(List<PieceSummary> pieces) {
-        // RN-04: nenhuma peca aparece duas vezes.
+        // RN-04: no piece appears twice.
         Set<Long> seen = new HashSet<>();
         for (PieceSummary p : pieces) {
             if (!seen.add(p.id())) {
@@ -35,11 +35,11 @@ public final class LookValidator {
         int base = bySlot.getOrDefault(Slot.BASE, 0);
         int onlyOne = bySlot.getOrDefault(Slot.PECA_UNICA, 0);
 
-        // RN-02: peca unica ocupa TOPO e BASE, que ficam bloqueados enquanto ela estiver no look.
+        // RN-02: a one-piece takes TOPO and BASE, which stay blocked while it is in the look.
         if (onlyOne > 0 && (top > 0 || base > 0)) {
             fail("LOOK_ONE_PIECE_BLOCKS", "Peça única ocupa topo e base: tire a parte de cima e a de baixo", "pieceIds");
         }
-        // RN-03: no maximo uma peca por slot; ate tres acessorios. Bolsa e acessorio sao slots separados.
+        // RN-03: at most one piece per slot; up to three accessories. Bag and accessory are separate slots.
         for (Slot s : Slot.values()) {
             int n = bySlot.getOrDefault(s, 0);
             if (s == Slot.ACESSORIO) {
@@ -50,7 +50,7 @@ public final class LookValidator {
                 fail("LOOK_DUPLICATE_SLOT", "Só cabe uma peça em " + label(s), "pieceIds");
             }
         }
-        // RN-01: minimo TOPO + BASE + CALCADO, ou PECA_UNICA + CALCADO.
+        // RN-01: at least TOPO + BASE + CALCADO, or PECA_UNICA + CALCADO.
         if (onlyOne == 0 && (top == 0 || base == 0)) {
             fail("LOOK_INCOMPLETE", "Falta parte de cima e parte de baixo (ou uma peça única)", "pieceIds");
         }
@@ -59,7 +59,7 @@ public final class LookValidator {
         }
     }
 
-    /** Ordem da colagem vertical (RF-19): topo, base, calcado, com a terceira peca ao lado. */
+    /** Order of the vertical collage (RF-19): top, bottom, footwear, with the third piece on the side. */
     public static int collageOrder(Slot s) {
         return switch (s) {
             case TOPO, PECA_UNICA -> 0;

@@ -15,7 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** RF-27. RN-08: agendar nao reserva nem bloqueia peca hoje; so registra qual look vale em qual dia. */
+/**
+ * RF-27. RN-08: scheduling does not reserve or block a piece today; it only records which look applies on which
+ * day.
+ */
 @Service
 public class ScheduleService {
 
@@ -29,7 +32,7 @@ public class ScheduleService {
         this.looks = looks;
     }
 
-    /** Trinta dias a partir de {@code inicio} (padrao: hoje), com os dias livres incluidos. */
+    /** Thirty days from {@code start} (default: today), free days included. */
     @Transactional(readOnly = true)
     public List<ScheduleDay> nextDays(Long userId, LocalDate start) {
         LocalDate from = start != null ? start : Dates.today();

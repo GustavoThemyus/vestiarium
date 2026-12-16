@@ -26,7 +26,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Fase 3: POST /sugestoes com a conta de seed (Escritório frio e formal, Faculdade quente). */
+/** Phase 3: POST /suggestions with the seeded account (cold, formal office; hot college). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -82,7 +82,7 @@ class SuggestionIntegrationTest {
         return upload(token, "/suggestions", json).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }
 
-    /** Guarda-roupa de teste: tem camiseta, sandália, par preto+vermelho e uma peça pesada demais para a faculdade. */
+    /** Test wardrobe: has a T-shirt, sandals, a black+red pair and a piece too heavy for college. */
     private record Wardrobe(long whiteBlouse, long blackBlouse, long heavyBlouse, long tshirt, long navyPants,
                            long redPants, long sneakers, long sandal, long cardiga, long bag) {
     }
@@ -106,7 +106,7 @@ class SuggestionIntegrationTest {
         return ids.stream().anyMatch(n -> n.longValue() == id);
     }
 
-    // ---------- testes ----------
+    // ---------- tests ----------
 
     @Test
     void officePlusCollegeOnlyGetsLooksSatisfyingBoth() throws Exception {
@@ -128,7 +128,7 @@ class SuggestionIntegrationTest {
             assertTrue(contains(ids, a.cardiga()), "a terceira peça faz a ponte térmica (RN-24)");
         }
         assertTrue(((List<?>) JsonPath.read(body, "$.looks[?(@.withLayer==false)]")).isEmpty());
-        // as duas faixas são calculadas e exibidas (RN-13)
+        // both bands are computed and shown (RN-13)
         assertTrue(((Number) JsonPath.read(body, "$.looks[0].bandWithoutLayer")).intValue() <= 3);
         assertTrue(((Number) JsonPath.read(body, "$.looks[0].bandWithLayer")).intValue() >= 4);
     }
@@ -139,7 +139,7 @@ class SuggestionIntegrationTest {
         wardrobe(token);
         long college = occasion(token, "Faculdade");
 
-        // seed: branco com azul COMBINA (+3). Calça azul-marinho não conta; blusa branca com tênis branco, sem par.
+        // seed: white with blue is COMBINA (+3). The navy trousers do not count; white blouse with white sneakers, no pair.
         piece(token, "Calça", "Azul", 3, 2);
         String body = suggest(token, "{\"occasionIds\":[" + college + "]}");
 
@@ -200,21 +200,21 @@ class SuggestionIntegrationTest {
         Wardrobe a = wardrobe(token);
         long home = occasion(token, "Casa");
 
-        // 31 °C: sem o suéter faixa 5 (RF-25)
+        // 31 °C: without the sweater the band is 5 (RF-25)
         String hot = suggest(token, "{\"occasionIds\":[" + home + "],\"maxTemperatureC\":31,\"minTemperatureC\":22}");
         assertFalse(lookIdsOf(hot).isEmpty());
         lookIdsOf(hot).forEach(ids -> assertFalse(contains(ids, a.heavyBlouse()), "suéter em dia de 31 °C"));
         assertTrue(((String) JsonPath.read(hot, "$.weather")).contains("31"));
 
-        // mínima de 10 °C: todo look sai com terceira peça
+        // low of 10 °C: every look comes with a third piece
         String cold = suggest(token, "{\"occasionIds\":[" + home + "],\"maxTemperatureC\":20,\"minTemperatureC\":10}");
         assertFalse(lookIdsOf(cold).isEmpty());
-        // frio exige faixa efetiva >= 4: ou a base já é quente (suéter) ou a terceira peça completa
+        // cold requires an effective band >= 4: either the bottom is already warm (sweater) or the third piece completes it
         assertTrue(((List<?>) JsonPath.read(cold, "$.looks[?(@.withLayer==false && @.bandWithoutLayer<4)]"))
                 .isEmpty(), "look sem terceira peça só passa se a base já aguenta o frio");
         assertTrue(((List<?>) JsonPath.read(cold, "$.looks[?(@.withLayer==true && @.bandWithLayer<4)]"))
                 .isEmpty());
-        // dia ameno e sem previsão não mudam nada
+        // a mild day and no forecast change nothing
         assertTrue(((String) JsonPath.read(suggest(token,
                 "{\"occasionIds\":[" + home + "],\"maxTemperatureC\":24,\"minTemperatureC\":18}"), "$.weather"))
                 .contains("ameno"));
@@ -227,14 +227,14 @@ class SuggestionIntegrationTest {
         Wardrobe a = wardrobe(token);
         long office = occasion(token, "Escritório");
 
-        // categoria com nome que o app nunca reconheceria, marcada como aberta por ela
+        // a category with a name the app would never recognize, marked as open by the user
         upload(token, "/catalogs/categories", "{\"name\":\"Salto vazado\",\"defaultSlot\":\"CALCADO\",\"openFootwear\":true}")
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.openFootwear").value(true));
         long openOne = piece(token, "Salto vazado", "Preto", 3, 1);
         String pinnedOpen = suggest(token, "{\"occasionIds\":[" + office + "],\"pinnedPieceIds\":[" + openOne + "]}");
         assertTrue(lookIdsOf(pinnedOpen).isEmpty(), "calçado marcado como aberto não serve para o escritório");
 
-        // a Sandália do seed vem marcada como aberta; desmarcar libera
+        // the seeded sandals come marked as open; unmarking releases them
         long sandalCategory = idOf(token, "categories", "Sandália");
         String pinnedSandal = "{\"occasionIds\":[" + office + "],\"pinnedPieceIds\":[" + a.sandal() + "]}";
         assertTrue(lookIdsOf(suggest(token, pinnedSandal)).isEmpty());
@@ -299,7 +299,7 @@ class SuggestionIntegrationTest {
         upload(owner, "/suggestions", "{\"occasionIds\":[]}").andExpect(status().isBadRequest());
         mvc.perform(post("/suggestions").contentType(MediaType.APPLICATION_JSON).content("{\"occasionIds\":[1]}"))
                 .andExpect(status().isUnauthorized());
-        // ocasião e peça de outra conta não existem para quem pergunta (RNF-06)
+        // another account's occasion and piece do not exist for whoever asks (RNF-06)
         upload(other, "/suggestions", "{\"occasionIds\":[" + ownersOccasion + "]}")
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("OCCASION_NOT_FOUND"));
         upload(other, "/suggestions", "{\"occasionIds\":[" + othersOccasion + "],\"pinnedPieceIds\":[" + a.whiteBlouse() + "]}")

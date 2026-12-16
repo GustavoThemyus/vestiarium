@@ -17,7 +17,7 @@ public class VerdictRepository {
         this.jdbc = jdbc;
     }
 
-    /** O par e gravado com o menor id primeiro; registrar de novo troca o veredito (RF-21). */
+    /** The pair is stored with the lower id first; registering again replaces the verdict (RF-21). */
     public Long save(Long userId, Long lesser, Long greater, Verdict v) {
         return jdbc.sql("INSERT INTO veredito_par (usuario_id, peca_a_id, peca_b_id, veredito) VALUES (:u, :a, :b, :v) "
                         + "ON CONFLICT (usuario_id, peca_a_id, peca_b_id) DO UPDATE SET veredito = EXCLUDED.veredito "

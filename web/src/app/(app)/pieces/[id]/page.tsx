@@ -72,7 +72,9 @@ export default function PieceDetail() {
     }
   }
 
-  /** RF-08 / RN-26: se a peca esta em looks, o servidor pede confirmacao e deixa esses looks incompletos. */
+  /**
+   * RF-08 / RN-26: if the piece is in looks, the server asks for confirmation and leaves those looks incomplete.
+   */
   async function destroy(confirm = false) {
     setError(null);
     try {

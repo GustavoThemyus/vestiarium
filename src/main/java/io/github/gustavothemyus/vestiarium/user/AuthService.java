@@ -35,7 +35,7 @@ public class AuthService {
             throw new BusinessException(HttpStatus.CONFLICT, "EMAIL_IN_USE", "E-mail já cadastrado", "email");
         }
         User u = users.save(new User(email, encoder.encode(req.password()), req.name().trim()));
-        seed.createFor(u.getId()); // catalogos iniciais e preferencias de cor, na mesma transacao
+        seed.createFor(u.getId()); // initial catalogs and color preferences, in the same transaction
         return token(u);
     }
 
@@ -49,8 +49,9 @@ public class AuthService {
     }
 
     /**
-     * Entra (ou cria a conta) com o token de identidade do Google. O e-mail verificado liga ao cadastro que ja
-     * existir; depois da primeira vez a conta e achada pelo "sub", que nao muda nem se o e-mail mudar.
+     * Signs in (or creates the account) with Google's identity token. The verified e-mail links to an existing
+     * account; after the first time the account is found by "sub", which does not change even if the e-mail
+     * does.
      */
     @Transactional
     public TokenResponse signInWithGoogle(String credential) {
@@ -63,7 +64,7 @@ public class AuthService {
         if (u == null) {
             u = users.findByEmail(id.email()).orElse(null);
             if (u != null) {
-                if (u.getGoogleSub() != null) { // o e-mail ja esta ligado a outra conta Google
+                if (u.getGoogleSub() != null) { // the e-mail is already linked to another Google account
                     throw new BusinessException(HttpStatus.CONFLICT, "GOOGLE_DIFFERENT_ACCOUNT",
                             "Este e-mail já está ligado a outra conta do Google", null);
                 }

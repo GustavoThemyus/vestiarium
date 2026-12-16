@@ -36,7 +36,7 @@ public class LookRepository {
                 .param("u", userId).param("n", name).query(Long.class).single();
     }
 
-    /** Editar com uma composicao valida tira o look do estado "incompleto" (RN-26). */
+    /** Editing with a valid composition takes the look out of the "incomplete" state (RN-26). */
     public int update(Long userId, Long id, String name) {
         return jdbc.sql("UPDATE look SET nome = :n, incompleto = FALSE WHERE usuario_id = :u AND id = :id")
                 .param("n", name).param("u", userId).param("id", id).update();
@@ -117,7 +117,7 @@ public class LookRepository {
                 .param("u", userId).param("ids", ids).query(Long.class).single();
     }
 
-    /** Looks do usuario que contem a peca (RF-08, RN-26). */
+    /** The user's looks that contain the piece (RF-08, RN-26). */
     public List<LookRow> looksWithPiece(Long userId, Long pieceId) {
         return jdbc.sql("SELECT l.* FROM look l JOIN look_item i ON i.look_id = l.id "
                         + "WHERE l.usuario_id = :u AND i.peca_id = :p ORDER BY l.id")

@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // suppressHydrationWarning: o script abaixo põe a classe "dark" antes do React hidratar
+    // suppressHydrationWarning: the script below adds the "dark" class before React hydrates
     <html lang="pt-BR" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

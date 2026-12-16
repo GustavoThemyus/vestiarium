@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * Guarda a foto numa tabela do Postgres. A tela ja entrega JPEG de ate 300 KB (RNF-04), entao 300 pecas
- * ocupam cerca de 90 MB, e nao depende de bucket pago. A API serve em GET /fotos/{id} com cache longo.
+ * Stores the photo in a Postgres table. The app already sends a JPEG of up to 300 KB (RNF-04), so 300 pieces
+ * take about 90 MB and need no paid bucket. The API serves it at GET /fotos/{id} with a long cache.
  */
 public class DatabasePhotoStorage implements PhotoStorage {
 

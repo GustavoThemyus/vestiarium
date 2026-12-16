@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-/** Foto de perfil redonda; sem foto, as iniciais sobre o vinho. */
+/** Round profile photo; without one, the initials over the wine color. */
 export function Avatar({ name, photoUrl, className = "h-12 w-12 text-lg" }: { name: string; photoUrl?: string | null; className?: string }) {
   const initials = name
     .trim()

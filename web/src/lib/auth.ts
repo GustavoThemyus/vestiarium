@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { getToken, subscribeToken } from "./api";
 
-/** undefined = ainda nao hidratou no navegador; null = sem login; string = logada. */
+/** undefined = not hydrated in the browser yet; null = not logged in; string = logged in. */
 export function useToken(): string | null | undefined {
   return useSyncExternalStore(subscribeToken, getToken, () => undefined);
 }
