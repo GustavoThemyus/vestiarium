@@ -235,7 +235,7 @@ function Builder({ initial }: { initial?: Look }) {
         </p>
       </div>
 
-      <div className="sticky bottom-(--bar) after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream flex items-center gap-3 bg-cream/95 px-5 pb-3 pt-3 backdrop-blur">
+      <div className="fade-above sticky bottom-(--bar) z-10 mt-4 after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream flex items-center gap-3 bg-cream px-5 pb-3 pt-3">
         <p className="min-w-0 flex-1 text-sm text-ink/70">{t(missingText ?? "Look completo")}</p>
         <Button className="min-w-40" disabled={!!missingText} onClick={() => setSaving(true)}>
           {t("Salvar look")}

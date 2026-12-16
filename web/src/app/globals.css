@@ -17,6 +17,7 @@
   --line: #e7ded4;
   --edge: #cbbdae; /* borders of fields, buttons and options: stronger than the dividers (--line) */
   --ink: #2a2220;
+  --shade: rgb(70 45 35 / 0.09); /* tint of the soft edge under the header and above pinned bars */
   color-scheme: light;
 }
 
@@ -29,6 +30,7 @@
   --line: #2e1519;
   --edge: #5a343c;
   --ink: #f3ede4;
+  --shade: rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 
@@ -102,6 +104,42 @@ textarea {
 }
 .dark .glass::before {
   border-color: rgb(255 255 255 / 0.14);
+}
+
+/*
+   Soft edge, so content dissolves under the header and above a pinned bar instead of being cut: the background color
+   fading out, with a light shade that keeps the edge visible. Both depend on the theme.
+ */
+.fade-below::after,
+.fade-above::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--fade-to), var(--shade), transparent),
+    linear-gradient(
+      var(--fade-to),
+      var(--cream),
+      color-mix(in srgb, var(--cream) 70%, transparent) 35%,
+      color-mix(in srgb, var(--cream) 25%, transparent) 70%,
+      transparent
+    );
+}
+.fade-below::after {
+  --fade-to: to bottom;
+  top: 100%;
+  opacity: 0; /* only once the page has scrolled: at the top there is nothing under the header */
+  transition: opacity 0.2s ease;
+}
+.fade-below[data-scrolled]::after {
+  opacity: 1;
+}
+.fade-above::before {
+  --fade-to: to top;
+  bottom: 100%;
 }
 
 .rolagem-horizontal {

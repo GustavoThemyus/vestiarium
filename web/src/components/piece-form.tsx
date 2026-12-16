@@ -536,7 +536,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
         <p className="text-xs text-ink/60">{t("Cor escolhida:")}{" "}{t(primaryColor.name)}</p>
       )}
 
-      <div className="sticky bottom-(--bar) after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream -mx-5 flex gap-2 bg-cream/95 px-5 pb-3 pt-3 backdrop-blur">
+      <div className="fade-above sticky bottom-(--bar) z-10 mt-4 after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream -mx-5 flex gap-2 bg-cream px-5 pb-3 pt-3">
         <Button type="submit" className="flex-1" disabled={save.isPending || uploadPhoto.isPending || processing}>
           {save.isPending ? t("Salvando…") : t("Salvar")}
         </Button>

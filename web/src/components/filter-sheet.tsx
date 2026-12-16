@@ -127,7 +127,7 @@ export function FilterSheet({
           ))}
         </Group>
       )}
-      <div className="sticky bottom-0 flex gap-2 bg-cream pt-2">
+      <div className="fade-above sticky bottom-0 -mx-5 mt-4 flex gap-2 bg-cream px-5 pt-2 after:absolute after:inset-x-0 after:top-full after:h-[calc(1.25rem+env(safe-area-inset-bottom))] after:bg-cream">
         <Button
           variant="secondary"
           className="flex-1"

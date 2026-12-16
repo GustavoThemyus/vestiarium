@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ButtonHTMLAttributes, type ReactNode, useLayoutEffect, useRef } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { LogoV } from "./logo";
 import { closeSheet, leaveScreen } from "@/lib/transitions";
 import { CloseIcon, BackIcon } from "./icons";
@@ -342,12 +342,18 @@ export function Sheet({
  * in the middle and the action on the right. A wide action can push the title off center. With `voltar`: round
  * button, small centered title (internal screens).
  */
+function subscribeScroll(notice: () => void) {
+  window.addEventListener("scroll", notice, { passive: true });
+  return () => window.removeEventListener("scroll", notice);
+}
+
 export function ScreenHeader({ title, action, backHref }: { title: string; action?: ReactNode; backHref?: string }) {
   const t = useT();
+  const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 2, () => false);
   const top = "pt-[calc(0.75rem+env(safe-area-inset-top))]";
   if (backHref) {
     return (
-      <header className={`sticky top-0 z-10 bg-cream px-4 pb-3 ${top}`}>
+      <header data-scrolled={scrolled || undefined} className={`fade-below sticky top-0 z-10 bg-cream px-4 pb-3 ${top}`}>
         <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
           <Link href={backHref} onClick={leaveScreen} aria-label={t("Voltar")} className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
             <BackIcon width={22} height={22} />
@@ -359,7 +365,7 @@ export function ScreenHeader({ title, action, backHref }: { title: string; actio
     );
   }
   return (
-    <header className={`sticky top-0 z-10 bg-cream px-5 pb-3 ${top}`}>
+    <header data-scrolled={scrolled || undefined} className={`fade-below sticky top-0 z-10 bg-cream px-5 pb-3 ${top}`}>
       <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex justify-start">
           <LogoV className="h-6 w-auto text-wine" />
