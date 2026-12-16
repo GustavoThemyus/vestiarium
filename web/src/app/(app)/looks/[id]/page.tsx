@@ -9,6 +9,7 @@ import { Button, ScreenHeader, Field, CARD_CLASS, INPUT_CLASS, Loading, Chip, Er
 import { tomorrowIso, todayIso, plusDaysIso, LAST_SCHEDULE_DAY } from "@/lib/dates";
 import { useSaveLook, useBookSchedule, useDeleteLook, useFavoriteLook, useLook, useOccasions, useLookUsage } from "@/lib/queries";
 import { useT } from "@/lib/i18n";
+import { useAssistantActive, useLookTip } from "@/lib/assistant";
 
 export default function LookDetail() {
   const t = useT();
@@ -22,6 +23,8 @@ export default function LookDetail() {
   const remove = useDeleteLook();
   const book = useBookSchedule();
   const save = useSaveLook();
+  const assistantOn = useAssistantActive();
+  const tip = useLookTip();
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState("");
   const [scheduling, setScheduling] = useState(false);
@@ -111,6 +114,16 @@ export default function LookDetail() {
           </p>
         )}
         {error && <ErrorBanner message={error} />}
+
+        {assistantOn && !l.incomplete && (
+          <div className="flex flex-col gap-2">
+            {tip.data?.tip && <p className={`${CARD_CLASS} p-4 text-sm`}>{tip.data.tip}</p>}
+            {tip.isError && <ErrorBanner message={errorMessage(tip.error)} />}
+            <Button variant="secondary" disabled={tip.isPending} onClick={() => tip.mutate(l.id)}>
+              {tip.isPending ? t("Pensando…") : t("Dica da IA")}
+            </Button>
+          </div>
+        )}
 
         <div className="flex flex-col gap-2">
           {allUsed ? (

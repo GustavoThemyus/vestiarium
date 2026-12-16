@@ -9,6 +9,7 @@ import { Button, ScreenHeader, CARD_CLASS, INPUT_CLASS, Loading, Chip, ErrorBann
 import { useLook, useOccasions, useSlotPieces, useSaveLook } from "@/lib/queries";
 import type { Look, Piece, PieceSummary, Slot } from "@/lib/types";
 import { useT } from "@/lib/i18n";
+import { useAssistantActive, useLookNames } from "@/lib/assistant";
 
 interface ChoiceGroup {
   top?: PieceSummary;
@@ -143,6 +144,8 @@ function Builder({ initial }: { initial?: Look }) {
   const [onePieceMode, setOnePieceMode] = useState(() => !!fromLook(initial).onlyOne);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState(initial?.name ?? "");
+  const assistantOn = useAssistantActive();
+  const lookNames = useLookNames();
   const [chosenOccasions, setChosenOccasions] = useState<number[]>(initial?.occasionIds ?? []);
   const [error, setError] = useState<string | null>(null);
   const occasions = useOccasions();
@@ -195,6 +198,24 @@ function Builder({ initial }: { initial?: Look }) {
           className={INPUT_CLASS}
           placeholder={t("Nome do look (opcional). Ex.: Reunião de segunda")}
         />
+        {assistantOn && pieces.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={lookNames.isPending}
+              onClick={() => lookNames.mutate(pieces.map((p) => p.id))}
+              className="rounded-full border border-edge bg-card px-4 py-2 text-sm disabled:opacity-60"
+            >
+              {lookNames.isPending ? t("Pensando…") : t("Sugerir nome com IA")}
+            </button>
+            {lookNames.data?.names.map((n) => (
+              <Chip key={n} active={name === n} onClick={() => setName(n)}>
+                {n}
+              </Chip>
+            ))}
+            {lookNames.isError && <ErrorBanner message={errorMessage(lookNames.error)} />}
+          </div>
+        )}
         {pieces.length > 0 && (
           <div className={`${CARD_CLASS} p-4`}>
             <p className="mb-3 text-sm text-ink/55">{t("Prévia")}</p>

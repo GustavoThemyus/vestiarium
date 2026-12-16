@@ -90,6 +90,13 @@ use um monitor externo, como o <https://cron-job.org>: chamada a `https://vestia
 
 Com as duas variáveis, o botão usa a Cloudflare (FLUX.2 klein) no lugar do Gemini. A cota gratuita é de 10.000 neurônios por dia.
 
+## IA de texto (opcional, Gemini gratuito)
+
+Com `GEMINI_API_KEY` no Render, o app preenche os detalhes da peça pela foto, sugere nome e dica de look, escolhe o
+look de um dia e resume os lembretes da semana. Usa os modelos `gemini-3.1-flash-lite` e, se ele falhar,
+`gemini-flash-lite-latest`, que têm cota gratuita (limite de 60 pedidos por hora por pessoa). No plano gratuito o
+Google pode usar o que é enviado para melhorar os produtos dele.
+
 ## Melhorar foto com IA (opcional, Gemini)
 
 O botão "Melhorar com IA" no cadastro de peça só aparece quando o servidor tem a chave do Gemini. A foto é enviada ao Google; a chave fica só no servidor (Render) e nunca vai ao navegador. Há limite de 20 pedidos por hora por pessoa para proteger a cota.

@@ -9,6 +9,7 @@ import { useSchedule, useBookSchedule, useLooks, useOccasions, useUnschedule } f
 import type { ScheduleDay } from "@/lib/types";
 import Link from "next/link";
 import { useLang, useT } from "@/lib/i18n";
+import { useAssistantActive, usePickDay, useWeekReminders } from "@/lib/assistant";
 
 function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
   const t = useT();
@@ -75,6 +76,17 @@ export default function Schedule() {
     }
   }
 
+  const assistantOn = useAssistantActive();
+  const pickDay = usePickDay();
+  const reminders = useWeekReminders();
+  const picked = looks.data?.find((l) => l.id === pickDay.data?.lookId);
+
+  function openPicker(date: string | null) {
+    setError(null);
+    pickDay.reset();
+    setPicking(date);
+  }
+
   const validOnes = looks.data?.filter((l) => !l.incomplete) ?? [];
 
   return (
@@ -83,6 +95,21 @@ export default function Schedule() {
       <div className="flex flex-col gap-3 px-5 py-2">
         <p className="px-1 text-xs text-ink/55">{t("Próximos 30 dias. Agendar não deixa as peças indisponíveis hoje.")}</p>
         {error && !picking && <ErrorBanner message={error} />}
+        {assistantOn && (
+          <div className="flex flex-col gap-2">
+            {reminders.data && (
+              <ul className={`${CARD_CLASS} flex list-disc flex-col gap-2 py-4 pl-9 pr-4 text-sm`}>
+                {reminders.data.reminders.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            )}
+            {reminders.isError && <ErrorBanner message={errorMessage(reminders.error)} />}
+            <Button variant="secondary" disabled={reminders.isPending} onClick={() => reminders.mutate()}>
+              {reminders.isPending ? t("Pensando…") : t("Lembretes da semana (IA)")}
+            </Button>
+          </div>
+        )}
         {schedule.isPending ? (
           <Loading />
         ) : schedule.isError ? (
@@ -90,13 +117,13 @@ export default function Schedule() {
         ) : (
           <ul className="flex flex-col gap-3">
             {schedule.data.map((d) => (
-              <Day key={d.date} day={d} onChoose={() => { setError(null); setPicking(d.date); }} />
+              <Day key={d.date} day={d} onChoose={() => openPicker(d.date)} />
             ))}
           </ul>
         )}
       </div>
 
-      <Sheet open={!!picking} onClose={() => setPicking(null)} title={t("Escolher look")}>
+      <Sheet open={!!picking} onClose={() => openPicker(null)} title={t("Escolher look")}>
         <div className="flex flex-col gap-3">
           {error && <ErrorBanner message={error} />}
           {looks.isPending ? (
@@ -109,6 +136,30 @@ export default function Schedule() {
             </EmptyState>
           ) : (
             <ul className="flex flex-col gap-2">
+              {assistantOn && (
+                <li className="flex flex-col gap-2">
+                  <Button disabled={pickDay.isPending} onClick={() => picking && pickDay.mutate(picking)}>
+                    {pickDay.isPending ? t("Pensando…") : t("Deixar a IA escolher")}
+                  </Button>
+                  {pickDay.isError && <ErrorBanner message={errorMessage(pickDay.error)} />}
+                  {picked && (
+                    <div className={`${CARD_CLASS} flex flex-col gap-3 p-3`}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-16 shrink-0 rounded-2xl bg-cream p-1">
+                          <Collage items={picked.items} />
+                        </div>
+                        <span className="min-w-0 text-sm">
+                          <span className="block truncate font-medium">{picked.name ?? t("Look sem nome")}</span>
+                          <span className="block text-xs text-ink/60">{pickDay.data?.reason}</span>
+                        </span>
+                      </div>
+                      <Button variant="secondary" disabled={book.isPending} onClick={() => choose(picked.id)}>
+                        {t("Agendar este")}
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              )}
               {validOnes.map((l) => (
                 <li key={l.id}>
                   <button
@@ -126,7 +177,7 @@ export default function Schedule() {
               ))}
             </ul>
           )}
-          <Button variant="secondary" onClick={() => setPicking(null)}>
+          <Button variant="secondary" onClick={() => openPicker(null)}>
             {t("Cancelar")}
           </Button>
         </div>

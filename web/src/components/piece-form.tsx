@@ -9,6 +9,7 @@ import { CameraIcon, ImageIcon } from "@/components/icons";
 import { Loading, Button, Field, INPUT_CLASS, Chip, ErrorBanner, errorMessage } from "@/components/ui";
 import { dominantColor, closestColor } from "@/lib/color";
 import { finishAiPhoto, standardizePhoto, preparePhoto, shrinkPhoto } from "@/lib/image";
+import { useAssistantActive, useDescribePiece } from "@/lib/assistant";
 import { useCatalog, useCreateTag, useUploadPhoto, useTags, useAiPhotoConfig, useAiImprovePhoto, useSavePiece } from "@/lib/queries";
 import { SLOTS, SLOT_LABEL, type Piece, type PieceBody, type Slot } from "@/lib/types";
 import { useT } from "@/lib/i18n";
@@ -126,6 +127,10 @@ export function PieceForm({ piece }: { piece?: Piece }) {
   const uploadPhoto = useUploadPhoto();
   const aiConfig = useAiPhotoConfig();
   const aiImprove = useAiImprovePhoto();
+  const assistantOn = useAssistantActive();
+  const describe = useDescribePiece();
+  const [describeNote, setDescribeNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const moreDetails = useRef<HTMLDetailsElement>(null);
 
   const { control, handleSubmit, setValue, register, reset, formState } = useForm<Values>({
     resolver: zodResolver(schema) as Resolver<Values>,
@@ -194,10 +199,44 @@ export function PieceForm({ piece }: { piece?: Piece }) {
     }
   }
 
+  /** Fills what is still empty with what the AI sees in the photo; the color also replaces the app's own guess. */
+  async function fillFromPhoto() {
+    if (!versions) return;
+    setDescribeNote(null);
+    try {
+      const s = await describe.mutateAsync(await shrinkPhoto(versions.file));
+      let slot = effectiveSlot;
+      if (!v.categoryId && s.categoryId) {
+        set("categoryId", s.categoryId);
+        slot = s.slot ?? undefined;
+        applySlotDefaults(slot);
+      }
+      if (s.primaryColorId) {
+        set("primaryColorId", s.primaryColorId);
+        setSuggestedColor(colors.data?.find((c) => c.id === s.primaryColorId)?.name ?? null);
+      }
+      const hasSleeve = !slot || !SLOTS_WITHOUT_SLEEVE_OR_ALONE.includes(slot);
+      if (!v.secondaryColorId && s.secondaryColorId) set("secondaryColorId", s.secondaryColorId);
+      if (!v.patternId && s.patternId) set("patternId", s.patternId);
+      if (!v.fabricId && s.fabricId) set("fabricId", s.fabricId);
+      if (hasSleeve && !v.sleeveLengthId && s.sleeveLengthId) set("sleeveLengthId", s.sleeveLengthId);
+      if (!v.formality && s.formality) set("formality", s.formality);
+      if (!v.thermalBand && s.thermalBand) set("thermalBand", s.thermalBand);
+      if (!v.pieceLength && s.pieceLength) set("pieceLength", s.pieceLength);
+      if (!v.brand && s.brand) set("brand", s.brand);
+      if (!v.name && s.name) set("name", s.name);
+      if (moreDetails.current) moreDetails.current.open = true;
+      setDescribeNote({ ok: true, text: t("Preenchido pela IA. Confira antes de salvar.") });
+    } catch (e) {
+      setDescribeNote({ ok: false, text: errorMessage(e) });
+    }
+  }
+
   async function onPickPhoto(file: File | undefined) {
     if (!file) return;
     setError(null);
     setAiError(null);
+    setDescribeNote(null);
     setProcessing(true);
     try {
       const ready = await preparePhoto(file);
@@ -329,6 +368,16 @@ export function PieceForm({ piece }: { piece?: Piece }) {
               </Chip>
             </div>
           )}
+          {versions && assistantOn && (
+            <div className="flex flex-col gap-1 px-3">
+              <Button variant="secondary" onClick={fillFromPhoto} disabled={processing || describe.isPending}>
+                {describe.isPending ? t("A IA está olhando a foto…") : t("Preencher detalhes com IA")}
+              </Button>
+              {describeNote && !describeNote.ok && <ErrorBanner message={describeNote.text} />}
+              {describeNote?.ok && <p role="status" className="px-2 text-xs font-medium text-ink/70">{describeNote.text}</p>}
+              <p className="px-2 text-xs text-ink/55">{t("Usa o Gemini na cota gratuita: o Google pode usar o que é enviado para melhorar os produtos dele.")}</p>
+            </div>
+          )}
           {versions && aiConfig.data?.active && (
             <div className="flex flex-col gap-1 px-3">
               <Button variant="secondary" onClick={improve} disabled={processing || aiImprove.isPending || !effectiveSlot}>
@@ -407,7 +456,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
         <ChoiceGroup options={colors.data ?? []} value={v.primaryColorId} onChange={(id) => set("primaryColorId", id)} color />
       </section>
 
-      <details className="glass rounded-3xl bg-card p-5">
+      <details ref={moreDetails} className="glass rounded-3xl bg-card p-5">
         <summary className="flex h-10 cursor-pointer items-center text-base font-medium">{t("Mais detalhes (opcional)")}</summary>
         <div className="mt-4 flex flex-col gap-5">
           <Field label={t("Nome")}>
