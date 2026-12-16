@@ -8,8 +8,8 @@ import { z } from "zod";
 import { IconeCamera, IconeImagem } from "@/components/icones";
 import { Botao, Campo, CLASSE_INPUT, Chip, Erro, mensagemDeErro } from "@/components/ui";
 import { corDominante, corMaisProxima } from "@/lib/cor";
-import { padronizarFoto, prepararFoto } from "@/lib/imagem";
-import { useCatalogo, useCriarEtiqueta, useEnviarFoto, useEtiquetas, useSalvarPeca } from "@/lib/queries";
+import { finalizarFotoIa, padronizarFoto, prepararFoto, reduzirFoto } from "@/lib/imagem";
+import { useCatalogo, useCriarEtiqueta, useEnviarFoto, useEtiquetas, useFotoIaAtiva, useMelhorarFotoIa, useSalvarPeca } from "@/lib/queries";
 import { SLOTS, SLOT_ROTULO, type Peca, type PecaCorpo, type Slot } from "@/lib/types";
 
 const esquema = z.object({
@@ -121,6 +121,8 @@ export function PecaForm({ peca }: { peca?: Peca }) {
   const criarEtiqueta = useCriarEtiqueta();
   const salvar = useSalvarPeca();
   const enviarFoto = useEnviarFoto();
+  const iaAtiva = useFotoIaAtiva();
+  const melhorarIa = useMelhorarFotoIa();
 
   const { control, handleSubmit, setValue, register, reset, formState } = useForm<Valores>({
     resolver: zodResolver(esquema) as Resolver<Valores>,
@@ -134,7 +136,8 @@ export function PecaForm({ peca }: { peca?: Peca }) {
   const [preview, setPreview] = useState<string | null>(peca?.fotoUrl ?? null);
   const [foto, setFoto] = useState<Blob | null>(null);
   // as duas versões da foto nova: a padronizada (recortada, 4:5, fundo branco) e a original (quadrada); null = não deu para recortar
-  const [versoes, setVersoes] = useState<{ original: Blob; padrao: Blob | null } | null>(null);
+  const [versoes, setVersoes] = useState<{ original: Blob; padrao: Blob | null; ia: Blob | null; arquivo: File } | null>(null);
+  const [versaoAtual, setVersaoAtual] = useState<"padrao" | "original" | "ia">("original");
   const [mostrandoPadrao, setMostrandoPadrao] = useState(false);
   // se a peca ja foi salva mas a foto falhou, tentar de novo atualiza a mesma peca em vez de duplicar
   const [salvaId, setSalvaId] = useState<number | null>(null);
@@ -163,13 +166,27 @@ export function PecaForm({ peca }: { peca?: Peca }) {
     if (semManga) set("vesteSozinha", true);
   }
 
-  function escolherVersao(blob: Blob, padrao: boolean) {
+  function escolherVersao(blob: Blob, qual: "padrao" | "original" | "ia") {
     setFoto(blob);
-    setMostrandoPadrao(padrao);
+    setVersaoAtual(qual);
+    setMostrandoPadrao(qual !== "original");
     setPreview((antigo) => {
       if (antigo?.startsWith("blob:")) URL.revokeObjectURL(antigo);
       return URL.createObjectURL(blob);
     });
+  }
+
+  async function melhorar() {
+    if (!versoes) return;
+    setErro(null);
+    try {
+      const gerada = await melhorarIa.mutateAsync(await reduzirFoto(versoes.arquivo));
+      const final = await finalizarFotoIa(gerada);
+      setVersoes({ ...versoes, ia: final });
+      escolherVersao(final, "ia");
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    }
   }
 
   async function aoEscolherFoto(arquivo: File | undefined) {
@@ -184,8 +201,8 @@ export function PecaForm({ peca }: { peca?: Peca }) {
       } catch {
         padrao = null; // se o recorte falhar por qualquer motivo, a foto original segue valendo
       }
-      setVersoes({ original: pronta, padrao });
-      escolherVersao(padrao ?? pronta, !!padrao);
+      setVersoes({ original: pronta, padrao, ia: null, arquivo: arquivo });
+      escolherVersao(padrao ?? pronta, padrao ? "padrao" : "original");
       const rgb = await corDominante(pronta);
       const paleta = cores.data ?? [];
       const sugerida = rgb ? corMaisProxima(rgb, paleta) : null;
@@ -289,14 +306,29 @@ export function PecaForm({ peca }: { peca?: Peca }) {
               </p>
             )}
           </div>
-          {versoes?.padrao && (
-            <div className="flex gap-2 px-3" role="group" aria-label="Versão da foto">
-              <Chip ativo={mostrandoPadrao} onClick={() => escolherVersao(versoes.padrao!, true)}>
-                Padronizada
-              </Chip>
-              <Chip ativo={!mostrandoPadrao} onClick={() => escolherVersao(versoes.original, false)}>
+          {versoes && (versoes.padrao || versoes.ia) && (
+            <div className="flex flex-wrap gap-2 px-3" role="group" aria-label="Versão da foto">
+              {versoes.padrao && (
+                <Chip ativo={versaoAtual === "padrao"} onClick={() => escolherVersao(versoes.padrao!, "padrao")}>
+                  Padronizada
+                </Chip>
+              )}
+              {versoes.ia && (
+                <Chip ativo={versaoAtual === "ia"} onClick={() => escolherVersao(versoes.ia!, "ia")}>
+                  IA
+                </Chip>
+              )}
+              <Chip ativo={versaoAtual === "original"} onClick={() => escolherVersao(versoes.original, "original")}>
                 Original
               </Chip>
+            </div>
+          )}
+          {versoes && iaAtiva.data?.ativo && (
+            <div className="flex flex-col gap-1 px-3">
+              <Botao variante="secundario" onClick={melhorar} disabled={processando || melhorarIa.isPending}>
+                {melhorarIa.isPending ? "A IA está arrumando a foto…" : versoes.ia ? "Refazer com IA" : "Melhorar com IA"}
+              </Botao>
+              <p className="px-2 text-xs text-tinta/55">Usa o Gemini (Google): esta foto é enviada ao Google. Pode levar até meio minuto.</p>
             </div>
           )}
           {versoes && !versoes.padrao && (

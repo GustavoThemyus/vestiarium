@@ -393,3 +393,31 @@ export async function padronizarFoto(arquivo: File): Promise<Blob | null> {
     bitmap.close();
   }
 }
+
+/** Foto inteira (sem recortar) reduzida para ir à IA: lado maior até 1024 px, JPEG. */
+export async function reduzirFoto(arquivo: File): Promise<Blob> {
+  return imageCompression(arquivo, { maxSizeMB: 0.8, maxWidthOrHeight: 1024, useWebWorker: true, fileType: "image/jpeg" });
+}
+
+/** Imagem devolvida pela IA: encaixa na moldura 4:5 sobre branco (sem cortar) e comprime até 300 KB. */
+export async function finalizarFotoIa(imagem: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(imagem);
+  try {
+    const { c, ctx } = nova(MOLDURA_LARGURA, MOLDURA_ALTURA);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, MOLDURA_LARGURA, MOLDURA_ALTURA);
+    const k = Math.min(MOLDURA_LARGURA / bitmap.width, MOLDURA_ALTURA / bitmap.height);
+    const w = bitmap.width * k;
+    const h = bitmap.height * k;
+    ctx.drawImage(bitmap, (MOLDURA_LARGURA - w) / 2, (MOLDURA_ALTURA - h) / 2, w, h);
+    const jpeg = await new Promise<Blob>((ok, falha) => c.toBlob((b) => (b ? ok(b) : falha(new Error("Falha ao montar a foto"))), "image/jpeg", 0.92));
+    return await imageCompression(new File([jpeg], "peca.jpg", { type: "image/jpeg" }), {
+      maxSizeMB: LIMITE_FOTO_KB / 1024,
+      maxWidthOrHeight: MOLDURA_ALTURA,
+      useWebWorker: true,
+      fileType: "image/jpeg",
+    });
+  } finally {
+    bitmap.close();
+  }
+}

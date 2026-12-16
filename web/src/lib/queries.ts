@@ -187,6 +187,29 @@ export function useSalvarPeca() {
 }
 
 /** Envia a foto ja recortada e comprimida (JPEG de ate 300 KB) para o servidor guardar no bucket. */
+/** O botão "Melhorar com IA" só existe se o servidor tiver a chave do Gemini. */
+export function useFotoIaAtiva() {
+  return useQuery({
+    queryKey: ["ia-foto-config"],
+    queryFn: () => api<{ ativo: boolean }>("/ia/foto/config"),
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+}
+
+/** Manda a foto ao servidor, que pede ao Gemini a versão de catálogo. Devolve a imagem pronta. */
+export function useMelhorarFotoIa() {
+  return useMutation({
+    mutationFn: async (foto: Blob) => {
+      const form = new FormData();
+      form.append("arquivo", foto, "peca.jpg");
+      const r = await api<{ imagem: string; tipo: string }>("/ia/foto/melhorar", { metodo: "POST", corpo: form });
+      const bytes = Uint8Array.from(atob(r.imagem), (c) => c.charCodeAt(0));
+      return new Blob([bytes], { type: r.tipo });
+    },
+  });
+}
+
 export function useEnviarFoto() {
   const qc = useQueryClient();
   return useMutation({

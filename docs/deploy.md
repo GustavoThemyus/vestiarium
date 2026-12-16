@@ -75,3 +75,12 @@ O botão "Continuar com Google" só aparece quando o servidor tem o ID do client
 5. Confira: `curl https://vestiarium-api.onrender.com/auth/google/config` deve devolver `{"clientId":"...apps.googleusercontent.com"}` e o botão aparece na tela de login.
 
 Como funciona: quem entra pelo Google com um e-mail já cadastrado cai na mesma conta (o Google confirma o e-mail). Quem é novo ganha uma conta com os catálogos iniciais e, em **Mais → Conta**, pode definir uma senha para também entrar por e-mail e senha.
+
+## Melhorar foto com IA (opcional, Gemini)
+
+O botão "Melhorar com IA" no cadastro de peça só aparece quando o servidor tem a chave do Gemini. A foto é enviada ao Google; a chave fica só no servidor (Render) e nunca vai ao navegador. Há limite de 20 pedidos por hora por pessoa para proteger a cota.
+
+1. Abra <https://aistudio.google.com/apikey> com a conta Google e crie uma chave de API (**Create API key**).
+2. No Render, serviço da API → **Environment** → adicione `GEMINI_API_KEY` com a chave → **Save Changes**.
+3. Confira: `curl -H "Authorization: Bearer SEU_TOKEN" https://vestiarium-api.onrender.com/ia/foto/config` deve devolver `{"ativo":true}`.
+4. Se aparecer "A cota gratuita do Gemini acabou", o plano gratuito não cobre modelos de imagem na sua conta. Ative a cobrança no projeto do Google (custa uns US$ 0,03 por foto) ou use só a foto padronizada. O modelo pode ser trocado com `GEMINI_MODELO`.
