@@ -1,4 +1,6 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ONNX runtime, copied from node_modules before dev and build
+/public/ort
 
 # dependencies
 /node_modules

@@ -1,3 +1,4 @@
+import { modelMask } from "./cutout";
 import { tr } from "./i18n";
 
 import imageCompression from "browser-image-compression";
@@ -35,8 +36,7 @@ export async function preparePhoto(file: File): Promise<Blob> {
 /*
    ---------------------------------------------------------------------------------------------------------------
    Standardized photo: the piece cut from the background, centered in a fixed 4:5 frame, over white with a soft
-   shadow. All in the browser (the photo does not leave the device) and with no AI model: it assumes a plain
-   background (bed, floor, wall). If the piece cannot be separated, it returns null and the app keeps the
+   shadow. All in the browser (the photo does not leave the device). If the piece cannot be separated, it returns null and the app keeps the
    original photo.
    ---------------------------------------------------------------------------------------------------------------
  */
@@ -133,14 +133,29 @@ export function segmentPiece(rgba: Uint8ClampedArray, width: number, height: num
     }
   }
 
-  // piece = what is left; only the largest continuous part stays (removes dirt and loose objects)
   const piece = new Uint8Array(n);
-  for (let i = 0; i < n; i++) piece[i] = backdrop[i] ? 0 : 1;
+  for (let i = 0; i < n; i++) piece[i] = backdrop[i] ? 0 : 255;
+  const kept = relevantParts(piece, width, height);
+  if (!kept) return null;
+  // closes small cracks (thread or seam the color of the background) and removes the 1px outline that is still background
+  const r = Math.max(2, Math.round(Math.min(width, height) * 0.006));
+  const closed = erodeMask(dilateMask(kept, width, height, r), width, height, r);
+  return { values: erodeMask(closed, width, height, 1), width, height };
+}
+
+/**
+ * Drops loose objects and dirt: keeps the largest continuous part and the others of a relevant size (pair of
+ * shoes, earrings, two-part piece), with their soft values. Null when there is no visible piece, or the
+ * "background" got nowhere (piece the color of the background, cluttered background).
+ */
+export function relevantParts(values: Uint8Array, width: number, height: number): Uint8Array | null {
+  const n = width * height;
+  const queue = new Int32Array(n);
   const label = new Int32Array(n);
   let bestSize = 0;
   let current = 0;
   for (let s = 0; s < n; s++) {
-    if (!piece[s] || label[s]) continue;
+    if (!values[s] || label[s]) continue;
     current++;
     let len = 0;
     let a = 0;
@@ -153,7 +168,7 @@ export function segmentPiece(rgba: Uint8ClampedArray, width: number, height: num
       const x = i % width;
       const viz = [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i >= width ? i - width : -1, i < n - width ? i + width : -1];
       for (const j of viz) {
-        if (j >= 0 && piece[j] && !label[j]) {
+        if (j >= 0 && values[j] && !label[j]) {
           label[j] = current;
           queue[z++] = j;
         }
@@ -162,18 +177,12 @@ export function segmentPiece(rgba: Uint8ClampedArray, width: number, height: num
     if (len > bestSize) bestSize = len;
   }
   const ratio = bestSize / n;
-  // no visible piece, or the "background" got nowhere (piece the color of the background, cluttered background): give up
-  if (ratio < 0.04 || ratio > 0.88) return null;
-  // keeps every relevant part (pair of shoes, earrings, two-part piece) and not only the largest
+  if (ratio < 0.04 || ratio > 0.92) return null;
   const sizes = new Int32Array(current + 1);
   for (let i = 0; i < n; i++) sizes[label[i]]++;
-  let output: Uint8Array = new Uint8Array(n);
-  for (let i = 0; i < n; i++) output[i] = label[i] && sizes[label[i]] >= bestSize * 0.12 ? 255 : 0;
-  // closes small cracks (thread or seam the color of the background) and removes the 1px outline that is still background
-  const r = Math.max(2, Math.round(Math.min(width, height) * 0.006));
-  output = erodeMask(dilateMask(output, width, height, r), width, height, r);
-  output = erodeMask(output, width, height, 1);
-  return { values: output, width, height };
+  const output = new Uint8Array(n);
+  for (let i = 0; i < n; i++) output[i] = label[i] && sizes[label[i]] >= bestSize * 0.12 ? values[i] : 0;
+  return output;
 }
 
 /** Maximum in a square window (radius r), in two passes. */
@@ -295,6 +304,74 @@ function newOne(l: number, a: number) {
 }
 
 /**
+ * The model sometimes fills the gap between a sleeve and the body when the photo frame closes it. Takes out what
+ * has the background color and reaches the photo border. Only when piece and background are clearly different,
+ * and never more than a quarter of what was found.
+ */
+export function removeBackdropPockets(rgba: Uint8ClampedArray, values: Uint8Array, width: number, height: number) {
+  const n = width * height;
+  const colorOf = (wanted: number) => {
+    const channels: number[][] = [[], [], []];
+    for (let i = 0; i < n; i += 3) if (values[i] === wanted) channels.forEach((v, c) => v.push(rgba[i * 4 + c]));
+    return channels[0].length > n / 150 ? channels.map(median) : null;
+  };
+  const backdrop = colorOf(0);
+  const piece = colorOf(255);
+  if (!backdrop || !piece) return;
+  const [br, bg, bb] = backdrop;
+  const [pr, pg, pb] = piece;
+  if (distance(br, bg, bb, pr, pg, pb) < 35) return;
+  const looksLikeBackdrop = (i: number) => {
+    const [r, g, b] = [rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]];
+    const d = distance(r, g, b, br, bg, bb);
+    return d <= 38 && d < distance(r, g, b, pr, pg, pb);
+  };
+  const seen = new Uint8Array(n);
+  const queue: number[] = [];
+  const visit = (i: number) => {
+    if (seen[i] || !values[i] || !looksLikeBackdrop(i)) return;
+    seen[i] = 1;
+    queue.push(i);
+  };
+  for (let x = 0; x < width; x++) {
+    visit(x);
+    visit(n - width + x);
+  }
+  for (let y = 0; y < height; y++) {
+    visit(y * width);
+    visit(y * width + width - 1);
+  }
+  for (let a = 0; a < queue.length; a++) {
+    const i = queue[a];
+    const x = i % width;
+    if (x > 0) visit(i - 1);
+    if (x < width - 1) visit(i + 1);
+    if (i >= width) visit(i - width);
+    if (i < n - width) visit(i + width);
+  }
+  let found = 0;
+  for (let i = 0; i < n; i++) if (values[i]) found++;
+  if (queue.length <= found / 4) for (const i of queue) values[i] = 0;
+}
+
+/** The model finds the piece; if it cannot run (old browser, no connection), the background color test is used. */
+async function findPiece(bitmap: ImageBitmap, width: number, height: number): Promise<Mask | null> {
+  try {
+    const raw = await modelMask(bitmap, width, height);
+    const photo = newOne(width, height);
+    photo.ctx.drawImage(bitmap, 0, 0, width, height);
+    removeBackdropPockets(photo.ctx.getImageData(0, 0, width, height).data, raw, width, height);
+    const values = relevantParts(raw, width, height);
+    return values && { values, width, height };
+  } catch (e) {
+    console.warn("cutout model unavailable", e);
+    const low = newOne(width, height);
+    low.ctx.drawImage(bitmap, 0, 0, width, height);
+    return segmentPiece(low.ctx.getImageData(0, 0, width, height).data, width, height);
+  }
+}
+
+/**
  * Returns the standardized photo as JPEG (up to 300 KB), or null if the piece could not be separated from the
  * background.
  */
@@ -305,9 +382,7 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
     const esc = Math.min(1, MASK_SIDE / Math.max(bitmap.width, bitmap.height));
     const mw = Math.max(8, Math.round(bitmap.width * esc));
     const mh = Math.max(8, Math.round(bitmap.height * esc));
-    const low = newOne(mw, mh);
-    low.ctx.drawImage(bitmap, 0, 0, mw, mh);
-    const mask = segmentPiece(low.ctx.getImageData(0, 0, mw, mh).data, mw, mh);
+    const mask = await findPiece(bitmap, mw, mh);
     if (!mask) return null;
 
     // 2) cutout at higher resolution: the smoothed mask becomes the alpha channel

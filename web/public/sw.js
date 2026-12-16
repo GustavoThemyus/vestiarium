@@ -19,7 +19,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") ||
+      url.pathname.startsWith("/models/") || url.pathname.startsWith("/ort/")) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
