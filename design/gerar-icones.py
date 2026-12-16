@@ -21,10 +21,11 @@ CAIXA_NOVA = {"claro": (114, 163, 686, 735), "escuro": (914, 163, 1486, 735)}
 SAIDA = RAIZ / "web/public/icones"
 
 # Ajustes pedidos para o ícone escuro (sobre a arte nova): fundo de vinho bem mais escuro e traços de luz mais finos
-FUNDO_ESCURO_CENTRO = (52, 7, 19)   # a arte tinha ~ (75, 13, 28) no alto
-FUNDO_ESCURO_BORDA = (22, 2, 8)     # e ~ (48, 7, 15) embaixo
+FUNDO_ESCURO_CENTRO = (34, 4, 12)   # a arte tinha ~ (75, 13, 28) no alto
+FUNDO_ESCURO_BORDA = (12, 1, 5)     # e ~ (48, 7, 15) embaixo
 AFINAR_PX = 1.5                     # quanto cada traço claro perde de cada lado, em pixels da arte (traço original: ~21 px)
 BRILHO_DA_BORDA = (255, 251, 245)
+VINHO_CLARO_FATOR = 0.7             # multiplica a cor do desenho do ícone claro (menor = mais escuro)
 SS = 2                              # trabalha com o dobro da resolução e reduz no fim
 LADO = 572 * SS
 
@@ -95,7 +96,10 @@ def _claro() -> Image.Image:
     face = im.getpixel((60 * SS, 60 * SS))
     dentro = Image.new("L", (LADO, LADO), 0)
     ImageDraw.Draw(dentro).rounded_rectangle((0, 0, LADO - 1, LADO - 1), radius=150 * SS, fill=255)
-    return Image.composite(im, Image.new("RGB", (LADO, LADO), face), dentro)
+    im = Image.composite(im, Image.new("RGB", (LADO, LADO), face), dentro)
+    # vinho do cabide e do V mais escuro: escurece só o desenho (a face creme e a sombra suave ficam como estão)
+    desenho = im.convert("L").point(lambda v: _limitar((190 - v) * 255 / 80))
+    return Image.composite(im.point(lambda v: round(v * VINHO_CLARO_FATOR)), im, desenho)
 
 
 def mascaravel(im: Image.Image, lado: int, escala: float, fundo) -> Image.Image:

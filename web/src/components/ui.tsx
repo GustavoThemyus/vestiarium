@@ -112,7 +112,7 @@ export const CLASSE_CARTAO = "rounded-3xl bg-cartao";
 export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-tinta/60">
-      <MarcaCarregando className="h-20 w-auto text-vinho" />
+      <MarcaCarregando className="h-14 w-auto text-vinho" />
       <p className="text-sm">{texto}</p>
     </div>
   );

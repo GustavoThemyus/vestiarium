@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ItemCatalogo, Peca } from "@/lib/types";
 
-/** Peca na grade: cartao branco, foto arredondada. Indisponivel fica opaca com selo "Usada" (RN-05). */
+/** Peca na grade: cartao branco com borda de vidro, foto arredondada. Indisponivel fica opaca com selo "Usada" (RN-05). */
 export function PecaCard({ peca, categorias, cores }: { peca: Peca; categorias: ItemCatalogo[]; cores: ItemCatalogo[] }) {
   const categoria = categorias.find((c) => c.id === peca.categoriaId)?.nome;
   const cor = cores.find((c) => c.id === peca.corPrimariaId);
@@ -10,7 +10,7 @@ export function PecaCard({ peca, categorias, cores }: { peca: Peca; categorias: 
   return (
     <Link
       href={`/pecas/${peca.id}`}
-      className={`block rounded-3xl bg-cartao p-2 transition-opacity active:opacity-80 ${peca.disponivel ? "" : "opacity-60"}`}
+      className={`vidro block rounded-3xl bg-cartao p-2 transition-opacity active:opacity-80 ${peca.disponivel ? "" : "opacity-60"}`}
     >
       <div
         className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] ring-1 ring-inset ring-black/10"
