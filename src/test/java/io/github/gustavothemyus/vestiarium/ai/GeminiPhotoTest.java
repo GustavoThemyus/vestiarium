@@ -88,6 +88,16 @@ class GeminiPhotoTest {
     }
 
     @Test
+    void refusalCarriesGoogleReasonWithoutTheKey() {
+        status = 400;
+        response = "{\"error\":{\"message\":\"API key chave-secreta not valid\"}}";
+        var e = assertThrows(BusinessException.class, () -> gemini("chave-secreta").improve(new byte[] {1}, "image/jpeg"));
+        assertTrue(e.getMessage().contains("400"));
+        assertTrue(e.getMessage().contains("not valid"));
+        assertFalse(e.getMessage().contains("chave-secreta"));
+    }
+
+    @Test
     void serverErrorAndImagelessReplyDoNotCrash() {
         status = 500;
         assertEquals("AI_ERROR", assertThrows(BusinessException.class, () -> gemini("k").improve(new byte[] {1}, "image/png")).getCode());

@@ -26,7 +26,7 @@ export function Thumbnail({
       title={name}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {piece.photoUrl && <img src={piece.photoUrl} alt={name} className="absolute inset-0 h-full w-full object-cover" />}
+      {piece.photoUrl && <img src={piece.photoUrl} alt={name} className="absolute inset-0 h-full w-full bg-white object-contain" />}
       {label && (
         <span className="absolute inset-x-1.5 bottom-1.5 truncate rounded-full bg-card/90 px-2 py-0.5 text-center text-[11px]">
           {name}

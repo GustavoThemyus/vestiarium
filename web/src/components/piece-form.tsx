@@ -147,6 +147,8 @@ export function PieceForm({ piece }: { piece?: Piece }) {
   const [processing, setProcessing] = useState(false);
   const [suggestedColor, setSuggestedColor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // shown next to the AI button: the general error sits at the end of the form, off screen
+  const [aiError, setAiError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [newTag, setNewTag] = useState("");
   const camera = useRef<HTMLInputElement>(null);
@@ -181,20 +183,21 @@ export function PieceForm({ piece }: { piece?: Piece }) {
 
   async function improve() {
     if (!versions) return;
-    setError(null);
+    setAiError(null);
     try {
       const generated = await aiImprove.mutateAsync(await shrinkPhoto(versions.file));
       const finalBlob = await finishAiPhoto(generated);
       setVersions({ ...versions, ia: finalBlob });
       pickVersion(finalBlob, "ia");
     } catch (e) {
-      setError(errorMessage(e));
+      setAiError(errorMessage(e));
     }
   }
 
   async function onPickPhoto(file: File | undefined) {
     if (!file) return;
     setError(null);
+    setAiError(null);
     setProcessing(true);
     try {
       const ready = await preparePhoto(file);
@@ -331,6 +334,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
               <Button variant="secondary" onClick={improve} disabled={processing || aiImprove.isPending}>
                 {aiImprove.isPending ? t("A IA está arrumando a foto…") : versions.ia ? t("Refazer com IA") : t("Melhorar com IA")}
               </Button>
+              {aiError && <ErrorBanner message={aiError} />}
               <p className="px-2 text-xs text-ink/55">{t("Usa o Gemini (Google): esta foto é enviada ao Google. Pode levar até meio minuto.")}</p>
             </div>
           )}

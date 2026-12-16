@@ -1,6 +1,7 @@
 package io.github.gustavothemyus.vestiarium.ai;
 
 import io.github.gustavothemyus.vestiarium.shared.BusinessException;
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -9,6 +10,8 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -22,6 +25,8 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Component
 public class GeminiPhoto {
+
+    private static final Logger log = LoggerFactory.getLogger(GeminiPhoto.class);
 
     public record Image(byte[] bytes, String type) {
     }
@@ -69,12 +74,13 @@ public class GeminiPhoto {
                     .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)))
                     .build();
             HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString());
-            if (r.statusCode() == 429 || r.statusCode() == 403) {
-                throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, "AI_QUOTA_EXHAUSTED",
-                        "A cota gratuita do Gemini acabou por agora. Tente mais tarde ou use a foto padronizada.", null);
-            }
             if (r.statusCode() != 200) {
-                throw new BusinessException(HttpStatus.BAD_GATEWAY, "AI_ERROR", "O Gemini não conseguiu melhorar a foto agora.", null);
+                String reason = reasonOf(r.body());
+                log.warn("Gemini refused the photo: status {} model {}: {}", r.statusCode(), model, reason);
+                boolean quota = r.statusCode() == 429 || r.statusCode() == 403;
+                throw new BusinessException(quota ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.BAD_GATEWAY,
+                        quota ? "AI_QUOTA_EXHAUSTED" : "AI_ERROR",
+                        Lang.t("O Gemini recusou o pedido (erro {0}): {1}", r.statusCode(), reason), null);
             }
             return extract(json.readTree(r.body()));
         } catch (BusinessException e) {
@@ -83,8 +89,21 @@ public class GeminiPhoto {
             Thread.currentThread().interrupt();
             throw new BusinessException(HttpStatus.BAD_GATEWAY, "AI_ERROR", "O Gemini não respondeu a tempo.", null);
         } catch (Exception e) {
+            log.warn("Gemini call failed", e);
             throw new BusinessException(HttpStatus.BAD_GATEWAY, "AI_ERROR", "O Gemini não conseguiu melhorar a foto agora.", null);
         }
+    }
+
+    /** Google's own explanation (wrong model, no billing, invalid key), without the key and not too long. */
+    private String reasonOf(String body) {
+        String message;
+        try {
+            message = json.readTree(body).path("error").path("message").asString("");
+        } catch (RuntimeException e) {
+            message = "";
+        }
+        message = message.replace(key, "***");
+        return message.length() > 220 ? message.substring(0, 220) + "…" : message;
     }
 
     /** The response carries the image in candidates[0].content.parts[].inlineData (or inline_data). */
