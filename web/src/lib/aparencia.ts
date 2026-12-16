@@ -15,7 +15,7 @@ const CHAVE_ICONE = "vestiarium.icone";
 const COR_DA_BARRA = { claro: "#3f0714", escuro: "#0c0305" } as const;
 
 /** Roda no <head>, antes da pintura, para a tela não piscar clara antes de ficar escura. */
-export const SCRIPT_TEMA = `(function(){try{var t=localStorage.getItem('${CHAVE_TEMA}')||'sistema';var e=t==='escuro'||(t==='sistema'&&matchMedia('(prefers-color-scheme: dark)').matches);if(e)document.documentElement.classList.add('dark')}catch(_){}})()`;
+export const SCRIPT_TEMA = `(function(){try{var t=localStorage.getItem('${CHAVE_TEMA}')||'claro';var e=t==='escuro'||(t==='sistema'&&matchMedia('(prefers-color-scheme: dark)').matches);if(e)document.documentElement.classList.add('dark')}catch(_){}})()`;
 
 function ler<T extends string>(chave: string, validos: readonly T[], padrao: T): T {
   try {
@@ -37,7 +37,7 @@ function assinar(aviso: () => void) {
   };
 }
 
-export const lerTema = (): Tema => ler(CHAVE_TEMA, ["claro", "escuro", "sistema"], "sistema");
+export const lerTema = (): Tema => ler(CHAVE_TEMA, ["claro", "escuro", "sistema"], "claro");
 export const lerIcone = (): IconeApp => ler(CHAVE_ICONE, ["claro", "escuro"], "claro");
 
 export function temaEfetivo(tema: Tema): "claro" | "escuro" {
@@ -86,5 +86,5 @@ export function salvarIcone(icone: IconeApp) {
   window.dispatchEvent(new Event(EVENTO));
 }
 
-export const useTema = () => useSyncExternalStore(assinar, lerTema, () => "sistema" as Tema);
+export const useTema = () => useSyncExternalStore(assinar, lerTema, () => "claro" as Tema);
 export const useIcone = () => useSyncExternalStore(assinar, lerIcone, () => "claro" as IconeApp);
