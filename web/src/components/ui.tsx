@@ -5,6 +5,7 @@ import { useState, type ButtonHTMLAttributes, type ReactNode, useLayoutEffect, u
 import { LogoV } from "./logo";
 import { closeSheet, leaveScreen } from "@/lib/transitions";
 import { CloseIcon, BackIcon } from "./icons";
+import { tr, useT } from "@/lib/i18n";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 type Size = "normal" | "small";
@@ -48,6 +49,7 @@ export function Chip({
   onRemove?: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   const base = active ? "border-wine bg-wine text-on-wine" : "border-edge bg-card text-ink";
   return (
     <span className={`inline-flex shrink-0 items-center rounded-full border transition-colors ${base}`}>
@@ -55,7 +57,7 @@ export function Chip({
         {children}
       </button>
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label="Remover filtro" className="flex h-10 w-9 items-center justify-center pr-1">
+        <button type="button" onClick={onRemove} aria-label={t("Remover filtro")} className="flex h-10 w-9 items-center justify-center pr-1">
           <CloseIcon width={16} height={16} />
         </button>
       )}
@@ -143,7 +145,7 @@ type SkeletonShape = "cards" | "grid" | "rows" | "chips" | "carousel" | "screen"
 
 /** Skeleton loading: the silhouette of what is about to appear, instead of a spinner. */
 export function Loading({
-  text = "Carregando…",
+  text,
   type = "cards",
   className = "",
 }: {
@@ -151,6 +153,7 @@ export function Loading({
   type?: SkeletonShape;
   className?: string;
 }) {
+  const t = useT();
   const cards = [0, 1, 2].map((i) => (
     <div key={i} className={`${CARD_CLASS} flex flex-col gap-3 p-5`}>
       <Bone className="h-4 w-1/2 rounded-full" />
@@ -159,7 +162,7 @@ export function Loading({
   ));
   return (
     <div role="status" className={className}>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only">{text ?? t("Carregando…")}</span>
       {type === "cards" && <div className="flex flex-col gap-3">{cards}</div>}
       {type === "grid" && (
         <div className="grid grid-cols-2 gap-3">
@@ -224,8 +227,8 @@ export function EmptyState({ title, text, children }: { title: string; text?: st
 export function ConfirmDelete({
   target,
   text,
-  confirmLabel = "Apagar",
-  title = "Apagar?",
+  confirmLabel,
+  title,
   onConfirm,
   onClose,
 }: {
@@ -236,6 +239,7 @@ export function ConfirmDelete({
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -258,7 +262,7 @@ export function ConfirmDelete({
   }
 
   return (
-    <Sheet open={target !== null} onClose={close} title={title}>
+    <Sheet open={target !== null} onClose={close} title={title ?? t("Apagar?")}>
       <div className="flex flex-col gap-4">
         <p className="text-base leading-relaxed">
           <strong className="font-medium">{target}</strong>
@@ -267,10 +271,10 @@ export function ConfirmDelete({
         {error && <ErrorBanner message={error} />}
         <div className="flex gap-3">
           <Button variant="secondary" className="flex-1" onClick={close} disabled={deleting}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
           <Button variant="danger" className="flex-1" onClick={confirm} disabled={deleting}>
-            {deleting ? "Aguarde…" : confirmLabel}
+            {deleting ? t("Aguarde…") : confirmLabel ?? t("Apagar")}
           </Button>
         </div>
       </div>
@@ -289,6 +293,7 @@ export function Sheet({
   title: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const backdrop = useRef<HTMLDivElement>(null);
   const scrollPosition = useRef(0);
 
@@ -320,7 +325,7 @@ export function Sheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={t("Fechar")}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-card"
           >
             <CloseIcon width={20} height={20} />
@@ -338,12 +343,13 @@ export function Sheet({
  * button, small centered title (internal screens).
  */
 export function ScreenHeader({ title, action, backHref }: { title: string; action?: ReactNode; backHref?: string }) {
+  const t = useT();
   const top = "pt-[calc(0.75rem+env(safe-area-inset-top))]";
   if (backHref) {
     return (
       <header className={`sticky top-0 z-10 bg-cream px-4 pb-3 ${top}`}>
         <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
-          <Link href={backHref} onClick={leaveScreen} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
+          <Link href={backHref} onClick={leaveScreen} aria-label={t("Voltar")} className="flex h-11 w-11 items-center justify-center rounded-full bg-card">
             <BackIcon width={22} height={22} />
           </Link>
           <h1 className="truncate text-center text-base font-medium">{title}</h1>
@@ -366,5 +372,5 @@ export function ScreenHeader({ title, action, backHref }: { title: string; actio
 }
 
 export function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : "Algo deu errado";
+  return e instanceof Error ? e.message : tr("Algo deu errado");
 }

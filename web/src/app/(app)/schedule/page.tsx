@@ -8,12 +8,15 @@ import { dayLabel } from "@/lib/dates";
 import { useSchedule, useBookSchedule, useLooks, useOccasions, useUnschedule } from "@/lib/queries";
 import type { ScheduleDay } from "@/lib/types";
 import Link from "next/link";
+import { useLang, useT } from "@/lib/i18n";
 
 function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
+  const t = useT();
   const removeItem = useUnschedule();
   const occasions = useOccasions(true);
-  const { main, secondary } = dayLabel(day.date);
-  const names = day.occasionIds.map((id) => occasions.data?.find((o) => o.id === id)?.name).filter(Boolean);
+  const lang = useLang();
+  const { main, secondary } = dayLabel(day.date, lang);
+  const names = day.occasionIds.map((id) => occasions.data?.find((o) => o.id === id)?.name).filter(Boolean).map((n) => t(n!));
   const usedOnes = day.look?.items.filter((p) => !p.available).length ?? 0;
 
   return (
@@ -29,14 +32,14 @@ function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
               <Collage items={day.look.items} />
             </div>
             <span className="min-w-0">
-              <span className="line-clamp-2 text-sm font-medium">{day.look.name ?? "Look sem nome"}</span>
-              <span className="block truncate text-xs text-ink/55">{names.join(" · ") || `${day.look.items.length} peças`}</span>
-              {usedOnes > 0 && <span className="block text-xs text-wine">{usedOnes === 1 ? "1 peça em uso agora" : `${usedOnes} peças em uso agora`}</span>}
+              <span className="line-clamp-2 text-sm font-medium">{day.look.name ?? t("Look sem nome")}</span>
+              <span className="block truncate text-xs text-ink/55">{names.join(" · ") || t("{0} peças", day.look.items.length)}</span>
+              {usedOnes > 0 && <span className="block text-xs text-wine">{usedOnes === 1 ? t("1 peça em uso agora") : t("{0} peças em uso agora", usedOnes)}</span>}
             </span>
           </Link>
           <button
             type="button"
-            aria-label={`Tirar o look de ${main}`}
+            aria-label={t("Tirar o look de {0}", main)}
             disabled={removeItem.isPending}
             onClick={() => removeItem.mutate(day.date)}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream"
@@ -46,7 +49,7 @@ function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
         </>
       ) : (
         <button type="button" onClick={onChoose} className="flex h-16 flex-1 items-center justify-center rounded-2xl border border-dashed border-edge text-sm text-ink/60">
-          Dia livre · escolher look
+          {t("Dia livre · escolher look")}
         </button>
       )}
     </li>
@@ -54,6 +57,7 @@ function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
 }
 
 export default function Schedule() {
+  const t = useT();
   const schedule = useSchedule();
   const looks = useLooks();
   const book = useBookSchedule();
@@ -75,9 +79,9 @@ export default function Schedule() {
 
   return (
     <>
-      <ScreenHeader title="Agenda" />
+      <ScreenHeader title={t("Agenda")} />
       <div className="flex flex-col gap-3 px-5 py-2">
-        <p className="px-1 text-xs text-ink/55">Próximos 30 dias. Agendar não deixa as peças indisponíveis hoje.</p>
+        <p className="px-1 text-xs text-ink/55">{t("Próximos 30 dias. Agendar não deixa as peças indisponíveis hoje.")}</p>
         {error && !picking && <ErrorBanner message={error} />}
         {schedule.isPending ? (
           <Loading />
@@ -92,15 +96,15 @@ export default function Schedule() {
         )}
       </div>
 
-      <Sheet open={!!picking} onClose={() => setPicking(null)} title="Escolher look">
+      <Sheet open={!!picking} onClose={() => setPicking(null)} title={t("Escolher look")}>
         <div className="flex flex-col gap-3">
           {error && <ErrorBanner message={error} />}
           {looks.isPending ? (
             <Loading />
           ) : validOnes.length === 0 ? (
-            <EmptyState title="Nenhum look salvo" text="Monte e salve um look para poder agendá-lo.">
+            <EmptyState title={t("Nenhum look salvo")} text={t("Monte e salve um look para poder agendá-lo.")}>
               <Link href="/build" className="mt-2 flex h-12 items-center rounded-full bg-wine px-6 text-sm font-medium text-on-wine">
-                Montar um look
+                {t("Montar um look")}
               </Link>
             </EmptyState>
           ) : (
@@ -116,14 +120,14 @@ export default function Schedule() {
                     <div className="w-16 shrink-0 rounded-2xl bg-cream p-1">
                       <Collage items={l.items} />
                     </div>
-                    <span className="min-w-0 truncate text-sm font-medium">{l.name ?? "Look sem nome"}</span>
+                    <span className="min-w-0 truncate text-sm font-medium">{l.name ?? t("Look sem nome")}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
           <Button variant="secondary" onClick={() => setPicking(null)}>
-            Cancelar
+            {t("Cancelar")}
           </Button>
         </div>
       </Sheet>

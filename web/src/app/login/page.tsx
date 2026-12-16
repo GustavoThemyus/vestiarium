@@ -11,6 +11,8 @@ import { hasAccounts } from "@/lib/accounts";
 import { GoogleButton } from "@/components/google-login";
 import { LogoV } from "@/components/logo";
 import { Button, Field, INPUT_CLASS, ErrorBanner, errorMessage } from "@/components/ui";
+import { useT } from "@/lib/i18n";
+import { LangSwitch } from "@/components/lang-switch";
 
 const schema = z.object({
   name: z.string().optional(),
@@ -20,6 +22,7 @@ const schema = z.object({
 type Details = z.infer<typeof schema>;
 
 export default function Login() {
+  const t = useT();
   const router = useRouter();
   const token = useToken();
   const [creating, setCreating] = useState(false);
@@ -45,7 +48,7 @@ export default function Login() {
   async function upload(values: Details) {
     setError(null);
     if (creating && !values.name?.trim()) {
-      setError("Informe o nome");
+      setError(t("Informe o nome"));
       return;
     }
     setSubmitting(true);
@@ -76,25 +79,26 @@ export default function Login() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-8 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))]">
+    <main className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-8 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))]">
+      <LangSwitch className="absolute right-4 top-[calc(0.75rem+env(safe-area-inset-top))]" />
       <div className="text-center">
         <LogoV className="mx-auto h-20 w-auto text-wine" />
         <p className="mt-4 text-xs uppercase tracking-[0.3em] text-wine">Vestiarium</p>
         <h1 className="title-serif mt-5 text-[2.5rem]">
-          {creating ? "Crie seu armário digital" : "Seu guarda-roupa, organizado"}
+          {creating ? t("Crie seu armário digital") : t("Seu guarda-roupa, organizado")}
         </h1>
         <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-ink/60">
-          Suas peças, suas ocasiões e o que combina com o seu gosto, em um lugar só.
+          {t("Suas peças, suas ocasiões e o que combina com o seu gosto, em um lugar só.")}
         </p>
       </div>
 
       <form onSubmit={handleSubmit(upload)} className="flex flex-col gap-4" noValidate>
         {creating && (
-          <Field label="Nome">
+          <Field label={t("Nome")}>
             <input {...register("name")} autoComplete="name" className={INPUT_CLASS} />
           </Field>
         )}
-        <Field label="E-mail" error={errors.email?.message}>
+        <Field label={t("E-mail")} error={errors.email?.message && t(errors.email.message)}>
           <input
             {...register("email")}
             type="email"
@@ -104,7 +108,7 @@ export default function Login() {
             className={INPUT_CLASS}
           />
         </Field>
-        <Field label="Senha" error={errors.password?.message}>
+        <Field label={t("Senha")} error={errors.password?.message && t(errors.password.message)}>
           <input
             {...register("password")}
             type="password"
@@ -114,15 +118,15 @@ export default function Login() {
         </Field>
         {error && <ErrorBanner message={error} />}
         <Button type="submit" disabled={submitting} className="mt-2">
-          {submitting ? "Aguarde…" : creating ? "Criar conta" : "Entrar"}
+          {submitting ? t("Aguarde…") : creating ? t("Criar conta") : t("Entrar")}
         </Button>
         <GoogleButton onReceive={signInWithGoogle} />
         <Button variant="ghost" size="small" onClick={() => setCreating((v) => !v)}>
-          {creating ? "Já tenho conta" : "Ainda não tenho conta"}
+          {creating ? t("Já tenho conta") : t("Ainda não tenho conta")}
         </Button>
         {hasAccounts() && (
           <Button variant="ghost" size="small" onClick={() => router.push("/accounts")}>
-            Escolher uma conta deste aparelho
+            {t("Escolher uma conta deste aparelho")}
           </Button>
         )}
       </form>

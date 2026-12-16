@@ -10,8 +10,10 @@ import { Button, ScreenHeader, CARD_CLASS, INPUT_CLASS, Field, Loading, ErrorBan
 import { setToken } from "@/lib/api";
 import { signOut } from "@/lib/accounts";
 import { useAccount, useAccountPhoto, useRenameAccount, useChangePassword } from "@/lib/queries";
+import { useT } from "@/lib/i18n";
 
 export default function Account() {
+  const t = useT();
   const account = useAccount();
   const router = useRouter();
   const qc = useQueryClient();
@@ -25,7 +27,7 @@ export default function Account() {
 
   return (
     <>
-      <ScreenHeader title="Conta" backHref="/mais" />
+      <ScreenHeader title={t("Conta")} backHref="/more" />
       <div className="flex flex-col gap-6 px-5 py-2">
         {account.isPending ? (
           <Loading />
@@ -38,11 +40,11 @@ export default function Account() {
             <PasswordSection hasPassword={account.data.hasPassword} google={account.data.google} />
             <section className="flex flex-col gap-3">
               <Button variant="secondary" onClick={() => router.push("/accounts")}>
-                Trocar de conta
+                {t("Trocar de conta")}
               </Button>
               <Button variant="danger" onClick={leave}>
                 <LogoutIcon width={20} height={20} />
-                Sair desta conta
+                {t("Sair desta conta")}
               </Button>
             </section>
           </>
@@ -53,6 +55,7 @@ export default function Account() {
 }
 
 function Photo({ name, photoUrl }: { name: string; photoUrl: string | null }) {
+  const t = useT();
   const entry = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,11 +76,11 @@ function Photo({ name, photoUrl }: { name: string; photoUrl: string | null }) {
       <div className="flex w-full gap-3">
         <Button variant="secondary" size="small" className="flex-1" onClick={() => entry.current?.click()}>
           <CameraIcon width={18} height={18} />
-          {photoUrl ? "Trocar foto" : "Adicionar foto"}
+          {photoUrl ? t("Trocar foto") : t("Adicionar foto")}
         </Button>
         {photoUrl && (
           <Button variant="danger" size="small" onClick={removeItem} disabled={photo.isPending}>
-            Remover
+            {t("Remover")}
           </Button>
         )}
       </div>
@@ -105,6 +108,7 @@ function Photo({ name, photoUrl }: { name: string; photoUrl: string | null }) {
 }
 
 function NameField({ currentName, email }: { currentName: string; email: string }) {
+  const t = useT();
   const rename = useRenameAccount();
   const [name, setName] = useState(currentName);
   const [error, setError] = useState<string | null>(null);
@@ -124,22 +128,23 @@ function NameField({ currentName, email }: { currentName: string; email: string 
 
   return (
     <form onSubmit={save} className={`${CARD_CLASS} flex flex-col gap-4 px-5 py-5`}>
-      <Field label="Nome">
+      <Field label={t("Nome")}>
         <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={INPUT_CLASS} />
       </Field>
-      <Field label="E-mail">
+      <Field label={t("E-mail")}>
         <input value={email} readOnly className={`${INPUT_CLASS} opacity-60`} />
       </Field>
       {error && <ErrorBanner message={error} />}
-      {saved && <p className="text-sm text-ink/60">Nome salvo.</p>}
+      {saved && <p className="text-sm text-ink/60">{t("Nome salvo.")}</p>}
       <Button type="submit" disabled={rename.isPending || !name.trim() || name.trim() === currentName}>
-        {rename.isPending ? "Salvando…" : "Salvar nome"}
+        {rename.isPending ? t("Salvando…") : t("Salvar nome")}
       </Button>
     </form>
   );
 }
 
 function PasswordSection({ hasPassword, google }: { hasPassword: boolean; google: boolean }) {
+  const t = useT();
   const swap = useChangePassword();
   const [current, setCurrent] = useState("");
   const [newOne, setNew] = useState("");
@@ -162,26 +167,26 @@ function PasswordSection({ hasPassword, google }: { hasPassword: boolean; google
 
   return (
     <form onSubmit={save} className={`${CARD_CLASS} flex flex-col gap-4 px-5 py-5`}>
-      <h2 className="title-serif text-xl">{hasPassword ? "Trocar senha" : "Definir senha"}</h2>
+      <h2 className="title-serif text-xl">{hasPassword ? t("Trocar senha") : t("Definir senha")}</h2>
       {google && (
         <p className="text-sm leading-relaxed text-ink/60">
           {hasPassword
-            ? "Esta conta também entra com o Google."
-            : "Você entrou com o Google e ainda não tem senha. Defina uma se quiser entrar também com e-mail e senha."}
+            ? t("Esta conta também entra com o Google.")
+            : t("Você entrou com o Google e ainda não tem senha. Defina uma se quiser entrar também com e-mail e senha.")}
         </p>
       )}
       {hasPassword && (
-        <Field label="Senha atual">
+        <Field label={t("Senha atual")}>
           <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" className={INPUT_CLASS} />
         </Field>
       )}
-      <Field label="Nova senha (mínimo 8 caracteres)">
+      <Field label={t("Nova senha (mínimo 8 caracteres)")}>
         <input type="password" value={newOne} onChange={(e) => setNew(e.target.value)} autoComplete="new-password" className={INPUT_CLASS} />
       </Field>
       {error && <ErrorBanner message={error} />}
-      {done && <p className="text-sm text-ink/60">Senha salva.</p>}
+      {done && <p className="text-sm text-ink/60">{t("Senha salva.")}</p>}
       <Button type="submit" variant="secondary" disabled={swap.isPending || (hasPassword && !current) || newOne.length < 8}>
-        {swap.isPending ? "Salvando…" : hasPassword ? "Trocar senha" : "Definir senha"}
+        {swap.isPending ? t("Salvando…") : hasPassword ? t("Trocar senha") : t("Definir senha")}
       </Button>
     </form>
   );

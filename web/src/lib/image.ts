@@ -1,3 +1,5 @@
+import { tr } from "./i18n";
+
 import imageCompression from "browser-image-compression";
 
 export const PHOTO_LIMIT_KB = 300; // RNF-04
@@ -14,12 +16,12 @@ export async function preparePhoto(file: File): Promise<Blob> {
   canvas.width = target;
   canvas.height = target;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Seu navegador não conseguiu processar a foto");
+  if (!ctx) throw new Error(tr("Seu navegador não conseguiu processar a foto"));
   ctx.drawImage(bitmap, (bitmap.width - lado) / 2, (bitmap.height - lado) / 2, lado, lado, 0, 0, target, target);
   bitmap.close();
 
   const square = await new Promise<Blob>((ok, failure) =>
-    canvas.toBlob((b) => (b ? ok(b) : failure(new Error("Falha ao recortar a foto"))), "image/jpeg", 0.9),
+    canvas.toBlob((b) => (b ? ok(b) : failure(new Error(tr("Falha ao recortar a foto")))), "image/jpeg", 0.9),
   );
   const compressed = await imageCompression(new File([square], "peca.jpg", { type: "image/jpeg" }), {
     maxSizeMB: PHOTO_LIMIT_KB / 1024,
@@ -288,7 +290,7 @@ function newOne(l: number, a: number) {
   c.width = l;
   c.height = a;
   const ctx = c.getContext("2d");
-  if (!ctx) throw new Error("Seu navegador não conseguiu processar a foto");
+  if (!ctx) throw new Error(tr("Seu navegador não conseguiu processar a foto"));
   return { c, ctx };
 }
 
@@ -388,7 +390,7 @@ export async function standardizePhoto(file: File): Promise<Blob | null> {
     }
 
     const jpeg = await new Promise<Blob>((ok, failure) =>
-      frame.c.toBlob((b) => (b ? ok(b) : failure(new Error("Falha ao montar a foto"))), "image/jpeg", 0.92),
+      frame.c.toBlob((b) => (b ? ok(b) : failure(new Error(tr("Falha ao montar a foto")))), "image/jpeg", 0.92),
     );
     return await imageCompression(new File([jpeg], "peca.jpg", { type: "image/jpeg" }), {
       maxSizeMB: PHOTO_LIMIT_KB / 1024,
@@ -419,7 +421,7 @@ export async function finishAiPhoto(image: Blob): Promise<Blob> {
     const w = bitmap.width * k;
     const h = bitmap.height * k;
     ctx.drawImage(bitmap, (FRAME_WIDTH - w) / 2, (FRAME_HEIGHT - h) / 2, w, h);
-    const jpeg = await new Promise<Blob>((ok, failure) => c.toBlob((b) => (b ? ok(b) : failure(new Error("Falha ao montar a foto"))), "image/jpeg", 0.92));
+    const jpeg = await new Promise<Blob>((ok, failure) => c.toBlob((b) => (b ? ok(b) : failure(new Error(tr("Falha ao montar a foto")))), "image/jpeg", 0.92));
     return await imageCompression(new File([jpeg], "peca.jpg", { type: "image/jpeg" }), {
       maxSizeMB: PHOTO_LIMIT_KB / 1024,
       maxWidthOrHeight: FRAME_HEIGHT,

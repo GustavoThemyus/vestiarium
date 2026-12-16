@@ -7,6 +7,7 @@ import { Button, ScreenHeader, CARD_CLASS, Loading, Chip, ErrorBanner, Toggle, S
 import { todayForecast } from "@/lib/weather";
 import { useCatalog, useOccasions, usePieces, useRefuseLook, useSaveLook, useSuggest } from "@/lib/queries";
 import type { ProposedLook, Piece, Suggestion } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 function LookTile({
   look,
@@ -19,6 +20,7 @@ function LookTile({
   occasionIds: number[];
   onDiscard: () => void;
 }) {
+  const t = useT();
   const router = useRouter();
   const save = useSaveLook();
   const [error, setError] = useState<string | null>(null);
@@ -34,22 +36,22 @@ function LookTile({
   }
 
   return (
-    <article className={`${CARD_CLASS} p-2`} aria-label={`Opção ${index + 1}`}>
+    <article className={`${CARD_CLASS} p-2`} aria-label={t("Opção {0}", index + 1)}>
       <div className="rounded-[1.25rem] bg-cream p-2">
         <Collage items={look.items} />
       </div>
       <div className="flex flex-col gap-3 px-3 pb-3 pt-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-base font-medium">Opção {index + 1}</h2>
+          <h2 className="text-base font-medium">{t("Opção")}{" "}{index + 1}</h2>
           <span className="text-sm text-ink/60">{look.score} {look.score === 1 ? "ponto" : "points"}</span>
         </div>
 
         <p className="text-xs leading-relaxed text-ink/65">
-          {look.formality != null && <>Formalidade {look.formality}. </>}
+          {look.formality != null && <>{t("Formalidade")}{" "}{look.formality}. </>}
           {look.bandWithoutLayer != null && (
             <>
-              Sem a terceira peça: faixa {look.bandWithoutLayer}
-              {look.bandWithLayer != null && <>; com ela: faixa {look.bandWithLayer}</>}.
+              {t("Sem a terceira peça: faixa")}{" "}{look.bandWithoutLayer}
+              {look.bandWithLayer != null && <>{t("; com ela: faixa")}{" "}{look.bandWithLayer}</>}.
             </>
           )}
         </p>
@@ -63,10 +65,10 @@ function LookTile({
         )}
 
         <details className="rounded-2xl bg-cream px-4">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm">Por que este look?</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm">{t("Por que este look?")}</summary>
           <ul className="flex flex-col gap-1.5 pb-3 text-xs leading-relaxed text-ink/75">
             {look.reasons.length === 0 ? (
-              <li>Você ainda não marcou preferência para estas peças. Ele passou nas regras do dia.</li>
+              <li>{t("Você ainda não marcou preferência para estas peças. Ele passou nas regras do dia.")}</li>
             ) : (
               look.reasons.map((m) => <li key={m}>{m}</li>)
             )}
@@ -76,10 +78,10 @@ function LookTile({
         {error && <ErrorBanner message={error} />}
         <div className="flex gap-2">
           <Button className="flex-1" onClick={saveLook} disabled={save.isPending}>
-            {save.isPending ? "Salvando…" : "Salvar look"}
+            {save.isPending ? t("Salvando…") : t("Salvar look")}
           </Button>
           <Button variant="secondary" onClick={onDiscard}>
-            Descartar
+            {t("Descartar")}
           </Button>
         </div>
       </div>
@@ -88,20 +90,21 @@ function LookTile({
 }
 
 function PickPiece({ open, onDismiss, onPick }: { open: boolean; onDismiss: () => void; onPick: (p: Piece) => void }) {
+  const t = useT();
   const pieces = usePieces({ available: true });
   const items = pieces.data?.pages.flatMap((p) => p.items) ?? [];
   return (
-    <Sheet open={open} onClose={onDismiss} title="Fixar uma peça">
+    <Sheet open={open} onClose={onDismiss} title={t("Fixar uma peça")}>
       {pieces.isPending ? (
         <Loading />
       ) : items.length === 0 ? (
-        <p className="text-sm text-ink/60">Nenhuma peça disponível.</p>
+        <p className="text-sm text-ink/60">{t("Nenhuma peça disponível.")}</p>
       ) : (
         <div className="flex flex-col gap-3">
           <ul className="grid grid-cols-3 gap-2.5">
             {items.map((p) => (
               <li key={p.id}>
-                <button type="button" onClick={() => onPick(p)} className="block w-full" aria-label={p.name ?? "Peça"}>
+                <button type="button" onClick={() => onPick(p)} className="block w-full" aria-label={p.name ?? t("Peça")}>
                   <Thumbnail
                     piece={{ id: p.id, name: p.name, slot: p.slot, categoryId: p.categoryId, primaryColorId: p.primaryColorId, photoUrl: p.photoUrl ?? null, available: p.available }}
                     className="aspect-[4/5]"
@@ -113,7 +116,7 @@ function PickPiece({ open, onDismiss, onPick }: { open: boolean; onDismiss: () =
           </ul>
           {pieces.hasNextPage && (
             <Button variant="secondary" onClick={() => pieces.fetchNextPage()} disabled={pieces.isFetchingNextPage}>
-              {pieces.isFetchingNextPage ? "Carregando…" : "Ver mais"}
+              {pieces.isFetchingNextPage ? t("Carregando…") : t("Ver mais")}
             </Button>
           )}
         </div>
@@ -123,6 +126,7 @@ function PickPiece({ open, onDismiss, onPick }: { open: boolean; onDismiss: () =
 }
 
 export default function SuggestPage() {
+  const t = useT();
   const occasions = useOccasions();
   const categories = useCatalog("categories");
   const suggest = useSuggest();
@@ -149,7 +153,7 @@ export default function SuggestPage() {
       try {
         forecast = await todayForecast();
       } catch (e) {
-        setWeatherNotice(`${e instanceof Error ? e.message : "Sem previsão."} Sugeri sem considerar o clima.`);
+        setWeatherNotice(t("{0} Sugeri sem considerar o clima.", e instanceof Error ? e.message : t("Sem previsão.")));
       }
     }
     try {
@@ -179,80 +183,80 @@ export default function SuggestPage() {
 
   return (
     <>
-      <ScreenHeader title="Sugerir looks" backHref="/montar" />
+      <ScreenHeader title={t("Sugerir looks")} backHref="/build" />
       <div className="flex flex-col gap-3 px-5 pb-8 pt-1">
-        <section aria-label="Ocasião" className={`${CARD_CLASS} flex flex-col gap-3 p-5`}>
-          <h2 className="text-base font-medium">Para quando?</h2>
+        <section aria-label={t("Ocasião")} className={`${CARD_CLASS} flex flex-col gap-3 p-5`}>
+          <h2 className="text-base font-medium">{t("Para quando?")}</h2>
           {occasions.isPending ? (
             <Loading type="chips" />
           ) : (
             <div className="flex flex-wrap gap-2">
               {occasions.data?.map((o) => (
                 <Chip key={o.id} active={chosenOnes.includes(o.id)} onClick={() => setChosen((l) => toggle(l, o.id))}>
-                  {o.name}
+                  {t(o.name)}
                 </Chip>
               ))}
             </div>
           )}
           <p className="text-xs leading-relaxed text-ink/55">
             {chosenOnes.length > 1
-              ? "Com mais de uma ocasião, só aparece look que atende todas ao mesmo tempo."
-              : "Só entram peças disponíveis, que respeitam o dress code da ocasião e o seu gosto de cores."}
+              ? t("Com mais de uma ocasião, só aparece look que atende todas ao mesmo tempo.")
+              : t("Só entram peças disponíveis, que respeitam o dress code da ocasião e o seu gosto de cores.")}
           </p>
         </section>
 
         <details className={`${CARD_CLASS} px-5`}>
-          <summary className="flex h-14 cursor-pointer items-center text-base font-medium">Ajustes (opcional)</summary>
+          <summary className="flex h-14 cursor-pointer items-center text-base font-medium">{t("Ajustes (opcional)")}</summary>
           <div className="flex flex-col gap-5 pb-5">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-base">Exigir terceira peça</span>
-              <Toggle enabledOn={layer} onChange={setLayer} label="Exigir terceira peça" />
+              <span className="text-base">{t("Exigir terceira peça")}</span>
+              <Toggle enabledOn={layer} onChange={setLayer} label={t("Exigir terceira peça")} />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-base">Incluir acessórios</span>
-                <Toggle enabledOn={accessories} onChange={setAccessories} label="Incluir acessórios" />
+                <span className="text-base">{t("Incluir acessórios")}</span>
+                <Toggle enabledOn={accessories} onChange={setAccessories} label={t("Incluir acessórios")} />
               </div>
-              <p className="text-xs leading-relaxed text-ink/55">Completa o look com até 2 acessórios que combinam. Desligado, só entra o que você fixar.</p>
+              <p className="text-xs leading-relaxed text-ink/55">{t("Completa o look com até 2 acessórios que combinam. Desligado, só entra o que você fixar.")}</p>
             </div>
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-base">Considerar o clima de hoje</span>
-                <Toggle enabledOn={weather} onChange={setWeather} label="Considerar o clima de hoje" />
+                <span className="text-base">{t("Considerar o clima de hoje")}</span>
+                <Toggle enabledOn={weather} onChange={setWeather} label={t("Considerar o clima de hoje")} />
               </div>
               <p className="text-xs leading-relaxed text-ink/55">
-                Usa a previsão do dia (Open-Meteo) pela sua localização aproximada. Calor tira peça pesada; frio pede terceira peça.
+                {t("Usa a previsão do dia (Open-Meteo) pela sua localização aproximada. Calor tira peça pesada; frio pede terceira peça.")}
               </p>
             </div>
 
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm text-ink/70">Fixar uma peça</h3>
+              <h3 className="text-sm text-ink/70">{t("Fixar uma peça")}</h3>
               {pinnedOne ? (
                 <div className="flex items-center gap-3">
                   <Thumbnail
                     piece={{ id: pinnedOne.id, name: pinnedOne.name, slot: pinnedOne.slot, categoryId: pinnedOne.categoryId, primaryColorId: pinnedOne.primaryColorId, photoUrl: pinnedOne.photoUrl ?? null, available: pinnedOne.available }}
                     className="h-16 w-14 shrink-0"
                   />
-                  <span className="min-w-0 flex-1 truncate text-sm">{pinnedOne.name ?? "Peça escolhida"}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm">{pinnedOne.name ?? t("Peça escolhida")}</span>
                   <Button variant="ghost" size="small" onClick={() => setPinned(null)}>
-                    Tirar
+                    {t("Tirar")}
                   </Button>
                 </div>
               ) : (
                 <Button variant="secondary" onClick={() => setPicking(true)}>
-                  Escolher peça
+                  {t("Escolher peça")}
                 </Button>
               )}
             </div>
 
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm text-ink/70">Sem estas categorias</h3>
+              <h3 className="text-sm text-ink/70">{t("Sem estas categorias")}</h3>
               <div className="flex flex-wrap gap-2">
                 {categories.data?.map((c) => (
                   <Chip key={c.id} active={withoutCategories.includes(c.id)} onClick={() => setWithoutCategories((l) => toggle(l, c.id))}>
-                    {c.name}
+                    {t(c.name)}
                   </Chip>
                 ))}
               </div>
@@ -261,9 +265,9 @@ export default function SuggestPage() {
         </details>
 
         <Button onClick={generate} disabled={chosenOnes.length === 0 || suggest.isPending}>
-          {suggest.isPending ? "Pensando…" : result ? "Gerar outras opções" : "Sugerir looks"}
+          {suggest.isPending ? t("Pensando…") : result ? t("Gerar outras opções") : t("Sugerir looks")}
         </Button>
-        {chosenOnes.length === 0 && <p className="px-1 text-xs text-ink/55">Escolha ao menos uma ocasião.</p>}
+        {chosenOnes.length === 0 && <p className="px-1 text-xs text-ink/55">{t("Escolha ao menos uma ocasião.")}</p>}
         {error && <ErrorBanner message={error} />}
         {weatherNotice && (
           <p role="status" className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 px-4 py-3 text-xs text-amber-900 dark:text-amber-100">
@@ -276,7 +280,7 @@ export default function SuggestPage() {
             {result.weather && <p className="px-1 text-xs leading-relaxed text-ink/65">{result.weather}.</p>}
             {result.looks.length === 0 ? (
               <div className={`${CARD_CLASS} flex flex-col gap-2 p-5`}>
-                <h2 className="text-base font-medium">Nenhum look desta vez</h2>
+                <h2 className="text-base font-medium">{t("Nenhum look desta vez")}</h2>
                 <ul className="flex flex-col gap-1.5 text-sm text-ink/70">
                   {result.notices.map((a) => (
                     <li key={a}>{a}</li>
@@ -296,7 +300,7 @@ export default function SuggestPage() {
             )}
             {result.looks.length > 0 && (
               <p className="px-1 text-xs leading-relaxed text-ink/55">
-                Descartar ensina o app: combinações de cor que você recusa perdem pontos nas próximas sugestões.
+                {t("Descartar ensina o app: combinações de cor que você recusa perdem pontos nas próximas sugestões.")}
               </p>
             )}
           </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Chip, Sheet } from "@/components/ui";
 import { useCatalog, useTags } from "@/lib/queries";
 import { SLOTS, SLOT_LABEL, type PieceFilters, type Slot } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 const LEVELS = [1, 2, 3, 4, 5];
 
@@ -28,6 +29,7 @@ export function FilterSheet({
   onClose: () => void;
   onApply: (f: PieceFilters) => void;
 }) {
+  const t = useT();
   const [f, setF] = useState<PieceFilters>(initial);
   const categories = useCatalog("categories");
   const colors = useCatalog("colors");
@@ -47,22 +49,22 @@ export function FilterSheet({
     });
 
   return (
-    <Sheet open={open} onClose={onClose} title="Filtrar peças">
-      <Group title="Categoria">
+    <Sheet open={open} onClose={onClose} title={t("Filtrar peças")}>
+      <Group title={t("Categoria")}>
         {categories.data?.map((c) => (
           <Chip key={c.id} active={f.category === c.id} onClick={() => toggle("category", c.id)}>
-            {c.name}
+            {t(c.name)}
           </Chip>
         ))}
       </Group>
-      <Group title="Posição no look">
+      <Group title={t("Posição no look")}>
         {SLOTS.map((s: Slot) => (
           <Chip key={s} active={f.slot === s} onClick={() => toggle("slot", s)}>
-            {SLOT_LABEL[s]}
+            {t(SLOT_LABEL[s])}
           </Chip>
         ))}
       </Group>
-      <Group title="Cor">
+      <Group title={t("Cor")}>
         {colors.data?.map((c) => (
           <Chip key={c.id} active={f.primaryColor === c.id} onClick={() => toggle("primaryColor", c.id)}>
             <span
@@ -70,46 +72,46 @@ export function FilterSheet({
               className="mr-2 inline-block h-3 w-3 rounded-full border border-black/20 align-middle"
               style={{ backgroundColor: c.hex }}
             />
-            {c.name}
+            {t(c.name)}
           </Chip>
         ))}
       </Group>
-      <Group title="Comprimento da manga">
+      <Group title={t("Comprimento da manga")}>
         {sleeves.data?.map((m) => (
           <Chip key={m.id} active={f.sleeveLength === m.id} onClick={() => toggle("sleeveLength", m.id)}>
-            {m.name}
+            {t(m.name)}
           </Chip>
         ))}
       </Group>
-      <Group title="Estampa">
+      <Group title={t("Estampa")}>
         {patterns.data?.map((e) => (
           <Chip key={e.id} active={f.pattern === e.id} onClick={() => toggle("pattern", e.id)}>
-            {e.name}
+            {t(e.name)}
           </Chip>
         ))}
       </Group>
-      <Group title="Tecido">
-        {fabrics.data?.map((t) => (
-          <Chip key={t.id} active={f.fabric === t.id} onClick={() => toggle("fabric", t.id)}>
-            {t.name}
+      <Group title={t("Tecido")}>
+        {fabrics.data?.map((fabric) => (
+          <Chip key={fabric.id} active={f.fabric === fabric.id} onClick={() => toggle("fabric", fabric.id)}>
+            {t(fabric.name)}
           </Chip>
         ))}
       </Group>
-      <Group title="Formalidade mínima (1 pijama, 5 cerimônia)">
+      <Group title={t("Formalidade mínima (1 pijama, 5 cerimônia)")}>
         {LEVELS.map((n) => (
           <Chip key={n} active={f.formalityMin === n} onClick={() => toggle("formalityMin", n)}>
             {n}
           </Chip>
         ))}
       </Group>
-      <Group title="Formalidade máxima">
+      <Group title={t("Formalidade máxima")}>
         {LEVELS.map((n) => (
           <Chip key={n} active={f.formalityMax === n} onClick={() => toggle("formalityMax", n)}>
             {n}
           </Chip>
         ))}
       </Group>
-      <Group title="Faixa térmica (1 ventilada, 5 agasalho)">
+      <Group title={t("Faixa térmica (1 ventilada, 5 agasalho)")}>
         {LEVELS.map((n) => (
           <Chip key={n} active={f.thermalBand === n} onClick={() => toggle("thermalBand", n)}>
             {n}
@@ -117,7 +119,7 @@ export function FilterSheet({
         ))}
       </Group>
       {!!tags.data?.length && (
-        <Group title="Etiquetas (a peça precisa ter todas)">
+        <Group title={t("Etiquetas (a peça precisa ter todas)")}>
           {tags.data.map((e) => (
             <Chip key={e.id} active={!!f.tags?.includes(e.id)} onClick={() => toggleTag(e.id)}>
               {e.name}
@@ -131,10 +133,10 @@ export function FilterSheet({
           className="flex-1"
           onClick={() => setF({ search: f.search, available: f.available })}
         >
-          Limpar
+          {t("Limpar")}
         </Button>
         <Button className="flex-1" onClick={() => onApply(f)}>
-          Aplicar
+          {t("Aplicar")}
         </Button>
       </div>
     </Sheet>

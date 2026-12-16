@@ -15,7 +15,7 @@ const ICON_KEY = "vestiarium.icone";
 const THEME_BAR_COLOR = { claro: "#3f0714", escuro: "#0c0305" } as const;
 
 /** Runs in <head>, before paint, so the screen does not flash light before turning dark. */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_KEY}')||'claro';var e=t==='escuro'||(t==='sistema'&&matchMedia('(prefers-color-scheme: dark)').matches);if(e)document.documentElement.classList.add('dark')}catch(_){}})()`;
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${THEME_KEY}')||'claro';var e=t==='escuro'||(t==='sistema'&&matchMedia('(prefers-color-scheme: dark)').matches);if(e)document.documentElement.classList.add('dark');if(localStorage.getItem('vestiarium.lang')==='en')document.documentElement.lang='en-US'}catch(_){}})()`;
 
 function read<T extends string>(key: string, validOnes: readonly T[], standard: T): T {
   try {

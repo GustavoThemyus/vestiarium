@@ -11,6 +11,7 @@ import { dominantColor, closestColor } from "@/lib/color";
 import { finishAiPhoto, standardizePhoto, preparePhoto, shrinkPhoto } from "@/lib/image";
 import { useCatalog, useCreateTag, useUploadPhoto, useTags, useAiPhotoConfig, useAiImprovePhoto, useSavePiece } from "@/lib/queries";
 import { SLOTS, SLOT_LABEL, type Piece, type PieceBody, type Slot } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 const schema = z.object({
   categoryId: z.number("Escolha a categoria"),
@@ -68,6 +69,7 @@ function ChoiceGroup({
   onChange: (id: number | undefined) => void;
   color?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap gap-2">
       {options.map((o) => (
@@ -79,7 +81,7 @@ function ChoiceGroup({
               style={{ backgroundColor: o.hex }}
             />
           )}
-          {o.name}
+          {t(o.name)}
         </Chip>
       ))}
     </div>
@@ -110,6 +112,7 @@ function Level({ value, onChange }: { value: number | undefined; onChange: (n: n
  * creating there is "Salvar e cadastrar outra" to add several pieces in a row (RF-10).
  */
 export function PieceForm({ piece }: { piece?: Piece }) {
+  const t = useT();
   const router = useRouter();
   const editingItem = !!piece;
   const categories = useCatalog("categories");
@@ -265,7 +268,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
           try {
             await uploadPhoto.mutateAsync({ id: savedLook.id, photo });
           } catch (e) {
-            setError(`A peça foi salva, mas a foto não subiu: ${errorMessage(e)} Toque em salvar para tentar de novo.`);
+            setError(t("A peça foi salva, mas a foto não subiu: {0} Toque em salvar para tentar de novo.", errorMessage(e)));
             return;
           }
         }
@@ -275,7 +278,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
           reset(EMPTY);
           setPreview(null);
           setSuggestedColor(null);
-          setNotice("Peça salva. Pode cadastrar a próxima.");
+          setNotice(t("Peça salva. Pode cadastrar a próxima."));
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
           router.push(editingItem ? `/pieces/${piece!.id}` : "/pieces");
@@ -295,55 +298,55 @@ export function PieceForm({ piece }: { piece?: Piece }) {
         </p>
       )}
 
-        <section aria-label="Foto" className="glass flex flex-col gap-3 rounded-3xl bg-card p-2 pb-4">
+        <section aria-label={t("Foto")} className="glass flex flex-col gap-3 rounded-3xl bg-card p-2 pb-4">
           <div className={`flex w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-cream ${showingStandard ? "aspect-[4/5]" : "aspect-square"}`}>
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="Prévia da peça" className="h-full w-full object-cover" />
+              <img src={preview} alt={t("Prévia da peça")} className="h-full w-full object-cover" />
             ) : (
               <p className="px-6 text-center text-sm text-ink/60">
-                {processing ? "Preparando a foto…" : "Peça esticada, fundo liso e luz de janela deixam a foto mais bonita."}
+                {processing ? t("Preparando a foto…") : t("Peça esticada, fundo liso e luz de janela deixam a foto mais bonita.")}
               </p>
             )}
           </div>
           {versions && (versions.standard || versions.ia) && (
-            <div className="flex flex-wrap gap-2 px-3" role="group" aria-label="Versão da foto">
+            <div className="flex flex-wrap gap-2 px-3" role="group" aria-label={t("Versão da foto")}>
               {versions.standard && (
                 <Chip active={currentVersion === "standard"} onClick={() => pickVersion(versions.standard!, "standard")}>
-                  Padronizada
+                  {t("Padronizada")}
                 </Chip>
               )}
               {versions.ia && (
                 <Chip active={currentVersion === "ia"} onClick={() => pickVersion(versions.ia!, "ia")}>
-                  IA
+                  {t("IA")}
                 </Chip>
               )}
               <Chip active={currentVersion === "original"} onClick={() => pickVersion(versions.original, "original")}>
-                Original
+                {t("Original")}
               </Chip>
             </div>
           )}
           {versions && aiConfig.data?.active && (
             <div className="flex flex-col gap-1 px-3">
               <Button variant="secondary" onClick={improve} disabled={processing || aiImprove.isPending}>
-                {aiImprove.isPending ? "A IA está arrumando a foto…" : versions.ia ? "Refazer com IA" : "Melhorar com IA"}
+                {aiImprove.isPending ? t("A IA está arrumando a foto…") : versions.ia ? t("Refazer com IA") : t("Melhorar com IA")}
               </Button>
-              <p className="px-2 text-xs text-ink/55">Usa o Gemini (Google): esta foto é enviada ao Google. Pode levar até meio minuto.</p>
+              <p className="px-2 text-xs text-ink/55">{t("Usa o Gemini (Google): esta foto é enviada ao Google. Pode levar até meio minuto.")}</p>
             </div>
           )}
           {versions && !versions.standard && (
             <p className="px-5 text-xs text-ink/60">
-              Não consegui separar a peça do fundo (peça da cor do fundo ou fundo cheio de coisas). Usei a foto original.
+              {t("Não consegui separar a peça do fundo (peça da cor do fundo ou fundo cheio de coisas). Usei a foto original.")}
             </p>
           )}
           <div className="flex gap-2 px-3">
             <Button className="flex-1" onClick={() => camera.current?.click()} disabled={processing}>
               <CameraIcon width={20} height={20} />
-              Tirar foto
+              {t("Tirar foto")}
             </Button>
             <Button variant="secondary" className="flex-1" onClick={() => gallery.current?.click()} disabled={processing}>
               <ImageIcon width={20} height={20} />
-              Galeria
+              {t("Galeria")}
             </Button>
           </div>
           <input
@@ -368,14 +371,14 @@ export function PieceForm({ piece }: { piece?: Piece }) {
             }}
           />
           <p className="px-5 text-xs text-ink/55">
-            A peça é recortada do fundo, centralizada em uma moldura 4:5 branca com sombra e reduzida para até 300 KB no seu celular antes de subir. Peça esticada em fundo liso fica melhor.
+            {t("A peça é recortada do fundo, centralizada em uma moldura 4:5 branca com sombra e reduzida para até 300 KB no seu celular antes de subir. Peça esticada em fundo liso fica melhor.")}
           </p>
         </section>
 
-      <section aria-label="Categoria" className="glass flex flex-col gap-3 rounded-3xl bg-card p-5">
-        <h2 className="text-base font-medium">Categoria</h2>
+      <section aria-label={t("Categoria")} className="glass flex flex-col gap-3 rounded-3xl bg-card p-5">
+        <h2 className="text-base font-medium">{t("Categoria")}</h2>
         {categories.isPending ? (
-          <Loading type="chips" text="Carregando categorias…" />
+          <Loading type="chips" text={t("Carregando categorias…")} />
         ) : (
           <ChoiceGroup
             options={categories.data ?? []}
@@ -387,27 +390,27 @@ export function PieceForm({ piece }: { piece?: Piece }) {
             }}
           />
         )}
-        {formState.errors.categoryId && <ErrorBanner message={formState.errors.categoryId.message ?? "Escolha a categoria"} />}
-        {effectiveSlot && <p className="text-xs text-ink/60">Posição no look: {SLOT_LABEL[effectiveSlot]}</p>}
+        {formState.errors.categoryId && <ErrorBanner message={t(formState.errors.categoryId.message ?? "Escolha a categoria")} />}
+        {effectiveSlot && <p className="text-xs text-ink/60">{t("Posição no look:")}{" "}{t(SLOT_LABEL[effectiveSlot])}</p>}
       </section>
 
-      <section aria-label="Cor" className="glass flex flex-col gap-3 rounded-3xl bg-card p-5">
-        <h2 className="text-base font-medium">Cor principal</h2>
+      <section aria-label={t("Cor")} className="glass flex flex-col gap-3 rounded-3xl bg-card p-5">
+        <h2 className="text-base font-medium">{t("Cor principal")}</h2>
         {suggestedColor && (
-          <p className="text-xs text-ink/60">Sugerida pela foto: {suggestedColor}. Toque em outra para corrigir.</p>
+          <p className="text-xs text-ink/60">{t("Sugerida pela foto:")}{" "}{suggestedColor}{t(". Toque em outra para corrigir.")}</p>
         )}
         <ChoiceGroup options={colors.data ?? []} value={v.primaryColorId} onChange={(id) => set("primaryColorId", id)} color />
       </section>
 
       <details className="glass rounded-3xl bg-card p-5">
-        <summary className="flex h-10 cursor-pointer items-center text-base font-medium">Mais detalhes (opcional)</summary>
+        <summary className="flex h-10 cursor-pointer items-center text-base font-medium">{t("Mais detalhes (opcional)")}</summary>
         <div className="mt-4 flex flex-col gap-5">
-          <Field label="Nome">
-            <input {...register("name")} className={INPUT_CLASS} placeholder="Ex.: Blusa de seda branca" />
+          <Field label={t("Nome")}>
+            <input {...register("name")} className={INPUT_CLASS} placeholder={t("Ex.: Blusa de seda branca")} />
           </Field>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Posição no look</h3>
+            <h3 className="text-sm text-ink/70">{t("Posição no look")}</h3>
             <div className="flex flex-wrap gap-2">
               {SLOTS.map((s) => (
                 <Chip
@@ -418,45 +421,45 @@ export function PieceForm({ piece }: { piece?: Piece }) {
                     applySlotDefaults(s);
                   }}
                 >
-                  {SLOT_LABEL[s]}
+                  {t(SLOT_LABEL[s])}
                 </Chip>
               ))}
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Formalidade (1 pijama, 3 casual arrumado, 5 cerimônia)</h3>
+            <h3 className="text-sm text-ink/70">{t("Formalidade (1 pijama, 3 casual arrumado, 5 cerimônia)")}</h3>
             <Level value={v.formality} onChange={(n) => set("formality", n)} />
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Faixa térmica (1 bem ventilada, 5 agasalho pesado)</h3>
+            <h3 className="text-sm text-ink/70">{t("Faixa térmica (1 bem ventilada, 5 agasalho pesado)")}</h3>
             <Level value={v.thermalBand} onChange={(n) => set("thermalBand", n)} />
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Cor secundária</h3>
+            <h3 className="text-sm text-ink/70">{t("Cor secundária")}</h3>
             <ChoiceGroup options={colors.data ?? []} value={v.secondaryColorId} onChange={(id) => set("secondaryColorId", id)} color />
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Estampa</h3>
+            <h3 className="text-sm text-ink/70">{t("Estampa")}</h3>
             <ChoiceGroup options={patterns.data ?? []} value={v.patternId} onChange={(id) => set("patternId", id)} />
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Tecido</h3>
+            <h3 className="text-sm text-ink/70">{t("Tecido")}</h3>
             <ChoiceGroup options={fabrics.data ?? []} value={v.fabricId} onChange={(id) => set("fabricId", id)} />
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Comprimento da manga</h3>
+            <h3 className="text-sm text-ink/70">{t("Comprimento da manga")}</h3>
             <ChoiceGroup options={sleeves.data ?? []} value={v.sleeveLengthId} onChange={(id) => set("sleeveLengthId", id)} />
             {effectiveSlot && SLOTS_WITHOUT_SLEEVE_OR_ALONE.includes(effectiveSlot) && (
-              <p className="text-xs text-ink/60">Esta peça não tem manga: ficou como “Não se enquadra”.</p>
+              <p className="text-xs text-ink/60">{t("Esta peça não tem manga: ficou como “Não se enquadra”.")}</p>
             )}
           </div>
 
-          <Field label="Comprimento da peça">
-            <input {...register("pieceLength")} className={INPUT_CLASS} placeholder="Ex.: midi" />
+          <Field label={t("Comprimento da peça")}>
+            <input {...register("pieceLength")} className={INPUT_CLASS} placeholder={t("Ex.: midi")} />
           </Field>
-          <Field label="Marca">
+          <Field label={t("Marca")}>
             <input {...register("brand")} className={INPUT_CLASS} />
           </Field>
 
@@ -469,7 +472,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
                 onChange={(e) => set("wornAlone", e.target.checked)}
                 className="h-6 w-6 shrink-0 accent-wine"
               />
-              <span className="text-base">Pode ser usada sozinha (desmarque para regata, que pede terceira peça)</span>
+              <span className="text-base">{t("Pode ser usada sozinha (desmarque para regata, que pede terceira peça)")}</span>
             </label>
             <label className="flex min-h-12 items-center gap-3">
               <input
@@ -481,12 +484,12 @@ export function PieceForm({ piece }: { piece?: Piece }) {
                 }}
                 className="h-6 w-6 shrink-0 accent-wine"
               />
-              <span className="text-base">Não se aplica (calça, saia, calçado, bolsa, acessório)</span>
+              <span className="text-base">{t("Não se aplica (calça, saia, calçado, bolsa, acessório)")}</span>
             </label>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm text-ink/70">Etiquetas</h3>
+            <h3 className="text-sm text-ink/70">{t("Etiquetas")}</h3>
             <div className="flex flex-wrap gap-2">
               {tags.data?.map((e) => {
                 const isCurrent = !!v.tagIds?.includes(e.id);
@@ -516,11 +519,11 @@ export function PieceForm({ piece }: { piece?: Piece }) {
                     addTag();
                   }
                 }}
-                placeholder="Nova etiqueta (ex.: queridinha)"
+                placeholder={t("Nova etiqueta (ex.: queridinha)")}
                 className={INPUT_CLASS}
               />
               <Button variant="secondary" onClick={addTag}>
-                Criar
+                {t("Criar")}
               </Button>
             </div>
           </div>
@@ -530,12 +533,12 @@ export function PieceForm({ piece }: { piece?: Piece }) {
       {error && <ErrorBanner message={error} />}
 
       {primaryColor && !editingItem && (
-        <p className="text-xs text-ink/60">Cor escolhida: {primaryColor.name}</p>
+        <p className="text-xs text-ink/60">{t("Cor escolhida:")}{" "}{t(primaryColor.name)}</p>
       )}
 
       <div className="sticky bottom-(--bar) after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream -mx-5 flex gap-2 bg-cream/95 px-5 pb-3 pt-3 backdrop-blur">
         <Button type="submit" className="flex-1" disabled={save.isPending || uploadPhoto.isPending || processing}>
-          {save.isPending ? "Salvando…" : "Salvar"}
+          {save.isPending ? t("Salvando…") : t("Salvar")}
         </Button>
         {!editingItem && (
           <Button
@@ -544,7 +547,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
             disabled={save.isPending || uploadPhoto.isPending || processing}
             onClick={upload(true)}
           >
-            Salvar e outra
+            {t("Salvar e outra")}
           </Button>
         )}
       </div>

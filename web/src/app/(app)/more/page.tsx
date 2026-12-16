@@ -9,6 +9,7 @@ import { useAccount } from "@/lib/queries";
 import { Avatar } from "@/components/avatar";
 import { Button, ScreenHeader, CARD_CLASS } from "@/components/ui";
 import { LogoutIcon, ArrowIcon } from "@/components/icons";
+import { useT } from "@/lib/i18n";
 
 const USO = [
   { href: "/looks", label: "Meus looks", help: "Looks salvos e favoritos" },
@@ -18,7 +19,7 @@ const USO = [
 
 const CONFIGURACAO = [
   { href: "/account", label: "Conta", help: "Foto de perfil, nome, senha e trocar de conta" },
-  { href: "/appearance", label: "Aparência", help: "Modo escuro e ícone do app" },
+  { href: "/appearance", label: "Aparência", help: "Modo escuro, idioma e ícone do app" },
 ];
 
 const ITEMS = [
@@ -31,6 +32,7 @@ const ITEMS = [
 ];
 
 export default function MorePage() {
+  const t = useT();
   const router = useRouter();
   const qc = useQueryClient();
 
@@ -45,22 +47,22 @@ export default function MorePage() {
 
   return (
     <>
-      <ScreenHeader title="Mais" />
+      <ScreenHeader title={t("Mais")} />
       <div className="flex flex-col gap-6 px-5 py-2">
         <Link href="/account" className={`${CARD_CLASS} flex items-center gap-4 px-5 py-4 active:bg-cream`}>
           <Avatar name={account.data?.name ?? ""} photoUrl={account.data?.photoUrl} className="h-14 w-14 text-xl" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-lg">{account.data?.name ?? "Sua conta"}</span>
-            <span className="block truncate text-xs text-ink/55">{account.data?.email ?? "Configurações da conta"}</span>
+            <span className="block truncate text-lg">{account.data?.name ?? t("Sua conta")}</span>
+            <span className="block truncate text-xs text-ink/55">{account.data?.email ?? t("Configurações da conta")}</span>
           </span>
           <ArrowIcon width={20} height={20} className="shrink-0 text-ink/35" />
         </Link>
-        <ListPage title="Configuração" items={CONFIGURACAO} />
-        <ListPage title="Looks e uso" items={USO} />
-        <ListPage title="Suas listas, você cria e edita" items={ITEMS} />
+        <ListPage title={t("Configuração")} items={CONFIGURACAO} />
+        <ListPage title={t("Looks e uso")} items={USO} />
+        <ListPage title={t("Suas listas, você cria e edita")} items={ITEMS} />
         <Button variant="secondary" onClick={leave}>
           <LogoutIcon width={20} height={20} />
-          Sair
+          {t("Sair")}
         </Button>
       </div>
     </>
@@ -68,6 +70,7 @@ export default function MorePage() {
 }
 
 function ListPage({ title, items }: { title: string; items: { href: string; label: string; help: string }[] }) {
+  const t = useT();
   return (
         <section>
           <h2 className="mb-2 px-1 text-sm text-ink/55">{title}</h2>
@@ -76,8 +79,8 @@ function ListPage({ title, items }: { title: string; items: { href: string; labe
               <li key={i.href} className="border-b border-line/70 last:border-0">
                 <Link href={i.href} className="flex min-h-[4.25rem] items-center gap-3 px-5 py-3 active:bg-cream">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-base">{i.label}</span>
-                    <span className="block truncate text-xs text-ink/55">{i.help}</span>
+                    <span className="block text-base">{t(i.label)}</span>
+                    <span className="block truncate text-xs text-ink/55">{t(i.help)}</span>
                   </span>
                   <ArrowIcon width={20} height={20} className="shrink-0 text-ink/35" />
                 </Link>

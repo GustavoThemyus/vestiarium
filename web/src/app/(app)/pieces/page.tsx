@@ -10,8 +10,10 @@ import { filterFromUrl, filterToQuery } from "@/lib/filters";
 import { useCatalog, useTags, usePieces } from "@/lib/queries";
 import { SearchIcon, FilterIcon, PlusIcon } from "@/components/icons";
 import { SLOT_LABEL, type PieceFilters } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 function Grid() {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const filter = filterFromUrl(params);
@@ -29,24 +31,24 @@ function Grid() {
 
   const apply = (f: PieceFilters) => router.replace(`/pieces${filterToQuery(f)}`);
   const name = (list: { id: number; name: string }[] | undefined, id: number) =>
-    list?.find((x) => x.id === id)?.name ?? "?";
+    t(list?.find((x) => x.id === id)?.name ?? "?");
 
   // Active filters as chips removable one by one (RF-15).
   const activeOnes: { key: string; label: string; removeItem: () => void }[] = [];
   const remove = (partial: Partial<PieceFilters>) => () => apply({ ...filter, ...partial });
   if (filter.category) activeOnes.push({ key: "cat", label: name(categories.data, filter.category), removeItem: remove({ category: undefined }) });
-  if (filter.slot) activeOnes.push({ key: "slot", label: SLOT_LABEL[filter.slot], removeItem: remove({ slot: undefined }) });
+  if (filter.slot) activeOnes.push({ key: "slot", label: t(SLOT_LABEL[filter.slot]), removeItem: remove({ slot: undefined }) });
   if (filter.primaryColor) activeOnes.push({ key: "color", label: name(colors.data, filter.primaryColor), removeItem: remove({ primaryColor: undefined }) });
-  if (filter.sleeveLength) activeOnes.push({ key: "manga", label: `Manga ${name(sleeves.data, filter.sleeveLength).toLowerCase()}`, removeItem: remove({ sleeveLength: undefined }) });
+  if (filter.sleeveLength) activeOnes.push({ key: "manga", label: t("Manga {0}", name(sleeves.data, filter.sleeveLength).toLowerCase()), removeItem: remove({ sleeveLength: undefined }) });
   if (filter.pattern) activeOnes.push({ key: "est", label: name(patterns.data, filter.pattern), removeItem: remove({ pattern: undefined }) });
   if (filter.fabric) activeOnes.push({ key: "tec", label: name(fabrics.data, filter.fabric), removeItem: remove({ fabric: undefined }) });
-  if (filter.formalityMin) activeOnes.push({ key: "fmin", label: `Formalidade ≥ ${filter.formalityMin}`, removeItem: remove({ formalityMin: undefined }) });
-  if (filter.formalityMax) activeOnes.push({ key: "fmax", label: `Formalidade ≤ ${filter.formalityMax}`, removeItem: remove({ formalityMax: undefined }) });
-  if (filter.thermalBand) activeOnes.push({ key: "ft", label: `Térmica ${filter.thermalBand}`, removeItem: remove({ thermalBand: undefined }) });
+  if (filter.formalityMin) activeOnes.push({ key: "fmin", label: t("Formalidade ≥ {0}", filter.formalityMin), removeItem: remove({ formalityMin: undefined }) });
+  if (filter.formalityMax) activeOnes.push({ key: "fmax", label: t("Formalidade ≤ {0}", filter.formalityMax), removeItem: remove({ formalityMax: undefined }) });
+  if (filter.thermalBand) activeOnes.push({ key: "ft", label: t("Térmica {0}", filter.thermalBand), removeItem: remove({ thermalBand: undefined }) });
   filter.tags?.forEach((id) =>
     activeOnes.push({
       key: `et${id}`,
-      label: `#${name(tags.data, id)}`,
+      label: `#${tags.data?.find((x) => x.id === id)?.name ?? "?"}`,
       removeItem: () => {
         const rest = filter.tags?.filter((x) => x !== id);
         apply({ ...filter, tags: rest?.length ? rest : undefined });
@@ -60,11 +62,11 @@ function Grid() {
   return (
     <>
       <ScreenHeader
-        title="Minhas peças"
+        title={t("Minhas peças")}
         action={
           <Link
             href="/pieces/new"
-            aria-label="Cadastrar peça"
+            aria-label={t("Cadastrar peça")}
             className="flex h-12 w-12 items-center justify-center rounded-full bg-wine text-on-wine active:bg-wine-dark"
           >
             <PlusIcon width={24} height={24} />
@@ -88,7 +90,7 @@ function Grid() {
             name="search"
             type="search"
             defaultValue={filter.search ?? ""}
-            placeholder="Buscar por nome ou etiqueta"
+            placeholder={t("Buscar por nome ou etiqueta")}
             className="h-12 w-full rounded-full border border-edge bg-card pl-12 pr-4 text-base outline-none placeholder:text-ink/40 focus:border-wine focus:ring-1 focus:ring-wine"
           />
         </form>
@@ -102,14 +104,14 @@ function Grid() {
           >
             <span className="flex items-center gap-2">
               <FilterIcon width={18} height={18} />
-              Filtros{activeOnes.length ? ` · ${activeOnes.length}` : ""}
+              {t("Filtros")}{activeOnes.length ? ` · ${activeOnes.length}` : ""}
             </span>
           </Chip>
           <Chip
             active={!!filter.available}
             onClick={() => apply({ ...filter, available: filter.available ? undefined : true })}
           >
-            Só disponíveis
+            {t("Só disponíveis")}
           </Chip>
           {activeOnes.map((a) => (
             <Chip key={a.key} active onRemove={a.removeItem}>
@@ -125,30 +127,30 @@ function Grid() {
       </div>
 
       {pieces.isPending ? (
-        <Loading type="grid" text="Carregando suas peças…" className="px-5 pt-4" />
+        <Loading type="grid" text={t("Carregando suas peças…")} className="px-5 pt-4" />
       ) : pieces.isError ? (
         <div className="p-4">
           <ErrorBanner message={errorMessage(pieces.error)} />
         </div>
       ) : items.length === 0 ? (
         <EmptyState
-          title={activeOnes.length || filter.search || filter.available ? "Nenhuma peça com esses filtros" : "Seu armário está vazio"}
+          title={activeOnes.length || filter.search || filter.available ? t("Nenhuma peça com esses filtros") : t("Seu armário está vazio")}
           text={
             activeOnes.length || filter.search || filter.available
-              ? "Remova algum filtro para ver mais peças."
-              : "Cadastre a primeira peça: foto, categoria e pronto."
+              ? t("Remova algum filtro para ver mais peças.")
+              : t("Cadastre a primeira peça: foto, categoria e pronto.")
           }
         >
           {!(activeOnes.length || filter.search || filter.available) && (
             <Link href="/pieces/new" className="mt-3 flex h-14 items-center rounded-full bg-wine px-8 text-[15px] font-medium text-on-wine">
-              Cadastrar peça
+              {t("Cadastrar peça")}
             </Link>
           )}
         </EmptyState>
       ) : (
         <div className="px-5 pb-4 pt-4">
           <p className="mb-3 text-sm text-ink/55">
-            {total} {total === 1 ? "peça" : "peças"}
+            {total} {total === 1 ? t("peça") : t("peças")}
           </p>
           <ul className="grid grid-cols-2 gap-3">
             {items.map((p) => (
@@ -164,7 +166,7 @@ function Grid() {
               disabled={pieces.isFetchingNextPage}
               onClick={() => pieces.fetchNextPage()}
             >
-              {pieces.isFetchingNextPage ? "Carregando…" : "Carregar mais"}
+              {pieces.isFetchingNextPage ? t("Carregando…") : t("Carregar mais")}
             </Button>
           )}
         </div>

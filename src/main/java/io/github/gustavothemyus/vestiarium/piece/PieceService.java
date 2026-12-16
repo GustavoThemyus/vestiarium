@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.piece;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.catalog.CatalogService;
 import io.github.gustavothemyus.vestiarium.catalog.CatalogType;
 import io.github.gustavothemyus.vestiarium.tag.Tag;
@@ -78,11 +79,11 @@ public class PieceService {
         var looks = looksRepo.looksWithPiece(userId, id);
         if (!looks.isEmpty()) {
             if (!confirm) {
-                String names = looks.stream().map(l -> l.name() == null ? "sem nome" : l.name())
+                String names = looks.stream().map(l -> l.name() == null ? Lang.t("sem nome") : l.name())
                         .collect(java.util.stream.Collectors.joining(", "));
                 throw new BusinessException(HttpStatus.CONFLICT, "PIECE_IN_LOOKS",
-                        "Esta peça está em " + looks.size() + " look(s) salvo(s) (" + names
-                                + "). Excluir deixa esses looks incompletos.", null);
+                        Lang.t("Esta peça está em {0} look(s) salvo(s) ({1}). Excluir deixa esses looks incompletos.",
+                                looks.size(), names), null);
             }
             looksRepo.markIncomplete(looks.stream().map(LookRepository.LookRow::id).toList());
         }

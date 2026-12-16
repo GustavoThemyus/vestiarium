@@ -1,3 +1,5 @@
+import { localeOf, translate, type Lang } from "./i18n";
+
 /** Schedule dates travel as "yyyy-MM-dd" (the server uses the São Paulo time zone). */
 export function toIso(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -26,11 +28,11 @@ export function tomorrowIso(): string {
 /** The schedule goes up to 30 days ahead (today + 29). */
 export const LAST_SCHEDULE_DAY = 29;
 
-export function dayLabel(iso: string): { main: string; secondary: string } {
+export function dayLabel(iso: string, lang: Lang): { main: string; secondary: string } {
   const d = fromIso(iso);
-  const day = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
-  const week = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
-  if (iso === todayIso()) return { main: "Hoje", secondary: day };
-  if (iso === tomorrowIso()) return { main: "Amanhã", secondary: day };
+  const day = d.toLocaleDateString(localeOf(lang), { day: "2-digit", month: "short" }).replace(".", "");
+  const week = d.toLocaleDateString(localeOf(lang), { weekday: "long" }).replace("-feira", "");
+  if (iso === todayIso()) return { main: translate(lang, "Hoje"), secondary: day };
+  if (iso === tomorrowIso()) return { main: translate(lang, "Amanhã"), secondary: day };
   return { main: week.charAt(0).toUpperCase() + week.slice(1), secondary: day };
 }

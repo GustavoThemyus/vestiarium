@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.schedule;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.look.LookResponse;
 import io.github.gustavothemyus.vestiarium.look.LookService;
 import io.github.gustavothemyus.vestiarium.shared.Dates;
@@ -63,7 +64,7 @@ public class ScheduleService {
         }
         if (date.isAfter(Dates.today().plusDays(DAYS - 1L))) {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "DATE_TOO_FAR",
-                    "A agenda vai até " + DAYS + " dias à frente", "date");
+                    Lang.t("A agenda vai até {0} dias à frente", DAYS), "date");
         }
         LookResponse look = looks.detail(userId, req.lookId());
         if (look.incomplete()) {

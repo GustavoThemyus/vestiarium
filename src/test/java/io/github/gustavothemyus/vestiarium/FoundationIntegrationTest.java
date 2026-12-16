@@ -61,7 +61,16 @@ class FoundationIntegrationTest {
                         .content("{\"name\":\"X\",\"email\":\"dup@teste.com\",\"password\":\"senha1234\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("EMAIL_IN_USE"))
-                .andExpect(jsonPath("$.field").value("email"));
+                .andExpect(jsonPath("$.field").value("email"))
+                .andExpect(jsonPath("$.message").value("E-mail já cadastrado"));
+    }
+
+    @Test
+    void errorMessagesFollowAcceptLanguage() throws Exception {
+        register("lang@teste.com");
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).header("Accept-Language", "en")
+                        .content("{\"name\":\"X\",\"email\":\"lang@teste.com\",\"password\":\"senha1234\"}"))
+                .andExpect(jsonPath("$.message").value("E-mail already registered"));
     }
 
     @Test

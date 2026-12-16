@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api } from "@/lib/api";
+import { localeOf, useLang, useT } from "@/lib/i18n";
 
 /** The part of Google's library (Google Identity Services) the app uses. */
 interface GoogleId {
@@ -39,6 +40,8 @@ function loadLibrary(): Promise<void> {
  * loads; otherwise it disappears silently and e-mail and password sign-in still works.
  */
 export function GoogleButton({ onReceive }: { onReceive: (credential: string) => void }) {
+  const t = useT();
+  const lang = useLang();
   const config = useQuery({
     queryKey: ["google-config"],
     queryFn: () => api<{ clientId: string | null }>("/auth/google/config", { withoutToken: true }),
@@ -67,7 +70,7 @@ export function GoogleButton({ onReceive }: { onReceive: (credential: string) =>
           shape: "pill",
           text: "continue_with",
           logo_alignment: "left",
-          locale: "pt-BR",
+          locale: localeOf(lang),
           width: Math.min(400, el.clientWidth || 320),
         });
       },
@@ -76,14 +79,14 @@ export function GoogleButton({ onReceive }: { onReceive: (credential: string) =>
     return () => {
       alive = false;
     };
-  }, [clientId]);
+  }, [clientId, lang]);
 
   if (!clientId) return null;
   return (
     <>
       <div className="flex items-center gap-3 text-xs text-ink/45" aria-hidden>
         <span className="h-px flex-1 bg-line" />
-        ou
+        {t("ou")}
         <span className="h-px flex-1 bg-line" />
       </div>
       <div ref={target} className="flex min-h-11 justify-center" />

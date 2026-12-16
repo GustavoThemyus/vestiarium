@@ -47,11 +47,12 @@ export function leaveScreen() {
   ghost.scrollTop = window.scrollY; // keeps what was on screen, with the header pinned at the top
   root.dataset.returning = "";
   ghost.animate([{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], {
-    duration: 230,
-    easing: EASING,
+    // same duration and curve as the entrance (.page-enter): a slow start reads as a slower screen
+    duration: 320,
+    easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
     fill: "forwards",
   });
-  window.setTimeout(() => ghost.remove(), 240);
+  window.setTimeout(() => ghost.remove(), 330);
   window.setTimeout(() => {
     document.querySelector("[data-screen]")?.classList.remove("tab-enter", "page-enter");
     delete root.dataset.returning;

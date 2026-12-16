@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.occasion;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.catalog.CatalogService;
 import io.github.gustavothemyus.vestiarium.catalog.CatalogType;
 import io.github.gustavothemyus.vestiarium.shared.BusinessException;
@@ -60,9 +61,9 @@ public class OccasionService {
         long days = repo.countScheduledDays(id);
         if (looks > 0 || days > 0) {
             throw new BusinessException(HttpStatus.CONFLICT, "OCCASION_IN_USE",
-                    "Esta ocasião está em " + looks + (looks == 1 ? " look salvo" : " looks salvos") + " e em "
-                            + days + (days == 1 ? " dia da agenda" : " dias da agenda")
-                            + ". Desative-a para parar de usar, ou apague esses looks antes.", null);
+                    Lang.t("Esta ocasião está em {0} e em {1}. Desative-a para parar de usar, ou apague esses looks antes.",
+                            Lang.t(looks == 1 ? "{0} look salvo" : "{0} looks salvos", looks),
+                            Lang.t(days == 1 ? "{0} dia da agenda" : "{0} dias da agenda", days)), null);
         }
         repo.remove(userId, id);
     }

@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.suggestion;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.occasion.ThermalEnvironment;
 import io.github.gustavothemyus.vestiarium.occasion.OccasionRepository;
 import io.github.gustavothemyus.vestiarium.occasion.OccasionResponse;
@@ -97,12 +98,12 @@ public class SuggestionService {
         }
         List<String> parts = new ArrayList<>();
         if (max != null && max >= HOT_TEMPERATURE) {
-            parts.add("máxima de " + Math.round(max) + " °C: só base leve");
+            parts.add(Lang.t("máxima de {0} °C: só base leve", Math.round(max)));
         }
         if (min != null && min <= COLD_TEMPERATURE) {
-            parts.add("mínima de " + Math.round(min) + " °C: pede terceira peça quente");
+            parts.add(Lang.t("mínima de {0} °C: pede terceira peça quente", Math.round(min)));
         }
-        return parts.isEmpty() ? "Clima ameno: sem exigência extra" : "Clima do dia, " + String.join("; ", parts);
+        return parts.isEmpty() ? Lang.t("Clima ameno: sem exigência extra") : Lang.t("Clima do dia, {0}", String.join("; ", parts));
     }
 
     /**
@@ -120,7 +121,7 @@ public class SuggestionService {
                     HttpStatus.NOT_FOUND, "OCCASION_NOT_FOUND", "Ocasião não encontrada", "occasionIds"));
             if (!o.active()) {
                 throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "OCCASION_INACTIVE",
-                        "A ocasião \"" + o.name() + "\" está desativada", "occasionIds");
+                        Lang.t("A ocasião \"{0}\" está desativada", Lang.t(o.name())), "occasionIds");
             }
             formality = Math.max(formality, o.minimumFormality());
             closed |= o.requiresClosedFootwear();
@@ -149,10 +150,10 @@ public class SuggestionService {
     private Candidate candidate(SuggestionRepository.PieceRow p, Map<Long, String> colors) {
         String colorName = p.primaryColorId() == null ? null : colors.get(p.primaryColorId());
         String base = p.name() != null && !p.name().isBlank() ? p.name()
-                : (p.category() != null ? p.category() : "Peça");
+                : Lang.t(p.category() != null ? p.category() : "Peça");
         // "Blusa (branco)": avoids getting Portuguese gender agreement wrong ("blusa branco")
         String label = p.name() != null && !p.name().isBlank() || colorName == null ? base
-                : base + " (" + colorName.toLowerCase() + ")";
+                : base + " (" + Lang.t(colorName).toLowerCase() + ")";
         boolean patterned = p.pattern() != null && !PLAIN.contains(withoutAccents(p.pattern()));
         boolean open = p.slot() == Slot.CALCADO && p.openFootwear();
         return new Candidate(p.id(), label, p.slot(), p.categoryId(), p.primaryColorId(), p.secondaryColorId(),

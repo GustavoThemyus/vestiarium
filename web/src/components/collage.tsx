@@ -2,6 +2,7 @@
 
 import { useCatalog } from "@/lib/queries";
 import type { PieceSummary, Slot } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 /** Frame of a piece: the photo, or a block in the piece's color while there is no photo. */
 export function Thumbnail({
@@ -13,10 +14,11 @@ export function Thumbnail({
   className?: string;
   label?: boolean;
 }) {
+  const t = useT();
   const colors = useCatalog("colors", true);
   const categories = useCatalog("categories", true);
   const color = colors.data?.find((c) => c.id === piece.primaryColorId)?.hex ?? "#e7ded4";
-  const name = piece.name ?? categories.data?.find((c) => c.id === piece.categoryId)?.name ?? "Peça";
+  const name = piece.name ?? t(categories.data?.find((c) => c.id === piece.categoryId)?.name ?? "Peça");
   return (
     <div
       className={`relative overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 ${className}`}

@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.catalog;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.shared.BusinessException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -55,6 +56,6 @@ public class CatalogController {
 
     private static CatalogType type(String route) {
         return CatalogType.byRoute(route).orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND,
-                "CATALOGO_DESCONHECIDO", "Catálogo desconhecido: " + route, null));
+                "CATALOGO_DESCONHECIDO", Lang.t("Catálogo desconhecido: {0}", route), null));
     }
 }

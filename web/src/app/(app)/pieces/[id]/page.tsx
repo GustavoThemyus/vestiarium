@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api";
 import { Button, ScreenHeader, Loading, Chip, ErrorBanner, errorMessage } from "@/components/ui";
 import { useCatalog, useAvailability, useTags, useDeletePiece, usePiece } from "@/lib/queries";
 import { SLOT_LABEL } from "@/lib/types";
+import { localeOf, useLang, useT } from "@/lib/i18n";
 
 function Row({ label, value }: { label: string; value?: string | number | null }) {
   if (value === null || value === undefined || value === "") return null;
@@ -20,6 +21,8 @@ function Row({ label, value }: { label: string; value?: string | number | null }
 }
 
 export default function PieceDetail() {
+  const lang = useLang();
+  const t = useT();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const pieceId = Number(id);
@@ -41,7 +44,7 @@ export default function PieceDetail() {
   if (piece.isError || !piece.data) {
     return (
       <>
-        <ScreenHeader title="Peça" backHref="/pecas" />
+        <ScreenHeader title={t("Peça")} backHref="/pieces" />
         <div className="p-5">
           <ErrorBanner message={errorMessage(piece.error)} />
         </div>
@@ -50,14 +53,16 @@ export default function PieceDetail() {
   }
 
   const p = piece.data;
-  const name = (list: { id: number; name: string }[] | undefined, target: number | null) =>
-    target ? list?.find((x) => x.id === target)?.name : undefined;
+  const name = (list: { id: number; name: string }[] | undefined, target: number | null) => {
+    const found = target ? list?.find((x) => x.id === target)?.name : undefined;
+    return found && t(found);
+  };
   const primaryColor = colors.data?.find((c) => c.id === p.primaryColorId);
 
   if (editingItem) {
     return (
       <>
-        <ScreenHeader title="Editar peça" backHref={`/pieces/${p.id}`} />
+        <ScreenHeader title={t("Editar peça")} backHref={`/pieces/${p.id}`} />
         <PieceForm piece={p} />
       </>
     );
@@ -88,7 +93,7 @@ export default function PieceDetail() {
 
   return (
     <>
-      <ScreenHeader title={name(categories.data, p.categoryId) ?? "Peça"} backHref="/pecas" />
+      <ScreenHeader title={name(categories.data, p.categoryId) ?? t("Peça")} backHref="/pieces" />
       <div className="flex flex-col gap-5 px-5 py-2">
         <div className="glass rounded-3xl bg-card p-2">
           <div
@@ -96,44 +101,44 @@ export default function PieceDetail() {
             style={{ backgroundColor: p.photoUrl ? undefined : (primaryColor?.hex ?? "#e7ded4") }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {p.photoUrl && <img src={p.photoUrl} alt={p.name ?? "Peça"} className="h-full w-full object-cover" />}
+            {p.photoUrl && <img src={p.photoUrl} alt={p.name ?? t("Peça")} className="h-full w-full object-cover" />}
             {!p.available && (
-              <span className="absolute left-3 top-3 rounded-full bg-card/90 px-3 py-1 text-xs font-medium">Usada</span>
+              <span className="absolute left-3 top-3 rounded-full bg-card/90 px-3 py-1 text-xs font-medium">{t("Usada")}</span>
             )}
           </div>
         </div>
 
         <div>
-          <h2 className="title-serif text-[1.75rem]">{p.name ?? name(categories.data, p.categoryId) ?? "Peça"}</h2>
+          <h2 className="title-serif text-[1.75rem]">{p.name ?? name(categories.data, p.categoryId) ?? t("Peça")}</h2>
           <p className="mt-1 text-sm text-ink/55">
-            {[SLOT_LABEL[p.slot], name(colors.data, p.primaryColorId)].filter(Boolean).join(" · ")}
+            {[t(SLOT_LABEL[p.slot]), name(colors.data, p.primaryColorId)].filter(Boolean).join(" · ")}
           </p>
         </div>
 
         <div className="flex gap-2">
           <Button className="flex-1" onClick={toggleUse} disabled={availability.isPending}>
-            {p.available ? "Marcar como usada" : "Marcar como disponível"}
+            {p.available ? t("Marcar como usada") : t("Marcar como disponível")}
           </Button>
           <Button variant="secondary" onClick={() => setEditing(true)}>
-            Editar
+            {t("Editar")}
           </Button>
         </div>
 
         <dl className="glass rounded-3xl bg-card px-5 py-1">
-          <Row label="Posição no look" value={SLOT_LABEL[p.slot]} />
-          <Row label="Categoria" value={name(categories.data, p.categoryId)} />
-          <Row label="Cor principal" value={name(colors.data, p.primaryColorId)} />
-          <Row label="Cor secundária" value={name(colors.data, p.secondaryColorId)} />
-          <Row label="Formalidade" value={p.formality} />
-          <Row label="Faixa térmica" value={p.thermalBand} />
-          <Row label="Estampa" value={name(patterns.data, p.patternId)} />
-          <Row label="Tecido" value={name(fabrics.data, p.fabricId)} />
-          <Row label="Manga" value={name(sleeves.data, p.sleeveLengthId)} />
-          <Row label="Comprimento" value={p.pieceLength} />
-          <Row label="Marca" value={p.brand} />
-          <Row label="Pede terceira peça" value={p.wornAlone ? undefined : "Sim"} />
-          <Row label="Vezes usada" value={p.timesUsed} />
-          <Row label="Último uso" value={p.lastUse ? new Date(p.lastUse + "T00:00").toLocaleDateString("pt-BR") : undefined} />
+          <Row label={t("Posição no look")} value={t(SLOT_LABEL[p.slot])} />
+          <Row label={t("Categoria")} value={name(categories.data, p.categoryId)} />
+          <Row label={t("Cor principal")} value={name(colors.data, p.primaryColorId)} />
+          <Row label={t("Cor secundária")} value={name(colors.data, p.secondaryColorId)} />
+          <Row label={t("Formalidade")} value={p.formality} />
+          <Row label={t("Faixa térmica")} value={p.thermalBand} />
+          <Row label={t("Estampa")} value={name(patterns.data, p.patternId)} />
+          <Row label={t("Tecido")} value={name(fabrics.data, p.fabricId)} />
+          <Row label={t("Manga")} value={name(sleeves.data, p.sleeveLengthId)} />
+          <Row label={t("Comprimento")} value={p.pieceLength} />
+          <Row label={t("Marca")} value={p.brand} />
+          <Row label={t("Pede terceira peça")} value={p.wornAlone ? undefined : t("Sim")} />
+          <Row label={t("Vezes usada")} value={p.timesUsed} />
+          <Row label={t("Último uso")} value={p.lastUse ? new Date(p.lastUse + "T00:00").toLocaleDateString(localeOf(lang)) : undefined} />
         </dl>
 
         {p.tagIds.length > 0 && (
@@ -152,7 +157,7 @@ export default function PieceDetail() {
 
         {confirming ? (
           <div className="flex flex-col gap-3 rounded-3xl bg-red-50 dark:bg-red-950/50 p-4">
-            <p className="text-sm">{inLooks ?? "Excluir esta peça? Não dá para desfazer."}</p>
+            <p className="text-sm">{inLooks ?? t("Excluir esta peça? Não dá para desfazer.")}</p>
             <div className="flex gap-2">
               <Button
                 variant="secondary"
@@ -162,16 +167,16 @@ export default function PieceDetail() {
                   setInLooks(null);
                 }}
               >
-                Manter
+                {t("Manter")}
               </Button>
               <Button variant="danger" className="flex-1" onClick={() => destroy(inLooks !== null)} disabled={remove.isPending}>
-                {inLooks ? "Excluir mesmo assim" : "Excluir"}
+                {inLooks ? t("Excluir mesmo assim") : t("Excluir")}
               </Button>
             </div>
           </div>
         ) : (
           <Button variant="danger" onClick={() => setConfirming(true)}>
-            Excluir peça
+            {t("Excluir peça")}
           </Button>
         )}
       </div>

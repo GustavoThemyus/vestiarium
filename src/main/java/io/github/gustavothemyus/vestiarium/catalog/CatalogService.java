@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.catalog;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.piece.Slot;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -61,8 +62,10 @@ public class CatalogService {
         long inUse = repo.countPiecesUsing(type, userId, id);
         if (inUse > 0) {
             throw new BusinessException(HttpStatus.CONFLICT, "CATALOG_IN_USE",
-                    "Este valor está em " + inUse + (inUse == 1 ? " peça" : " peças")
-                            + ". Desative-o para parar de usar, ou troque nas peças antes de apagar.", null);
+                    Lang.t(inUse == 1
+                            ? "Este valor está em {0} peça. Desative-o para parar de usar, ou troque nas peças antes de apagar."
+                            : "Este valor está em {0} peças. Desative-o para parar de usar, ou troque nas peças antes de apagar.",
+                            inUse), null);
         }
         repo.remove(type, userId, id);
     }

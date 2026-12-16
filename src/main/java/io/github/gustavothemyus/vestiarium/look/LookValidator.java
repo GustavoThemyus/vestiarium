@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.look;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.piece.PieceSummary;
 import io.github.gustavothemyus.vestiarium.piece.Slot;
 import io.github.gustavothemyus.vestiarium.shared.BusinessException;
@@ -47,7 +48,7 @@ public final class LookValidator {
                     fail("LOOK_TOO_MANY_ACCESSORIES", "No máximo 3 acessórios por look", "pieceIds");
                 }
             } else if (n > 1) {
-                fail("LOOK_DUPLICATE_SLOT", "Só cabe uma peça em " + label(s), "pieceIds");
+                fail("LOOK_DUPLICATE_SLOT", Lang.t("Só cabe uma peça em {0}", Lang.t(label(s))), "pieceIds");
             }
         }
         // RN-01: at least TOPO + BASE + CALCADO, or PECA_UNICA + CALCADO.

@@ -4,8 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ApiError, getSlowServer, subscribeSlowServer } from "@/lib/api";
 import { applyIcon, applyTheme, readIcon, readTheme } from "@/lib/appearance";
+import { useT } from "@/lib/i18n";
 
 function ServerNotice() {
+  const t = useT();
   const slow = useSyncExternalStore(subscribeSlowServer, getSlowServer, () => false);
   if (!slow) return null;
   return (
@@ -13,7 +15,7 @@ function ServerNotice() {
       role="status"
       className="fixed inset-x-0 top-0 z-50 bg-wine px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-sm text-on-wine"
     >
-      Acordando o servidor… a primeira abertura do dia pode levar até 30 segundos.
+      {t("Acordando o servidor… a primeira abertura do dia pode levar até 30 segundos.")}
     </div>
   );
 }

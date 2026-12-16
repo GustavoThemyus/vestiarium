@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Sheet } from "./ui";
+import { tr, useT } from "@/lib/i18n";
 
 const EXPORT_SIDE = 512;
 
@@ -45,14 +46,16 @@ export function PhotoEditor({
   onCancel: () => void;
   onSave: (photo: Blob) => Promise<void>;
 }) {
+  const t = useT();
   return (
-    <Sheet open={file !== null} onClose={onCancel} title="Ajustar foto">
+    <Sheet open={file !== null} onClose={onCancel} title={t("Ajustar foto")}>
       {file && <Editor key={`${file.name}-${file.lastModified}`} file={file} onCancel={onCancel} onSave={onSave} />}
     </Sheet>
   );
 }
 
 function Editor({ file, onCancel, onSave }: { file: File; onCancel: () => void; onSave: (photo: Blob) => Promise<void> }) {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [img, setImg] = useState<ImageBitmap | null>(null);
@@ -66,7 +69,7 @@ function Editor({ file, onCancel, onSave }: { file: File; onCancel: () => void; 
     let alive = true;
     createImageBitmap(file).then(
       (b) => (alive ? setImg(b) : b.close()),
-      () => alive && setError("Não consegui abrir essa imagem. Tente outra foto."),
+      () => alive && setError(tr("Não consegui abrir essa imagem. Tente outra foto.")),
     );
     return () => {
       alive = false;
@@ -132,11 +135,11 @@ function Editor({ file, onCancel, onSave }: { file: File; onCancel: () => void; 
       const output = document.createElement("canvas");
       draw(output, EXPORT_SIDE, img, adjustment);
       const blob = await new Promise<Blob>((ok, failure) =>
-        output.toBlob((b) => (b ? ok(b) : failure(new Error("Falha ao gerar a foto"))), "image/jpeg", 0.9),
+        output.toBlob((b) => (b ? ok(b) : failure(new Error(t("Falha ao gerar a foto")))), "image/jpeg", 0.9),
       );
       await onSave(blob);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não consegui salvar a foto");
+      setError(e instanceof Error ? e.message : t("Não consegui salvar a foto"));
       setSaving(false);
     }
   }
@@ -154,40 +157,40 @@ function Editor({ file, onCancel, onSave }: { file: File; onCancel: () => void; 
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
         {/* the part outside the circle is darkened: what is inside is what becomes the profile photo */}
         <div aria-hidden className="pointer-events-none absolute inset-0 rounded-full shadow-[0_0_0_999px_rgba(0,0,0,0.55)] ring-2 ring-white/80" />
-        {!img && !error && <p className="absolute inset-0 flex items-center justify-center text-sm text-ink/60">Abrindo…</p>}
+        {!img && !error && <p className="absolute inset-0 flex items-center justify-center text-sm text-ink/60">{t("Abrindo…")}</p>}
       </div>
-      <p className="text-center text-xs text-ink/55">Arraste para posicionar. Com dois dedos, aproxime para dar zoom e gire.</p>
+      <p className="text-center text-xs text-ink/55">{t("Arraste para posicionar. Com dois dedos, aproxime para dar zoom e gire.")}</p>
 
       <label className="block">
         <span className="mb-1 flex justify-between text-sm text-ink/70">
-          <span>Zoom</span>
+          <span>{t("Zoom")}</span>
           <span>{adjustment.zoom.toFixed(1)}×</span>
         </span>
         <input type="range" min={1} max={4} step={0.01} value={adjustment.zoom} onChange={(e) => change({ zoom: Number(e.target.value) })} className="h-8 w-full accent-wine" />
       </label>
       <label className="block">
         <span className="mb-1 flex justify-between text-sm text-ink/70">
-          <span>Rotação</span>
+          <span>{t("Rotação")}</span>
           <span>{Math.round(adjustment.rotation)}°</span>
         </span>
         <input type="range" min={-180} max={180} step={1} value={adjustment.rotation} onChange={(e) => change({ rotation: Number(e.target.value) })} className="h-8 w-full accent-wine" />
       </label>
       <div className="flex gap-3">
         <Button variant="secondary" size="small" className="flex-1" onClick={() => change({ rotation: ((adjustment.rotation + 90 + 540) % 360) - 180 })}>
-          Girar 90°
+          {t("Girar 90°")}
         </Button>
         <Button variant="secondary" size="small" className="flex-1" onClick={() => setAdjustment(INITIAL)}>
-          Restaurar
+          {t("Restaurar")}
         </Button>
       </div>
 
       {error && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/50 dark:text-red-200">{error}</p>}
       <div className="flex gap-3">
         <Button variant="secondary" className="flex-1" onClick={onCancel} disabled={saving}>
-          Cancelar
+          {t("Cancelar")}
         </Button>
         <Button className="flex-1" onClick={save} disabled={!img || saving}>
-          {saving ? "Salvando…" : "Usar foto"}
+          {saving ? t("Salvando…") : t("Usar foto")}
         </Button>
       </div>
     </div>

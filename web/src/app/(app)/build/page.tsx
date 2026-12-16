@@ -8,6 +8,7 @@ import { CheckIcon } from "@/components/icons";
 import { Button, ScreenHeader, CARD_CLASS, INPUT_CLASS, Loading, Chip, ErrorBanner, Toggle, Sheet, errorMessage } from "@/components/ui";
 import { useLook, useOccasions, useSlotPieces, useSaveLook } from "@/lib/queries";
 import type { Look, Piece, PieceSummary, Slot } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 interface ChoiceGroup {
   top?: PieceSummary;
@@ -82,6 +83,7 @@ function Carousel({
   selected: number[];
   onChoose: (p: Piece) => void;
 }) {
+  const t = useT();
   const pieces = useSlotPieces(slot);
   return (
     <section aria-label={title} className={`${CARD_CLASS} py-4`}>
@@ -95,9 +97,9 @@ function Carousel({
         <p className="px-5 text-sm text-red-700 dark:text-red-300">{errorMessage(pieces.error)}</p>
       ) : pieces.data.length === 0 ? (
         <p className="px-5 text-sm text-ink/55">
-          Nenhuma peça nesta posição ainda.{" "}
+          {t("Nenhuma peça nesta posição ainda.")}{" "}
           <Link href="/pieces/new" className="text-wine underline">
-            Cadastrar
+            {t("Cadastrar")}
           </Link>
         </p>
       ) : (
@@ -109,7 +111,7 @@ function Carousel({
                 <button
                   type="button"
                   aria-pressed={isCurrent}
-                  aria-label={`${p.name ?? "Peça"}${p.available ? "" : " (usada)"}`}
+                  aria-label={`${p.name ?? t("Peça")}${p.available ? "" : t(" (usada)")}`}
                   onClick={() => onChoose(p)}
                   className={`relative block w-full rounded-2xl ${isCurrent ? "ring-2 ring-wine ring-offset-2 ring-offset-white" : ""}`}
                 >
@@ -121,7 +123,7 @@ function Carousel({
                   )}
                   {!p.available && (
                     <span className="absolute left-1.5 top-1.5 rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-medium">
-                      Usada
+                      {t("Usada")}
                     </span>
                   )}
                 </button>
@@ -135,6 +137,7 @@ function Carousel({
 }
 
 function Builder({ initial }: { initial?: Look }) {
+  const t = useT();
   const router = useRouter();
   const [choice, setChoice] = useState<ChoiceGroup>(() => fromLook(initial));
   const [onePieceMode, setOnePieceMode] = useState(() => !!fromLook(initial).onlyOne);
@@ -188,13 +191,13 @@ function Builder({ initial }: { initial?: Look }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={120}
-          aria-label="Nome do look"
+          aria-label={t("Nome do look")}
           className={INPUT_CLASS}
-          placeholder="Nome do look (opcional). Ex.: Reunião de segunda"
+          placeholder={t("Nome do look (opcional). Ex.: Reunião de segunda")}
         />
         {pieces.length > 0 && (
           <div className={`${CARD_CLASS} p-4`}>
-            <p className="mb-3 text-sm text-ink/55">Prévia</p>
+            <p className="mb-3 text-sm text-ink/55">{t("Prévia")}</p>
             <div className="mx-auto max-w-[15rem]">
               <Collage items={pieces} />
             </div>
@@ -203,46 +206,46 @@ function Builder({ initial }: { initial?: Look }) {
 
         <div className={`${CARD_CLASS} flex items-center justify-between gap-3 py-2 pl-5 pr-2`}>
           <span className="min-w-0">
-            <span className="block text-base">Vestido ou macacão</span>
-            <span className="block text-xs text-ink/55">Peça única ocupa topo e base</span>
+            <span className="block text-base">{t("Vestido ou macacão")}</span>
+            <span className="block text-xs text-ink/55">{t("Peça única ocupa topo e base")}</span>
           </span>
-          <Toggle enabledOn={onePieceMode} onChange={switchMode} label="Usar peça única" />
+          <Toggle enabledOn={onePieceMode} onChange={switchMode} label={t("Usar peça única")} />
         </div>
 
         {onePieceMode ? (
-          <Carousel title="Peça única" slot="PECA_UNICA" selected={ids(choice.onlyOne)} onChoose={(p) => toggleOnePiece("onlyOne", p)} />
+          <Carousel title={t("Peça única")} slot="PECA_UNICA" selected={ids(choice.onlyOne)} onChoose={(p) => toggleOnePiece("onlyOne", p)} />
         ) : (
           <>
-            <Carousel title="Parte de cima" slot="TOPO" selected={ids(choice.top)} onChoose={(p) => toggleOnePiece("top", p)} />
-            <Carousel title="Parte de baixo" slot="BASE" selected={ids(choice.base)} onChoose={(p) => toggleOnePiece("base", p)} />
+            <Carousel title={t("Parte de cima")} slot="TOPO" selected={ids(choice.top)} onChoose={(p) => toggleOnePiece("top", p)} />
+            <Carousel title={t("Parte de baixo")} slot="BASE" selected={ids(choice.base)} onChoose={(p) => toggleOnePiece("base", p)} />
           </>
         )}
-        <Carousel title="Calçado" slot="CALCADO" selected={ids(choice.footwear)} onChoose={(p) => toggleOnePiece("footwear", p)} />
-        <Carousel title="Terceira peça" help="opcional" slot="TERCEIRA_PECA" selected={ids(choice.layer)} onChoose={(p) => toggleOnePiece("layer", p)} />
-        <Carousel title="Bolsa" help="opcional" slot="BOLSA" selected={ids(choice.bag)} onChoose={(p) => toggleOnePiece("bag", p)} />
+        <Carousel title={t("Calçado")} slot="CALCADO" selected={ids(choice.footwear)} onChoose={(p) => toggleOnePiece("footwear", p)} />
+        <Carousel title={t("Terceira peça")} help={t("opcional")} slot="TERCEIRA_PECA" selected={ids(choice.layer)} onChoose={(p) => toggleOnePiece("layer", p)} />
+        <Carousel title={t("Bolsa")} help={t("opcional")} slot="BOLSA" selected={ids(choice.bag)} onChoose={(p) => toggleOnePiece("bag", p)} />
         <Carousel
-          title="Acessórios"
-          help={`até ${MAX_ACCESSORIES} · ${choice.accessories.length} escolhido${choice.accessories.length === 1 ? "" : "s"}`}
+          title={t("Acessórios")}
+          help={t(choice.accessories.length === 1 ? "até {0} · {1} escolhido" : "até {0} · {1} escolhidos", MAX_ACCESSORIES, choice.accessories.length)}
           slot="ACESSORIO"
           selected={choice.accessories.map((a) => a.id)}
           onChoose={toggleAccessory}
         />
         <p className="px-1 text-xs text-ink/55">
-          Sem tempo de montar? Toque em Sugerir: o app propõe looks pelas ocasiões e pelo seu gosto de cores.
+          {t("Sem tempo de montar? Toque em Sugerir: o app propõe looks pelas ocasiões e pelo seu gosto de cores.")}
         </p>
       </div>
 
       <div className="sticky bottom-(--bar) after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream flex items-center gap-3 bg-cream/95 px-5 pb-3 pt-3 backdrop-blur">
-        <p className="min-w-0 flex-1 text-sm text-ink/70">{missingText ?? "Look completo"}</p>
+        <p className="min-w-0 flex-1 text-sm text-ink/70">{t(missingText ?? "Look completo")}</p>
         <Button className="min-w-40" disabled={!!missingText} onClick={() => setSaving(true)}>
-          Salvar look
+          {t("Salvar look")}
         </Button>
       </div>
 
-      <Sheet open={saving} onClose={() => setSaving(false)} title={initial ? "Atualizar look" : "Salvar look"}>
+      <Sheet open={saving} onClose={() => setSaving(false)} title={initial ? t("Atualizar look") : t("Salvar look")}>
         <div className="flex flex-col gap-5">
           <div>
-            <p className="mb-2 text-sm text-ink/70">Ocasião</p>
+            <p className="mb-2 text-sm text-ink/70">{t("Ocasião")}</p>
             <div className="flex flex-wrap gap-2">
               {occasions.data?.map((o) => (
                 <Chip
@@ -252,14 +255,14 @@ function Builder({ initial }: { initial?: Look }) {
                     setChosenOccasions((l) => (l.includes(o.id) ? l.filter((x) => x !== o.id) : [...l, o.id]))
                   }
                 >
-                  {o.name}
+                  {t(o.name)}
                 </Chip>
               ))}
             </div>
           </div>
           {error && <ErrorBanner message={error} />}
           <Button onClick={confirm} disabled={save.isPending}>
-            {save.isPending ? "Salvando…" : "Salvar"}
+            {save.isPending ? t("Salvando…") : t("Salvar")}
           </Button>
         </div>
       </Sheet>
@@ -268,6 +271,7 @@ function Builder({ initial }: { initial?: Look }) {
 }
 
 function Screen() {
+  const t = useT();
   const edit = useSearchParams().get("edit");
   const editId = edit ? Number(edit) : null;
   const look = useLook(editId);
@@ -277,7 +281,7 @@ function Screen() {
     if (look.isError || !look.data) {
       return (
         <>
-          <ScreenHeader title="Editar look" backHref="/looks" />
+          <ScreenHeader title={t("Editar look")} backHref="/looks" />
           <div className="p-5">
             <ErrorBanner message={errorMessage(look.error)} />
           </div>
@@ -286,7 +290,7 @@ function Screen() {
     }
     return (
       <>
-        <ScreenHeader title="Editar look" backHref={`/looks/${editId}`} />
+        <ScreenHeader title={t("Editar look")} backHref={`/looks/${editId}`} />
         <Builder key={look.data.id} initial={look.data} />
       </>
     );
@@ -295,14 +299,14 @@ function Screen() {
   return (
     <>
       <ScreenHeader
-        title="Montar"
+        title={t("Montar")}
         action={
           <div className="flex gap-2">
             <Link href="/looks" className="flex h-11 items-center whitespace-nowrap rounded-full border border-edge bg-card px-4 text-sm">
-              Meus looks
+              {t("Meus looks")}
             </Link>
             <Link href="/suggest" className="flex h-11 items-center whitespace-nowrap rounded-full bg-wine px-4 text-sm font-medium text-on-wine">
-              Sugerir
+              {t("Sugerir")}
             </Link>
           </div>
         }

@@ -8,8 +8,10 @@ import { HeartIcon } from "@/components/icons";
 import { Button, ScreenHeader, Field, CARD_CLASS, INPUT_CLASS, Loading, Chip, ErrorBanner, Sheet, errorMessage } from "@/components/ui";
 import { tomorrowIso, todayIso, plusDaysIso, LAST_SCHEDULE_DAY } from "@/lib/dates";
 import { useSaveLook, useBookSchedule, useDeleteLook, useFavoriteLook, useLook, useOccasions, useLookUsage } from "@/lib/queries";
+import { useT } from "@/lib/i18n";
 
 export default function LookDetail() {
+  const t = useT();
   const { id } = useParams<{ id: string }>();
   const lookId = Number(id);
   const router = useRouter();
@@ -32,7 +34,7 @@ export default function LookDetail() {
   if (look.isError || !look.data) {
     return (
       <>
-        <ScreenHeader title="Look" backHref="/looks" />
+        <ScreenHeader title={t("Look")} backHref="/looks" />
         <div className="p-5">
           <ErrorBanner message={errorMessage(look.error)} />
         </div>
@@ -41,7 +43,7 @@ export default function LookDetail() {
   }
   const l = look.data;
   const allUsed = l.items.length > 0 && l.items.every((p) => !p.available);
-  const occasionNames = l.occasionIds.map((oid) => occasions.data?.find((o) => o.id === oid)?.name).filter(Boolean);
+  const occasionNames = l.occasionIds.map((oid) => occasions.data?.find((o) => o.id === oid)?.name).filter(Boolean).map((n) => t(n!));
 
   async function run(action: () => Promise<unknown>, success?: string) {
     setError(null);
@@ -57,12 +59,12 @@ export default function LookDetail() {
   return (
     <>
       <ScreenHeader
-        title={l.name ?? "Look"}
+        title={l.name ?? t("Look")}
         backHref="/looks"
         action={
           <button
             type="button"
-            aria-label={l.favorite ? "Tirar dos favoritos" : "Favoritar"}
+            aria-label={l.favorite ? t("Tirar dos favoritos") : t("Favoritar")}
             aria-pressed={l.favorite}
             onClick={() => run(() => markFavorite.mutateAsync({ id: l.id, favorite: !l.favorite }))}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-wine"
@@ -74,7 +76,7 @@ export default function LookDetail() {
       <div className="flex flex-col gap-5 px-5 py-2">
         {l.incomplete && (
           <div role="alert" className="rounded-3xl bg-red-50 dark:bg-red-950/50 p-4 text-sm">
-            Este look perdeu peças porque elas foram excluídas. Edite para escolher outras e voltar a usá-lo.
+            {t("Este look perdeu peças porque elas foram excluídas. Edite para escolher outras e voltar a usá-lo.")}
           </div>
         )}
 
@@ -86,7 +88,7 @@ export default function LookDetail() {
 
         <div>
           <div className="flex items-start justify-between gap-3">
-            <h2 className="title-serif text-[1.75rem]">{l.name ?? "Look sem nome"}</h2>
+            <h2 className="title-serif text-[1.75rem]">{l.name ?? t("Look sem nome")}</h2>
             {!l.incomplete && (
               <button
                 type="button"
@@ -96,11 +98,11 @@ export default function LookDetail() {
                 }}
                 className="mt-1.5 shrink-0 rounded-full border border-edge bg-card px-4 py-1.5 text-sm"
               >
-                {l.name ? "Renomear" : "Dar nome"}
+                {l.name ? t("Renomear") : t("Dar nome")}
               </button>
             )}
           </div>
-          <p className="mt-1 text-sm text-ink/55">{occasionNames.join(" · ") || `${l.items.length} peças`}</p>
+          <p className="mt-1 text-sm text-ink/55">{occasionNames.join(" · ") || t("{0} peças", l.items.length)}</p>
         </div>
 
         {notice && (
@@ -115,37 +117,37 @@ export default function LookDetail() {
             <Button
               variant="secondary"
               disabled={usage.isPending}
-              onClick={() => run(() => usage.mutateAsync({ id: l.id, use: false }), "Peças liberadas.")}
+              onClick={() => run(() => usage.mutateAsync({ id: l.id, use: false }), t("Peças liberadas."))}
             >
-              Liberar as peças
+              {t("Liberar as peças")}
             </Button>
           ) : (
             <Button
               disabled={usage.isPending || l.incomplete}
-              onClick={() => run(() => usage.mutateAsync({ id: l.id, use: true }), "Peças marcadas como usadas.")}
+              onClick={() => run(() => usage.mutateAsync({ id: l.id, use: true }), t("Peças marcadas como usadas."))}
             >
-              Usei este look
+              {t("Usei este look")}
             </Button>
           )}
           <div className="flex gap-2">
             <Button variant="secondary" className="flex-1" disabled={l.incomplete} onClick={() => setScheduling(true)}>
-              Agendar
+              {t("Agendar")}
             </Button>
             <Link
               href={`/build?edit=${l.id}`}
               className="flex h-14 flex-1 items-center justify-center rounded-full border border-edge bg-card text-[15px] font-medium"
             >
-              Editar
+              {t("Editar")}
             </Link>
           </div>
         </div>
 
         {confirming ? (
           <div className="flex flex-col gap-3 rounded-3xl bg-red-50 dark:bg-red-950/50 p-4">
-            <p className="text-sm">Excluir este look? As peças continuam no armário.</p>
+            <p className="text-sm">{t("Excluir este look? As peças continuam no armário.")}</p>
             <div className="flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>
-                Manter
+                {t("Manter")}
               </Button>
               <Button
                 variant="danger"
@@ -158,26 +160,26 @@ export default function LookDetail() {
                   })
                 }
               >
-                Excluir
+                {t("Excluir")}
               </Button>
             </div>
           </div>
         ) : (
           <Button variant="danger" onClick={() => setConfirming(true)}>
-            Excluir look
+            {t("Excluir look")}
           </Button>
         )}
       </div>
 
-      <Sheet open={renaming} onClose={() => setRenaming(false)} title="Nome do look">
+      <Sheet open={renaming} onClose={() => setRenaming(false)} title={t("Nome do look")}>
         <div className="flex flex-col gap-5">
           <input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             maxLength={120}
-            aria-label="Nome do look"
+            aria-label={t("Nome do look")}
             className={INPUT_CLASS}
-            placeholder="Ex.: Reunião de segunda"
+            placeholder={t("Ex.: Reunião de segunda")}
           />
           <Button
             disabled={save.isPending}
@@ -191,25 +193,25 @@ export default function LookDetail() {
               })
             }
           >
-            {save.isPending ? "Salvando…" : "Salvar nome"}
+            {save.isPending ? t("Salvando…") : t("Salvar nome")}
           </Button>
         </div>
       </Sheet>
 
-      <Sheet open={scheduling} onClose={() => setScheduling(false)} title="Agendar look">
+      <Sheet open={scheduling} onClose={() => setScheduling(false)} title={t("Agendar look")}>
         <div className="flex flex-col gap-5">
           <div className="flex gap-2">
             <Chip active={date === todayIso()} onClick={() => setDate(todayIso())}>
-              Hoje
+              {t("Hoje")}
             </Chip>
             <Chip active={date === tomorrowIso()} onClick={() => setDate(tomorrowIso())}>
-              Amanhã
+              {t("Amanhã")}
             </Chip>
           </div>
-          <Field label="Data">
+          <Field label={t("Data")}>
             <input type="date" min={todayIso()} max={plusDaysIso(LAST_SCHEDULE_DAY)} value={date} onChange={(e) => setDate(e.target.value)} className={INPUT_CLASS} />
           </Field>
-          <p className="text-xs text-ink/55">Agendar não deixa as peças indisponíveis hoje: elas só contam no dia escolhido.</p>
+          <p className="text-xs text-ink/55">{t("Agendar não deixa as peças indisponíveis hoje: elas só contam no dia escolhido.")}</p>
           <Button
             disabled={book.isPending || !date}
             onClick={() =>
@@ -220,7 +222,7 @@ export default function LookDetail() {
               })
             }
           >
-            {book.isPending ? "Agendando…" : "Agendar"}
+            {book.isPending ? t("Agendando…") : t("Agendar")}
           </Button>
         </div>
       </Sheet>

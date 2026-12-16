@@ -1,6 +1,7 @@
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 const TOKEN_KEY = "vestiarium.token";
 
+import { localeOf, readLang, tr } from "./i18n";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -93,7 +94,7 @@ export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown; params?: Params; withoutToken?: boolean } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { "Accept-Language": localeOf(readLang()) };
   const isForm = options.body instanceof FormData; // the browser sets the Content-Type with the boundary
   if (options.body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   const token = options.withoutToken ? null : getToken();
@@ -108,7 +109,7 @@ export async function api<T>(
       body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {
-    throw new ApiError(0, "REDE", "Não consegui falar com o servidor. Confira a conexão.");
+    throw new ApiError(0, "REDE", tr("Não consegui falar com o servidor. Confira a conexão."));
   } finally {
     finishRequest();
   }
@@ -126,7 +127,7 @@ export async function api<T>(
     throw new ApiError(
       res.status,
       body.code ?? "ERRO",
-      body.message ?? (res.status === 401 ? "Sessão expirada" : "Algo deu errado"),
+      body.message ?? (res.status === 401 ? tr("Sessão expirada") : tr("Algo deu errado")),
       body.field ?? null,
     );
   }

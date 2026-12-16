@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.suggestion;
 
+import io.github.gustavothemyus.vestiarium.shared.Lang;
 import io.github.gustavothemyus.vestiarium.look.LookValidator;
 import io.github.gustavothemyus.vestiarium.piece.Slot;
 import io.github.gustavothemyus.vestiarium.shared.Verdict;
@@ -116,10 +117,10 @@ public final class LookGenerator {
 
         List<String> missing = new ArrayList<>();
         if (footwearItems.isEmpty()) {
-            missing.add("Nenhum calçado disponível que atenda a esta ocasião.");
+            missing.add(Lang.t("Nenhum calçado disponível que atenda a esta ocasião."));
         }
         if (onlyOnes.isEmpty() && (tops.isEmpty() || bottoms.isEmpty())) {
-            missing.add("Faltam peças disponíveis de cima e de baixo (ou uma peça única) para esta ocasião.");
+            missing.add(Lang.t("Faltam peças disponíveis de cima e de baixo (ou uma peça única) para esta ocasião."));
         }
         if (!missing.isEmpty()) {
             return new Result(List.of(), missing);
@@ -194,11 +195,11 @@ public final class LookGenerator {
     private String pinnedConflict(Map<Slot, List<Candidate>> pinnedPieces) {
         for (Map.Entry<Slot, List<Candidate>> e : pinnedPieces.entrySet()) {
             if (e.getKey() != Slot.ACESSORIO && e.getValue().size() > 1) {
-                return "Você fixou mais de uma peça na mesma posição.";
+                return Lang.t("Você fixou mais de uma peça na mesma posição.");
             }
         }
         if (pinnedPieces.containsKey(Slot.PECA_UNICA) && (pinnedPieces.containsKey(Slot.TOPO) || pinnedPieces.containsKey(Slot.BASE))) {
-            return "Peça única ocupa a parte de cima e a de baixo: não dá para fixar as três.";
+            return Lang.t("Peça única ocupa a parte de cima e a de baixo: não dá para fixar as três.");
         }
         return null;
     }
@@ -353,7 +354,7 @@ public final class LookGenerator {
                 return null;
             }
         } else if (ex.hot() || ex.cold()) {
-            warnings.add("Sem faixa térmica cadastrada nas peças: não deu para conferir o clima.");
+            warnings.add(Lang.t("Sem faixa térmica cadastrada nas peças: não deu para conferir o clima."));
         }
 
         List<String> reasons = new ArrayList<>();
@@ -376,15 +377,15 @@ public final class LookGenerator {
         Candidate idle = items.stream().filter(i -> mostIdle.contains(i.id())).findFirst().orElse(null);
         if (idle != null) {
             points += IDLE_POINTS;
-            reasons.add(idle.label() + " está parada há mais tempo (+" + IDLE_POINTS + ")");
+            reasons.add(Lang.t("{0} está parada há mais tempo (+{1})", idle.label(), IDLE_POINTS));
         }
         if (formality != null && formality > ex.minimumFormality()) {
             points += SPARE_FORMALITY_POINTS;
-            reasons.add("Formalidade " + formality + ", acima do mínimo " + ex.minimumFormality() + " (+"
-                    + SPARE_FORMALITY_POINTS + ")");
+            reasons.add(Lang.t("Formalidade {0}, acima do mínimo {1} (+{2})", formality, ex.minimumFormality(),
+                    SPARE_FORMALITY_POINTS));
         }
         if (items.stream().anyMatch(i -> i.formality() == null)) {
-            warnings.add("Há peça sem formalidade cadastrada: ela não entra na conta do dress code.");
+            warnings.add(Lang.t("Há peça sem formalidade cadastrada: ela não entra na conta do dress code."));
         }
 
         List<Candidate> sortedList = new ArrayList<>(items);
@@ -405,7 +406,7 @@ public final class LookGenerator {
         }
         if (specific == Verdict.COMBINA) {
             return new Evaluation(false, LIKED_PAIR_POINTS,
-                    a.label() + " com " + b.label() + ": você marcou que combinam (+" + LIKED_PAIR_POINTS + ")", null);
+                    Lang.t("{0} com {1}: você marcou que combinam (+{2})", a.label(), b.label(), LIKED_PAIR_POINTS), null);
         }
         String positive = null;
         String refusedOne = null;
@@ -421,20 +422,23 @@ public final class LookGenerator {
                 }
                 if (v == Verdict.COMBINA && positive == null) {
                     boolean learned = taste.learnedOnes().contains(Taste.Pair.from(x, y));
-                    positive = taste.colorNameOf(x) + " com " + taste.colorNameOf(y) + (learned
-                            ? ": você costuma usar junto (+" : ": você gosta dessa combinação (+") + LIKED_PAIR_POINTS + ")";
+                    positive = Lang.t(learned ? "{0} com {1}: você costuma usar junto (+{2})"
+                            : "{0} com {1}: você gosta dessa combinação (+{2})",
+                            Lang.t(taste.colorNameOf(x)), Lang.t(taste.colorNameOf(y)), LIKED_PAIR_POINTS);
                 } else if (v == null) {
                     Integer weight = taste.weights().get(Taste.Pair.from(x, y));
                     if (weight != null && weight <= PENALIZING_WEIGHT && (refusedOne == null || weight < refusedWeight)) {
-                        refusedOne = taste.colorNameOf(x) + " com " + taste.colorNameOf(y) + ": você recusou essa combinação "
-                                + (-weight) + " vez" + (weight == -1 ? "" : "es") + " (" + REFUSED_PAIR_POINTS + ")";
+                        refusedOne = Lang.t(weight == -1 ? "{0} com {1}: você recusou essa combinação {2} vez ({3})"
+                                : "{0} com {1}: você recusou essa combinação {2} vezes ({3})",
+                                Lang.t(taste.colorNameOf(x)), Lang.t(taste.colorNameOf(y)), -weight,
+                                REFUSED_PAIR_POINTS);
                         refusedWeight = weight;
                     }
                 }
             }
         }
         String warning = a.patterned() && b.patterned() // RN-17
-                ? a.label() + " e " + b.label() + " são estampadas: confira se não brigam." : null;
+                ? Lang.t("{0} e {1} são estampadas: confira se não brigam.", a.label(), b.label()) : null;
         if (positive != null) {
             return new Evaluation(false, LIKED_PAIR_POINTS, positive, warning);
         }
@@ -480,24 +484,24 @@ public final class LookGenerator {
     }
 
     private Result empty(String notice) {
-        return new Result(List.of(), List.of(notice));
+        return new Result(List.of(), List.of(Lang.t(notice)));
     }
 
     private List<String> reasonsNothingWasLeft() {
         List<String> m = new ArrayList<>();
         if (cutByTaste) {
-            m.add("Combinações foram descartadas por pares de peças ou de cores que você marcou como não combinam.");
+            m.add(Lang.t("Combinações foram descartadas por pares de peças ou de cores que você marcou como não combinam."));
         }
         if (cutByWeather) {
-            m.add("Combinações foram descartadas pelo clima: ambiente frio pede peças mais quentes e ambiente quente "
-                    + "pede peças leves. Confira a faixa térmica das peças.");
+            m.add(Lang.t("Combinações foram descartadas pelo clima: ambiente frio pede peças mais quentes e ambiente quente "
+                    + "pede peças leves. Confira a faixa térmica das peças."));
         }
         if (cutByLayer) {
-            m.add("Combinações foram descartadas por faltar terceira peça (pedida por você ou exigida pela "
-                    + "formalidade) ou por não haver terceira peça disponível.");
+            m.add(Lang.t("Combinações foram descartadas por faltar terceira peça (pedida por você ou exigida pela "
+                    + "formalidade) ou por não haver terceira peça disponível."));
         }
         if (m.isEmpty()) {
-            m.add("Nenhuma combinação passou nas regras desta ocasião com as peças disponíveis.");
+            m.add(Lang.t("Nenhuma combinação passou nas regras desta ocasião com as peças disponíveis."));
         }
         return m;
     }

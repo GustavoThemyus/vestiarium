@@ -21,6 +21,7 @@ import {
 } from "@/components/ui";
 import { useActivateCatalog, useCatalog, useDeleteCatalog, useSaveCatalog } from "@/lib/queries";
 import { SLOTS, SLOT_LABEL, type CatalogBody, type CatalogItem, type CatalogRoute, type Slot } from "@/lib/types";
+import { useT } from "@/lib/i18n";
 
 const TITLES: Record<CatalogRoute, string> = {
   categories: "Categorias",
@@ -41,6 +42,7 @@ function ItemForm({
   onSave: (body: CatalogBody) => Promise<void>;
   onDismiss: () => void;
 }) {
+  const t = useT();
   const [name, setName] = useState(item?.name ?? "");
   const [slot, setSlot] = useState<Slot | undefined>(item?.defaultSlot);
   const [hex, setHex] = useState(item?.hex ?? "#808080");
@@ -53,8 +55,8 @@ function ItemForm({
   async function upload(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!name.trim()) return setError("Informe o nome");
-    if (route === "categories" && !slot) return setError("Escolha a posição padrão da categoria");
+    if (!name.trim()) return setError(t("Informe o nome"));
+    if (route === "categories" && !slot) return setError(t("Escolha a posição padrão da categoria"));
     setSubmitting(true);
     try {
       await onSave({
@@ -75,17 +77,17 @@ function ItemForm({
 
   return (
     <form onSubmit={upload} className="flex flex-col gap-4" noValidate>
-      <Field label="Nome">
+      <Field label={t("Nome")}>
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={INPUT_CLASS} autoFocus />
       </Field>
 
       {route === "categories" && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium text-ink/80">Posição padrão no look</h3>
+          <h3 className="text-sm font-medium text-ink/80">{t("Posição padrão no look")}</h3>
           <div className="flex flex-wrap gap-2">
             {SLOTS.map((s) => (
               <Chip key={s} active={slot === s} onClick={() => setSlot(s)}>
-                {SLOT_LABEL[s]}
+                {t(SLOT_LABEL[s])}
               </Chip>
             ))}
           </div>
@@ -93,9 +95,9 @@ function ItemForm({
             <label className="mt-1 flex min-h-12 items-start gap-3 py-2">
               <input type="checkbox" checked={open} onChange={(e) => setAberto(e.target.checked)} className="mt-0.5 h-6 w-6 shrink-0 accent-wine" />
               <span className="text-base">
-                Calçado aberto
+                {t("Calçado aberto")}
                 <span className="block text-xs leading-relaxed text-ink/55">
-                  Sandália, chinelo, rasteira… Ocasiões que exigem calçado fechado, como o escritório, não sugerem estas peças.
+                  {t("Sandália, chinelo, rasteira… Ocasiões que exigem calçado fechado, como o escritório, não sugerem estas peças.")}
                 </span>
               </span>
             </label>
@@ -105,13 +107,13 @@ function ItemForm({
 
       {route === "colors" && (
         <>
-          <Field label="Cor">
+          <Field label={t("Cor")}>
             <div className="flex gap-2">
               <input
                 type="color"
                 value={hex}
                 onChange={(e) => setHex(e.target.value.toUpperCase())}
-                aria-label="Escolher cor"
+                aria-label={t("Escolher cor")}
                 className="h-14 w-16 rounded-2xl border border-edge bg-card p-1.5"
               />
               <input value={hex} onChange={(e) => setHex(e.target.value)} maxLength={7} className={INPUT_CLASS} />
@@ -119,18 +121,18 @@ function ItemForm({
           </Field>
           <label className="flex h-12 items-center gap-3">
             <input type="checkbox" checked={neutral} onChange={(e) => setNeutral(e.target.checked)} className="h-6 w-6 accent-wine" />
-            <span className="text-base">Cor neutra (combina com tudo, exceto o que você marcou)</span>
+            <span className="text-base">{t("Cor neutra (combina com tudo, exceto o que você marcou)")}</span>
           </label>
         </>
       )}
 
       {route === "sleeve-lengths" && (
-        <Field label="Ordem (do mais curto ao mais longo)">
+        <Field label={t("Ordem (do mais curto ao mais longo)")}>
           <input
             value={order}
             onChange={(e) => setOrder(e.target.value.replace(/\D/g, ""))}
             inputMode="numeric"
-            placeholder={item ? undefined : "Deixe vazio para colocar no fim"}
+            placeholder={item ? undefined : t("Deixe vazio para colocar no fim")}
             className={INPUT_CLASS}
           />
         </Field>
@@ -138,13 +140,14 @@ function ItemForm({
 
       {error && <ErrorBanner message={error} />}
       <Button type="submit" disabled={submitting}>
-        {submitting ? "Salvando…" : "Salvar"}
+        {submitting ? t("Salvando…") : t("Salvar")}
       </Button>
     </form>
   );
 }
 
 export default function CatalogPage() {
+  const t = useT();
   const { route: routeUrl } = useParams<{ route: string }>();
   const route = routeUrl as CatalogRoute;
   const isValid = route in TITLES;
@@ -159,10 +162,10 @@ export default function CatalogPage() {
   if (!isValid) {
     return (
       <>
-        <ScreenHeader title="Catálogo" backHref="/mais" />
-        <EmptyState title="Lista não encontrada">
+        <ScreenHeader title={t("Catálogo")} backHref="/more" />
+        <EmptyState title={t("Lista não encontrada")}>
           <Link href="/more" className="text-wine">
-            Voltar
+            {t("Voltar")}
           </Link>
         </EmptyState>
       </>
@@ -181,12 +184,12 @@ export default function CatalogPage() {
   return (
     <>
       <ScreenHeader
-        title={TITLES[route]}
-        backHref="/mais"
+        title={t(TITLES[route])}
+        backHref="/more"
         action={
           <button
             type="button"
-            aria-label="Novo valor"
+            aria-label={t("Novo valor")}
             onClick={() => setEditing("fresh")}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-wine text-on-wine"
           >
@@ -196,8 +199,7 @@ export default function CatalogPage() {
       />
       <div className="flex flex-col gap-4 px-5 py-2">
         <p className="px-1 text-xs leading-relaxed text-ink/55">
-          Desligar tira o valor do cadastro novo e mantém nas peças antigas. Apagar remove de vez, e só é possível se
-          nenhuma peça usar o valor.
+          {t("Desligar tira o valor do cadastro novo e mantém nas peças antigas. Apagar remove de vez, e só é possível se nenhuma peça usar o valor.")}
         </p>
         {error && <ErrorBanner message={error} />}
         {list.isPending ? (
@@ -223,22 +225,22 @@ export default function CatalogPage() {
                   onClick={() => setEditing(item)}
                   className={`min-w-0 flex-1 py-3 text-left ${item.active ? "" : "opacity-45"}`}
                 >
-                  <span className="block truncate text-base">{item.name}</span>
+                  <span className="block truncate text-base">{t(item.name)}</span>
                   <span className="block truncate text-xs text-ink/55">
                     {[
-                      item.defaultSlot && SLOT_LABEL[item.defaultSlot],
+                      item.defaultSlot && t(SLOT_LABEL[item.defaultSlot]),
                       item.neutral && "neutral",
-                      item.openFootwear && "calçado aberto",
+                      item.openFootwear && t("calçado aberto"),
                       !item.active && "desligada",
                     ]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
                 </button>
-                <Toggle enabledOn={item.active} label={`${item.name} ativo`} onChange={() => toggleActive(item)} />
+                <Toggle enabledOn={item.active} label={t("{0} ativo", t(item.name))} onChange={() => toggleActive(item)} />
                 <button
                   type="button"
-                  aria-label={`Apagar ${item.name}`}
+                  aria-label={t("Apagar {0}", t(item.name))}
                   onClick={() => setDeleting(item)}
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/50 active:bg-line/50"
                 >
@@ -251,8 +253,8 @@ export default function CatalogPage() {
       </div>
 
       <ConfirmDelete
-        target={deleting?.name ?? null}
-        text="será apagado de vez. Isso não pode ser desfeito."
+        target={deleting ? t(deleting.name) : null}
+        text={t("será apagado de vez. Isso não pode ser desfeito.")}
         onClose={() => setDeleting(null)}
         onConfirm={async () => {
           if (deleting) await remove.mutateAsync(deleting.id);
@@ -261,7 +263,7 @@ export default function CatalogPage() {
       <Sheet
         open={editingItem !== null}
         onClose={() => setEditing(null)}
-        title={editingItem === "fresh" ? "Novo valor" : "Editar valor"}
+        title={editingItem === "fresh" ? t("Novo valor") : t("Editar valor")}
       >
         {editingItem !== null && (
           <ItemForm
