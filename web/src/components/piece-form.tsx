@@ -335,7 +335,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
                 {aiImprove.isPending ? t("A IA está arrumando a foto…") : versions.ia ? t("Refazer com IA") : t("Melhorar com IA")}
               </Button>
               {aiError && <ErrorBanner message={aiError} />}
-              <p className="px-2 text-xs text-ink/55">{t("Usa o Gemini (Google): esta foto é enviada ao Google. Pode levar até meio minuto.")}</p>
+              <p className="px-2 text-xs text-ink/55">{t("Esta foto é enviada à IA ({0}). Pode levar até meio minuto.", aiConfig.data.provider)}</p>
             </div>
           )}
           {versions && !versions.standard && (

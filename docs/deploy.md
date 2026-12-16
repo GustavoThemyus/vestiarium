@@ -76,6 +76,20 @@ O botão "Continuar com Google" só aparece quando o servidor tem o ID do client
 
 Como funciona: quem entra pelo Google com um e-mail já cadastrado cai na mesma conta (o Google confirma o e-mail). Quem é novo ganha uma conta com os catálogos iniciais e, em **Mais → Conta**, pode definir uma senha para também entrar por e-mail e senha.
 
+## Se a primeira abertura demorar
+
+O agendamento do GitHub atrasa ou pula execuções (em 16/12/2026 rodou uma vez no dia). Para manter a API acordada,
+use um monitor externo, como o <https://cron-job.org>: chamada a `https://vestiarium-api.onrender.com/health` a cada
+10 minutos, das 06h às 23h50.
+
+## Melhorar foto com IA pela Cloudflare (opcional, cota gratuita)
+
+1. Crie uma conta em <https://dash.cloudflare.com/sign-up>.
+2. No painel, abra **Workers AI → Use REST API**: copie o **Account ID** e crie o token (**Create a Workers AI API Token**).
+3. No Render, serviço da API → **Environment** → adicione `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` → **Save Changes**.
+
+Com as duas variáveis, o botão usa a Cloudflare (FLUX.2 klein) no lugar do Gemini. A cota gratuita é de 10.000 neurônios por dia.
+
 ## Melhorar foto com IA (opcional, Gemini)
 
 O botão "Melhorar com IA" no cadastro de peça só aparece quando o servidor tem a chave do Gemini. A foto é enviada ao Google; a chave fica só no servidor (Render) e nunca vai ao navegador. Há limite de 20 pedidos por hora por pessoa para proteger a cota.
