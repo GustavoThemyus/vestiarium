@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { type Resolver, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { IconeCamera, IconeImagem } from "@/components/icones";
-import { Botao, Campo, CLASSE_INPUT, Chip, Erro, mensagemDeErro } from "@/components/ui";
+import { Carregando, Botao, Campo, CLASSE_INPUT, Chip, Erro, mensagemDeErro } from "@/components/ui";
 import { corDominante, corMaisProxima } from "@/lib/cor";
 import { finalizarFotoIa, padronizarFoto, prepararFoto, reduzirFoto } from "@/lib/imagem";
 import { useCatalogo, useCriarEtiqueta, useEnviarFoto, useEtiquetas, useFotoIaAtiva, useMelhorarFotoIa, useSalvarPeca } from "@/lib/queries";
@@ -375,7 +375,7 @@ export function PecaForm({ peca }: { peca?: Peca }) {
       <section aria-label="Categoria" className="vidro flex flex-col gap-3 rounded-3xl bg-cartao p-5">
         <h2 className="text-base font-medium">Categoria</h2>
         {categorias.isPending ? (
-          <p className="text-sm text-tinta/60">Carregando categorias…</p>
+          <Carregando tipo="chips" texto="Carregando categorias…" />
         ) : (
           <Escolha
             opcoes={categorias.data ?? []}

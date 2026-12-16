@@ -184,7 +184,7 @@ export default function Sugerir() {
         <section aria-label="Ocasião" className={`${CLASSE_CARTAO} flex flex-col gap-3 p-5`}>
           <h2 className="text-base font-medium">Para quando?</h2>
           {ocasioes.isPending ? (
-            <p className="text-sm text-tinta/55">Carregando…</p>
+            <Carregando tipo="chips" />
           ) : (
             <div className="flex flex-wrap gap-2">
               {ocasioes.data?.map((o) => (

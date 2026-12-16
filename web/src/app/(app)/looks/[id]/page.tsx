@@ -28,7 +28,7 @@ export default function DetalheLook() {
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
-  if (look.isPending) return <Carregando />;
+  if (look.isPending) return <Carregando tipo="tela" />;
   if (look.isError || !look.data) {
     return (
       <>

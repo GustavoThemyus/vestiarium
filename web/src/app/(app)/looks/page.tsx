@@ -23,7 +23,7 @@ export default function MeusLooks() {
           </Chip>
         </div>
         {looks.isPending ? (
-          <Carregando />
+          <Carregando tipo="grade" />
         ) : looks.isError ? (
           <Erro mensagem={mensagemDeErro(looks.error)} />
         ) : looks.data.length === 0 ? (

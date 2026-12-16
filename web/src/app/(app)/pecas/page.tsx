@@ -125,7 +125,7 @@ function Grade() {
       </div>
 
       {pecas.isPending ? (
-        <Carregando texto="Carregando suas peças…" />
+        <Carregando tipo="grade" texto="Carregando suas peças…" className="px-5 pt-4" />
       ) : pecas.isError ? (
         <div className="p-4">
           <Erro mensagem={mensagemDeErro(pecas.error)} />
@@ -186,7 +186,7 @@ function Grade() {
 
 export default function PaginaPecas() {
   return (
-    <Suspense fallback={<Carregando />}>
+    <Suspense fallback={<Carregando tipo="tela" />}>
       <Grade />
     </Suspense>
   );

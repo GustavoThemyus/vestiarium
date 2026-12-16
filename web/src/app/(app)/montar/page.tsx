@@ -90,7 +90,7 @@ function Carrossel({
         {ajuda && <span className="text-xs text-tinta/55">{ajuda}</span>}
       </div>
       {pecas.isPending ? (
-        <p className="px-5 text-sm text-tinta/55">Carregando…</p>
+        <Carregando tipo="carrossel" />
       ) : pecas.isError ? (
         <p className="px-5 text-sm text-red-700 dark:text-red-300">{mensagemDeErro(pecas.error)}</p>
       ) : pecas.data.length === 0 ? (
@@ -273,7 +273,7 @@ function Tela() {
   const look = useLook(editarId);
 
   if (editarId !== null) {
-    if (look.isPending) return <Carregando />;
+    if (look.isPending) return <Carregando tipo="tela" />;
     if (look.isError || !look.data) {
       return (
         <>
@@ -314,7 +314,7 @@ function Tela() {
 
 export default function Montar() {
   return (
-    <Suspense fallback={<Carregando />}>
+    <Suspense fallback={<Carregando tipo="tela" />}>
       <Tela />
     </Suspense>
   );

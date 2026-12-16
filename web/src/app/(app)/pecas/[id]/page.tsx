@@ -37,7 +37,7 @@ export default function DetalhePeca() {
   const [emLooks, setEmLooks] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
-  if (peca.isPending) return <Carregando />;
+  if (peca.isPending) return <Carregando tipo="tela" />;
   if (peca.isError || !peca.data) {
     return (
       <>

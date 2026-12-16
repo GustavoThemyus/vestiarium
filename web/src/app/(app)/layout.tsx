@@ -59,7 +59,7 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  if (!token) return <Carregando />;
+  if (!token) return <Carregando tipo="tela" />;
 
   // as quatro abas surgem subindo de leve; as telas internas entram puxando do lado
   const animacao = ["/pecas", "/montar", "/agenda", "/mais"].includes(caminho) ? "entra-aba" : "entra-interna";
@@ -68,7 +68,13 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
     <>
       {/* overflow-x-clip: a tela que entra do lado não pode alargar a página (e, sem virar rolagem, não quebra o sticky) */}
       <div className="flex w-full flex-1 flex-col overflow-x-clip">
-        <div key={caminho} className={`${animacao} mx-auto flex w-full max-w-xl flex-1 flex-col pb-(--barra)`}>
+        <div
+          key={caminho}
+          // a animação vale só para a chegada: depois sai, para o conteúdo que carrega depois não repetir o movimento
+          onAnimationEnd={(e) => {
+            if (e.animationName.startsWith("entra-")) e.currentTarget.classList.remove(animacao);
+          }}
+          className={`${animacao} mx-auto flex w-full max-w-xl flex-1 flex-col pb-(--barra)`}>
           {children}
         </div>
       </div>

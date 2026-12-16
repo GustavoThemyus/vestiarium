@@ -98,28 +98,6 @@ textarea {
   border-color: rgb(255 255 255 / 0.14);
 }
 
-/* Carregamento: uma faixa de luz percorre o V da ponta ao topo; onde ela passa o V se preenche */
-.v-luz {
-  animation: v-luz 2.4s infinite;
-  transform: translateY(var(--altura-v));
-}
-@keyframes v-luz {
-  0% {
-    transform: translateY(var(--altura-v));
-    animation-timing-function: cubic-bezier(0.5, 0.1, 0.35, 1);
-  }
-  80%,
-  100% {
-    transform: translateY(calc(var(--banda-v) * -1));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .v-luz {
-    animation: none;
-    transform: translateY(calc(var(--altura-v) * 0.15));
-  }
-}
-
 .rolagem-horizontal {
   scrollbar-width: none;
 }
@@ -128,16 +106,16 @@ textarea {
 }
 
 /* Troca de tela. "backwards" não deixa transform depois do fim, para não prender folhas e barras fixas. */
-.entra-aba {
+.entra-aba > :not(header, [data-folha]) {
   animation: entra-aba 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
-.entra-interna {
+.entra-interna > :not(header, [data-folha]) {
   animation: entra-interna 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 @keyframes entra-aba {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(10px);
   }
 }
 @keyframes entra-interna {
@@ -147,8 +125,36 @@ textarea {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .entra-aba,
-  .entra-interna {
+  .entra-aba > *,
+  .entra-interna > * {
+    animation: none;
+  }
+}
+
+/* Esqueleto de carregamento: bloco neutro com uma faixa de luz translúcida passando. */
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tinta) 9%, transparent);
+}
+.esqueleto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  animation: brilho 1.4s ease-in-out infinite;
+}
+.dark .esqueleto::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.08), transparent);
+}
+@keyframes brilho {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto::after {
     animation: none;
   }
 }

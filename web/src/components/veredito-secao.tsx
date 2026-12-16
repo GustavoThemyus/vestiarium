@@ -62,7 +62,7 @@ export function VereditoSecao({ pecaId }: { pecaId: number }) {
         </Botao>
       </div>
       {vereditos.isPending ? (
-        <p className="text-sm text-tinta/55">Carregando…</p>
+        <Carregando tipo="linhas" />
       ) : vereditos.isError ? (
         <Erro mensagem={mensagemDeErro(vereditos.error)} />
       ) : vereditos.data.length === 0 ? (

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { MarcaCarregando, MarcaV } from "./marca";
+import { MarcaV } from "./marca";
 import { IconeFechar, IconeVoltar } from "./icones";
 
 type Variante = "primario" | "secundario" | "perigo" | "fantasma";
@@ -130,11 +130,70 @@ export const CLASSE_INPUT =
 /** Superficie padrao: cartao branco grande com a borda dos cards (.vidro). */
 export const CLASSE_CARTAO = "vidro rounded-3xl bg-cartao";
 
-export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
+/** Bloco anônimo com a faixa de luz correndo (ver .esqueleto no globals.css). */
+function Osso({ className = "" }: { className?: string }) {
+  return <span aria-hidden className={`esqueleto block ${className}`} />;
+}
+
+type FormaDoEsqueleto = "cartoes" | "grade" | "linhas" | "chips" | "carrossel" | "tela";
+
+/** Carregamento em esqueleto: a silhueta do que vai aparecer, no lugar de um indicador girando. */
+export function Carregando({
+  texto = "Carregando…",
+  tipo = "cartoes",
+  className = "",
+}: {
+  texto?: string;
+  tipo?: FormaDoEsqueleto;
+  className?: string;
+}) {
+  const cartoes = [0, 1, 2].map((i) => (
+    <div key={i} className={`${CLASSE_CARTAO} flex flex-col gap-3 p-5`}>
+      <Osso className="h-4 w-1/2 rounded-full" />
+      <Osso className="h-3 w-4/5 rounded-full" />
+    </div>
+  ));
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-tinta/60">
-      <MarcaCarregando className="h-14 w-auto text-vinho" />
-      <p className="text-sm">{texto}</p>
+    <div role="status" className={className}>
+      <span className="sr-only">{texto}</span>
+      {tipo === "cartoes" && <div className="flex flex-col gap-3">{cartoes}</div>}
+      {tipo === "grade" && (
+        <div className="grid grid-cols-2 gap-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="flex flex-col gap-2">
+              <Osso className="aspect-square w-full rounded-3xl" />
+              <Osso className="h-3 w-2/3 rounded-full" />
+            </div>
+          ))}
+        </div>
+      )}
+      {tipo === "linhas" && (
+        <div className="flex flex-col gap-2">
+          <Osso className="h-4 w-3/4 rounded-full" />
+          <Osso className="h-4 w-1/2 rounded-full" />
+        </div>
+      )}
+      {tipo === "chips" && (
+        <div className="flex gap-2">
+          {["w-24", "w-20", "w-28"].map((w) => (
+            <Osso key={w} className={`h-11 ${w} rounded-full`} />
+          ))}
+        </div>
+      )}
+      {tipo === "carrossel" && (
+        <div className="flex gap-3 overflow-hidden px-5 py-2">
+          {[0, 1, 2].map((i) => (
+            <Osso key={i} className="h-28 w-28 shrink-0 rounded-2xl" />
+          ))}
+        </div>
+      )}
+      {tipo === "tela" && (
+        <div className="flex flex-col gap-4 px-5 pt-[calc(1rem+env(safe-area-inset-top))]">
+          <Osso className="mx-auto h-6 w-40 rounded-full" />
+          <Osso className="aspect-[4/5] w-full rounded-3xl" />
+          {cartoes[0]}
+        </div>
+      )}
     </div>
   );
 }
@@ -228,7 +287,7 @@ export function Sheet({
 }) {
   if (!aberto) return null;
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-tinta/40" onClick={onFechar}>
+    <div data-folha className="fixed inset-0 z-40 flex items-end bg-tinta/40" onClick={onFechar}>
       <div
         role="dialog"
         aria-label={titulo}
@@ -262,7 +321,7 @@ export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?:
   const topo = "pt-[calc(0.75rem+env(safe-area-inset-top))]";
   if (voltar) {
     return (
-      <header className={`sticky top-0 z-10 bg-creme/95 px-4 pb-3 backdrop-blur ${topo}`}>
+      <header className={`sticky top-0 z-10 bg-creme px-4 pb-3 ${topo}`}>
         <div className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
           <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao">
             <IconeVoltar width={22} height={22} />
@@ -274,7 +333,7 @@ export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?:
     );
   }
   return (
-    <header className={`sticky top-0 z-10 bg-creme/95 px-5 pb-3 backdrop-blur ${topo}`}>
+    <header className={`sticky top-0 z-10 bg-creme px-5 pb-3 ${topo}`}>
       <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex justify-start">
           <MarcaV className="h-6 w-auto text-vinho" />
