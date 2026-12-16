@@ -44,11 +44,11 @@ export function sairDaTela() {
   fantasma.scrollTop = window.scrollY; // mantém o que estava na tela, com o cabeçalho preso no topo
   raiz.dataset.voltando = "";
   fantasma.animate([{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], {
-    duration: 260,
+    duration: 230,
     easing: CURVA,
     fill: "forwards",
   });
-  window.setTimeout(() => fantasma.remove(), 270);
+  window.setTimeout(() => fantasma.remove(), 240);
   window.setTimeout(() => {
     document.querySelector("[data-tela]")?.classList.remove("entra-aba", "entra-interna");
     delete raiz.dataset.voltando;
