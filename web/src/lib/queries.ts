@@ -200,10 +200,10 @@ export function useAiPhotoConfig() {
 /** Sends the photo to the server, which asks Gemini for the catalog version. Returns the finished image. */
 export function useAiImprovePhoto() {
   return useMutation({
-    mutationFn: async (photo: Blob) => {
+    mutationFn: async ({ photo, slot }: { photo: Blob; slot: string }) => {
       const form = new FormData();
       form.append("file", photo, "peca.jpg");
-      const r = await api<{ image: string; type: string }>("/ai/photo/improve", { method: "POST", body: form });
+      const r = await api<{ image: string; type: string }>("/ai/photo/improve", { method: "POST", body: form, params: { slot } });
       const values = Uint8Array.from(atob(r.image), (c) => c.charCodeAt(0));
       return new Blob([values], { type: r.type });
     },

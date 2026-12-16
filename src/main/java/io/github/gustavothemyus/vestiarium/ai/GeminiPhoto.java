@@ -31,12 +31,6 @@ public class GeminiPhoto {
     public record Image(byte[] bytes, String type) {
     }
 
-    static final String PROMPT = "Recreate this clothing item as a clean e-commerce product photo. "
-            + "Show the same garment laid flat and perfectly straightened, centered, with wrinkles and folds smoothed out. "
-            + "Pure white background with a soft, realistic drop shadow underneath the garment. "
-            + "Keep the exact colors, fabric texture, pattern, print, logos, buttons, zippers, stitching and every detail "
-            + "of the garment unchanged. Do not add, remove or invent anything. No person, no hanger, no text.";
-
     private final String key;
     private final String model;
     private final String base;
@@ -57,14 +51,14 @@ public class GeminiPhoto {
         return !key.isEmpty();
     }
 
-    public Image improve(byte[] photo, String photoType) {
+    public Image improve(byte[] photo, String photoType, String prompt) {
         if (!active()) {
             throw new BusinessException(HttpStatus.NOT_FOUND, "AI_UNAVAILABLE", "A melhoria de foto com IA não está ativa", null);
         }
         try {
             Map<String, Object> body = Map.of(
                     "contents", List.of(Map.of("parts", List.of(
-                            Map.of("text", PROMPT),
+                            Map.of("text", prompt),
                             Map.of("inline_data", Map.of("mime_type", photoType, "data", Base64.getEncoder().encodeToString(photo)))))),
                     "generationConfig", Map.of("responseModalities", List.of("IMAGE"), "imageConfig", Map.of("aspectRatio", "4:5")));
             HttpRequest req = HttpRequest.newBuilder(URI.create(base + "/models/" + model + ":generateContent"))

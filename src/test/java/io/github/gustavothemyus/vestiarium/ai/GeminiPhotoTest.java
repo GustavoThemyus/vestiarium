@@ -66,7 +66,7 @@ class GeminiPhotoTest {
     void sendsPhotoAndPromptWithKeyHeaderAndReturnsImage() {
         byte[] generated = {1, 2, 3, 4};
         response = withImage(generated, "inlineData");
-        var img = gemini("chave-secreta").improve(new byte[] {9, 8, 7}, "image/jpeg");
+        var img = gemini("chave-secreta").improve(new byte[] {9, 8, 7}, "image/jpeg", PhotoPrompt.of(null));
         assertArrayEquals(generated, img.bytes());
         assertEquals("image/png", img.type());
         assertEquals("chave-secreta", receivedKey.get());
@@ -82,7 +82,7 @@ class GeminiPhotoTest {
     void exhaustedQuotaBecomesClearError() {
         status = 429;
         response = "{\"error\":{\"message\":\"quota\"}}";
-        var e = assertThrows(BusinessException.class, () -> gemini("k").improve(new byte[] {1}, "image/jpeg"));
+        var e = assertThrows(BusinessException.class, () -> gemini("k").improve(new byte[] {1}, "image/jpeg", PhotoPrompt.of(null)));
         assertEquals("AI_QUOTA_EXHAUSTED", e.getCode());
         assertEquals(503, e.getStatus().value());
     }
@@ -91,7 +91,7 @@ class GeminiPhotoTest {
     void refusalCarriesGoogleReasonWithoutTheKey() {
         status = 400;
         response = "{\"error\":{\"message\":\"API key chave-secreta not valid\"}}";
-        var e = assertThrows(BusinessException.class, () -> gemini("chave-secreta").improve(new byte[] {1}, "image/jpeg"));
+        var e = assertThrows(BusinessException.class, () -> gemini("chave-secreta").improve(new byte[] {1}, "image/jpeg", PhotoPrompt.of(null)));
         assertTrue(e.getMessage().contains("400"));
         assertTrue(e.getMessage().contains("not valid"));
         assertFalse(e.getMessage().contains("chave-secreta"));
@@ -100,17 +100,17 @@ class GeminiPhotoTest {
     @Test
     void serverErrorAndImagelessReplyDoNotCrash() {
         status = 500;
-        assertEquals("AI_ERROR", assertThrows(BusinessException.class, () -> gemini("k").improve(new byte[] {1}, "image/png")).getCode());
+        assertEquals("AI_ERROR", assertThrows(BusinessException.class, () -> gemini("k").improve(new byte[] {1}, "image/png", PhotoPrompt.of(null))).getCode());
         status = 200;
         response = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"não posso\"}]}}]}";
-        assertEquals("AI_NO_IMAGE", assertThrows(BusinessException.class, () -> gemini("k").improve(new byte[] {1}, "image/png")).getCode());
+        assertEquals("AI_NO_IMAGE", assertThrows(BusinessException.class, () -> gemini("k").improve(new byte[] {1}, "image/png", PhotoPrompt.of(null))).getCode());
     }
 
     @Test
     void withoutKeyStaysOffAndDoesNotCall() {
         var g = gemini("  ");
         assertFalse(g.active());
-        assertEquals("AI_UNAVAILABLE", assertThrows(BusinessException.class, () -> g.improve(new byte[] {1}, "image/png")).getCode());
+        assertEquals("AI_UNAVAILABLE", assertThrows(BusinessException.class, () -> g.improve(new byte[] {1}, "image/png", PhotoPrompt.of(null))).getCode());
         assertEquals(null, path.get());
     }
 }

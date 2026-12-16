@@ -298,6 +298,7 @@ export const EN: Record<string, string> = {
   "A IA está arrumando a foto…": "The AI is fixing the photo…",
   "Refazer com IA": "Redo with AI",
   "Melhorar com IA": "Improve with AI",
+  "Escolha a categoria abaixo para a IA saber que tipo de peça é.": "Choose the category below so the AI knows what kind of piece it is.",
   "Esta foto é enviada à IA ({0}). Pode levar até meio minuto.": "This photo is sent to the AI ({0}). It can take up to half a minute.",
   "Tirar foto": "Take photo",
   "Galeria": "Gallery",

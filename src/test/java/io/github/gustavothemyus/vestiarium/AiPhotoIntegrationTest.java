@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import io.github.gustavothemyus.vestiarium.ai.GeminiPhoto;
+import io.github.gustavothemyus.vestiarium.ai.PhotoPrompt;
+import io.github.gustavothemyus.vestiarium.piece.Slot;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,8 +70,8 @@ class AiPhotoIntegrationTest {
     void improvesReturningBase64AndValidatesType() throws Exception {
         String t = newToken();
         when(gemini.active()).thenReturn(true);
-        doReturn(new GeminiPhoto.Image(new byte[] {7, 7}, "image/png")).when(gemini).improve(any(), eq("image/jpeg"));
-        mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).header("Authorization", "Bearer " + t))
+        doReturn(new GeminiPhoto.Image(new byte[] {7, 7}, "image/png")).when(gemini).improve(any(), eq("image/jpeg"), eq(PhotoPrompt.of(Slot.CALCADO)));
+        mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).param("slot", "CALCADO").header("Authorization", "Bearer " + t))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.image").value("Bwc=")).andExpect(jsonPath("$.type").value("image/png"));
         mvc.perform(multipart("/ai/photo/improve").file(photo("application/pdf")).header("Authorization", "Bearer " + t))
                 .andExpect(status().isUnsupportedMediaType()).andExpect(jsonPath("$.code").value("PHOTO_TYPE_INVALID"));
@@ -80,7 +82,7 @@ class AiPhotoIntegrationTest {
     void limitsTwentyImprovementsPerHourPerPerson() throws Exception {
         String t = newToken();
         when(gemini.active()).thenReturn(true);
-        doReturn(new GeminiPhoto.Image(new byte[] {1}, "image/png")).when(gemini).improve(any(), any());
+        doReturn(new GeminiPhoto.Image(new byte[] {1}, "image/png")).when(gemini).improve(any(), any(), any());
         for (int i = 0; i < 20; i++) {
             mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).header("Authorization", "Bearer " + t)).andExpect(status().isOk());
         }

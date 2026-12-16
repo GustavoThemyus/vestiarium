@@ -1,5 +1,6 @@
 package io.github.gustavothemyus.vestiarium.ai;
 
+import io.github.gustavothemyus.vestiarium.piece.Slot;
 import io.github.gustavothemyus.vestiarium.shared.BusinessException;
 import java.io.IOException;
 import java.time.Duration;
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,7 +53,8 @@ public class AiPhotoController {
     }
 
     @PostMapping(value = "/improve", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ImageResponse improve(@AuthenticationPrincipal Long userId, @RequestPart("file") MultipartFile file) throws IOException {
+    public ImageResponse improve(@AuthenticationPrincipal Long userId, @RequestPart("file") MultipartFile file,
+                                 @RequestParam(required = false) Slot slot) throws IOException {
         if (!cloudflare.active() && !gemini.active()) {
             throw new BusinessException(HttpStatus.NOT_FOUND, "AI_UNAVAILABLE", "A melhoria de foto com IA não está ativa", null);
         }
@@ -60,9 +63,10 @@ public class AiPhotoController {
             throw new BusinessException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "PHOTO_TYPE_INVALID", "Envie uma foto JPEG, PNG ou WebP", "file");
         }
         throttle(userId);
+        String prompt = PhotoPrompt.of(slot);
         GeminiPhoto.Image img = cloudflare.active()
-                ? cloudflare.improve(file.getBytes(), type)
-                : gemini.improve(file.getBytes(), type);
+                ? cloudflare.improve(file.getBytes(), type, prompt)
+                : gemini.improve(file.getBytes(), type, prompt);
         return new ImageResponse(Base64.getEncoder().encodeToString(img.bytes()), img.type());
     }
 

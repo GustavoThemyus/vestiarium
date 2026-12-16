@@ -62,7 +62,7 @@ class CloudflarePhotoTest {
     void sendsTheFormAndReadsTheImage() {
         byte[] generated = {1, 2, 3};
         response = "{\"result\":{\"image\":\"" + Base64.getEncoder().encodeToString(generated) + "\"},\"success\":true}";
-        var img = cloudflare("conta", "segredo").improve(new byte[] {9, 8}, "image/jpeg");
+        var img = cloudflare("conta", "segredo").improve(new byte[] {9, 8}, "image/jpeg", PhotoPrompt.of(null));
         assertArrayEquals(generated, img.bytes());
         assertEquals("Bearer segredo", auth.get());
         assertEquals("/v4/accounts/conta/ai/run/@cf/modelo", path.get());
@@ -75,7 +75,7 @@ class CloudflarePhotoTest {
     void refusalCarriesTheReasonWithoutSecrets() {
         status = 401;
         response = "{\"errors\":[{\"message\":\"token segredo invalid\"}],\"success\":false}";
-        var e = assertThrows(BusinessException.class, () -> cloudflare("conta", "segredo").improve(new byte[] {1}, "image/jpeg"));
+        var e = assertThrows(BusinessException.class, () -> cloudflare("conta", "segredo").improve(new byte[] {1}, "image/jpeg", PhotoPrompt.of(null)));
         assertTrue(e.getMessage().contains("401"));
         assertTrue(e.getMessage().contains("invalid"));
         assertFalse(e.getMessage().contains("segredo"));

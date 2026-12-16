@@ -182,10 +182,10 @@ export function PieceForm({ piece }: { piece?: Piece }) {
   }
 
   async function improve() {
-    if (!versions) return;
+    if (!versions || !effectiveSlot) return;
     setAiError(null);
     try {
-      const generated = await aiImprove.mutateAsync(await shrinkPhoto(versions.file));
+      const generated = await aiImprove.mutateAsync({ photo: await shrinkPhoto(versions.file), slot: effectiveSlot });
       const finalBlob = await finishAiPhoto(generated);
       setVersions({ ...versions, ia: finalBlob });
       pickVersion(finalBlob, "ia");
@@ -331,9 +331,10 @@ export function PieceForm({ piece }: { piece?: Piece }) {
           )}
           {versions && aiConfig.data?.active && (
             <div className="flex flex-col gap-1 px-3">
-              <Button variant="secondary" onClick={improve} disabled={processing || aiImprove.isPending}>
+              <Button variant="secondary" onClick={improve} disabled={processing || aiImprove.isPending || !effectiveSlot}>
                 {aiImprove.isPending ? t("A IA está arrumando a foto…") : versions.ia ? t("Refazer com IA") : t("Melhorar com IA")}
               </Button>
+              {!effectiveSlot && <p className="px-2 text-xs font-medium text-ink/70">{t("Escolha a categoria abaixo para a IA saber que tipo de peça é.")}</p>}
               {aiError && <ErrorBanner message={aiError} />}
               <p className="px-2 text-xs text-ink/55">{t("Esta foto é enviada à IA ({0}). Pode levar até meio minuto.", aiConfig.data.provider)}</p>
             </div>

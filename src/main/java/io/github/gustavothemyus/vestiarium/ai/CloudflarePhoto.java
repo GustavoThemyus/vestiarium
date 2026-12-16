@@ -61,14 +61,14 @@ public class CloudflarePhoto {
         return !account.isEmpty() && !token.isEmpty();
     }
 
-    public GeminiPhoto.Image improve(byte[] photo, String photoType) {
+    public GeminiPhoto.Image improve(byte[] photo, String photoType, String prompt) {
         try {
             String boundary = "vestiarium-" + UUID.randomUUID();
             HttpRequest req = HttpRequest.newBuilder(URI.create(base + "/accounts/" + account + "/ai/run/" + model))
                     .timeout(Duration.ofSeconds(90))
                     .header("Authorization", "Bearer " + token)
                     .header("Content-Type", "multipart/form-data; boundary=" + boundary)
-                    .POST(HttpRequest.BodyPublishers.ofByteArrays(form(boundary, shrink(photo), photoType)))
+                    .POST(HttpRequest.BodyPublishers.ofByteArrays(form(boundary, shrink(photo), photoType, prompt)))
                     .build();
             HttpResponse<byte[]> r = http.send(req, HttpResponse.BodyHandlers.ofByteArray());
             if (r.statusCode() != 200) {
@@ -95,9 +95,9 @@ public class CloudflarePhoto {
         return new BusinessException(HttpStatus.BAD_GATEWAY, "AI_ERROR", "A IA não conseguiu melhorar a foto agora.", null);
     }
 
-    private List<byte[]> form(String boundary, byte[] photo, String photoType) {
+    private List<byte[]> form(String boundary, byte[] photo, String photoType, String prompt) {
         StringBuilder head = new StringBuilder();
-        field(head, boundary, "prompt", GeminiPhoto.PROMPT);
+        field(head, boundary, "prompt", prompt);
         field(head, boundary, "width", "768");
         field(head, boundary, "height", "960"); // 4:5
         head.append("--").append(boundary).append("\r\n")
