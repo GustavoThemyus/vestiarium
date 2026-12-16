@@ -26,7 +26,7 @@ export function BottomBar() {
   return (
     <nav
       aria-label={t("Navegação principal")}
-      className="fixed inset-x-3 bottom-(--bar-gap) z-30 mx-auto max-w-md rounded-full border border-ink/10 bg-card shadow-[0_4px_16px_rgb(0_0_0/0.08)]"
+      className="fixed inset-x-(--bar-side) bottom-(--bar-gap) z-30 mx-auto max-w-md rounded-full border border-ink/10 bg-card shadow-[0_4px_16px_rgb(0_0_0/0.08)]"
     >
       <ul className="relative flex p-1.5">
         {/* there is a single highlight and it slides to the chosen tab */}
