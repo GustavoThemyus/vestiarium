@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { LogoCompleta } from "@/components/marca";
+import { MarcaV } from "@/components/marca";
 import { IconeFechar, IconeSeta } from "@/components/icones";
 import { Botao, ConfirmarExclusao } from "@/components/ui";
 import { setToken } from "@/lib/api";
@@ -34,7 +34,7 @@ export default function EscolherConta() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(3rem+env(safe-area-inset-top))]">
       <div className="flex flex-col items-center gap-3 text-center">
-        <LogoCompleta className="h-44 text-vinho" />
+        <MarcaV className="h-24 w-auto text-vinho" />
         <h1 className="titulo-serif text-3xl">Escolha uma conta</h1>
       </div>
 

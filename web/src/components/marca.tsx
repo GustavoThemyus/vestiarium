@@ -55,8 +55,3 @@ export function MarcaCarregando({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-
-/** A logo completa (arara, aro e V): só para o ícone e para a tela de escolher a conta. */
-export function LogoCompleta({ className = "" }: { className?: string }) {
-  return <span role="img" aria-label="Vestiarium" className={`logo-completa ${className}`} />;
-}

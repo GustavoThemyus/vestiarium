@@ -94,7 +94,7 @@ function Nivel({ valor, onChange }: { valor: number | undefined; onChange: (n: n
           key={n}
           type="button"
           onClick={() => onChange(valor === n ? undefined : n)}
-          className={`h-12 flex-1 rounded-full border text-base ${
+          className={`h-12 flex-1 rounded-full border-2 text-base ${
             valor === n ? "border-vinho bg-vinho text-sobre-vinho" : "border-borda bg-cartao"
           }`}
         >
