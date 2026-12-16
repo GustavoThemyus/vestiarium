@@ -77,7 +77,7 @@ export default function Agenda() {
     <>
       <CabecalhoTela titulo="Agenda" />
       <div className="flex flex-col gap-3 px-5 py-2">
-        <p className="px-1 text-xs text-tinta/55">Próximos 7 dias. Agendar não deixa as peças indisponíveis hoje.</p>
+        <p className="px-1 text-xs text-tinta/55">Próximos 30 dias. Agendar não deixa as peças indisponíveis hoje.</p>
         {erro && !escolhendo && <Erro mensagem={erro} />}
         {agenda.isPending ? (
           <Carregando />

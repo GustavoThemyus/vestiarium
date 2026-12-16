@@ -13,11 +13,18 @@ export function hojeIso(): string {
   return paraIso(new Date());
 }
 
-export function amanhaIso(): string {
+export function maisDiasIso(n: number): string {
   const d = new Date();
-  d.setDate(d.getDate() + 1);
+  d.setDate(d.getDate() + n);
   return paraIso(d);
 }
+
+export function amanhaIso(): string {
+  return maisDiasIso(1);
+}
+
+/** A agenda vai até 30 dias à frente (hoje + 29). */
+export const ULTIMO_DIA_DA_AGENDA = 29;
 
 export function rotuloDia(iso: string): { principal: string; secundario: string } {
   const d = deIso(iso);

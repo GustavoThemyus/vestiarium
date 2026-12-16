@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Colagem } from "@/components/colagem";
 import { IconeCoracao } from "@/components/icones";
 import { Botao, CabecalhoTela, Campo, CLASSE_CARTAO, CLASSE_INPUT, Carregando, Chip, Erro, Sheet, mensagemDeErro } from "@/components/ui";
-import { amanhaIso, hojeIso } from "@/lib/datas";
+import { amanhaIso, hojeIso, maisDiasIso, ULTIMO_DIA_DA_AGENDA } from "@/lib/datas";
 import { useAgendar, useExcluirLook, useFavoritarLook, useLook, useOcasioes, useUsoDoLook } from "@/lib/queries";
 
 export default function DetalheLook() {
@@ -163,7 +163,7 @@ export default function DetalheLook() {
             </Chip>
           </div>
           <Campo rotulo="Data">
-            <input type="date" min={hojeIso()} value={data} onChange={(e) => setData(e.target.value)} className={CLASSE_INPUT} />
+            <input type="date" min={hojeIso()} max={maisDiasIso(ULTIMO_DIA_DA_AGENDA)} value={data} onChange={(e) => setData(e.target.value)} className={CLASSE_INPUT} />
           </Campo>
           <p className="text-xs text-tinta/55">Agendar não deixa as peças indisponíveis hoje: elas só contam no dia escolhido.</p>
           <Botao

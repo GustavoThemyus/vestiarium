@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AgendaService {
 
-    static final int DIAS = 7;
+    static final int DIAS = 30;
 
     private final AgendaRepository agenda;
     private final LookService looks;
@@ -29,9 +29,9 @@ public class AgendaService {
         this.looks = looks;
     }
 
-    /** Sete dias a partir de {@code inicio} (padrao: hoje), com os dias livres incluidos. */
+    /** Trinta dias a partir de {@code inicio} (padrao: hoje), com os dias livres incluidos. */
     @Transactional(readOnly = true)
-    public List<AgendaDia> semana(Long usuarioId, LocalDate inicio) {
+    public List<AgendaDia> proximosDias(Long usuarioId, LocalDate inicio) {
         LocalDate de = inicio != null ? inicio : Datas.hoje();
         LocalDate ate = de.plusDays(DIAS - 1L);
         var linhas = agenda.entre(usuarioId, de, ate);
@@ -57,6 +57,10 @@ public class AgendaService {
         if (data.isBefore(Datas.hoje())) {
             throw new NegocioException(HttpStatus.UNPROCESSABLE_ENTITY, "DATA_PASSADA",
                     "Só dá para agendar para hoje ou datas futuras", "data");
+        }
+        if (data.isAfter(Datas.hoje().plusDays(DIAS - 1L))) {
+            throw new NegocioException(HttpStatus.UNPROCESSABLE_ENTITY, "DATA_LONGE",
+                    "A agenda vai até " + DIAS + " dias à frente", "data");
         }
         LookResposta look = looks.detalhar(usuarioId, req.lookId());
         if (look.incompleto()) {

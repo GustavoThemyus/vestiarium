@@ -226,7 +226,7 @@ class LookAgendaIntegrationTest {
     // ---------- agenda ----------
 
     @Test
-    void agendaMostraSeteDiasENaoReservaPecaHoje() throws Exception {
+    void agendaMostraTrintaDiasENaoReservaPecaHoje() throws Exception {
         String token = registrar();
         long[] p = pecasDoLook(token);
         long escritorio = ocasiao(token, "Escritório");
@@ -240,7 +240,8 @@ class LookAgendaIntegrationTest {
                 .andExpect(jsonPath("$.ocasiaoIds[0]").value((int) escritorio)); // herda do look
 
         consultar(token, "/agenda")
-                .andExpect(jsonPath("$.length()").value(7))
+                .andExpect(jsonPath("$.length()").value(30))
+                .andExpect(jsonPath("$[29].data").value(Datas.hoje().plusDays(29).toString()))
                 .andExpect(jsonPath("$[0].data").value(Datas.hoje().toString()))
                 .andExpect(jsonPath("$[0].look").doesNotExist())
                 .andExpect(jsonPath("$[1].look.id").value((int) look))
@@ -258,6 +259,12 @@ class LookAgendaIntegrationTest {
 
         apagar(token, "/agenda/" + amanha).andExpect(status().isNoContent());
         consultar(token, "/agenda").andExpect(jsonPath("$[1].look").doesNotExist());
+
+        // o ultimo dia da janela (hoje + 29) aceita; o seguinte nao
+        enviar("PUT", token, "/agenda/" + Datas.hoje().plusDays(29), "{\"lookId\":" + look + "}").andExpect(status().isOk());
+        consultar(token, "/agenda").andExpect(jsonPath("$[29].look.id").value((int) look));
+        enviar("PUT", token, "/agenda/" + Datas.hoje().plusDays(30), "{\"lookId\":" + look + "}")
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.codigo").value("DATA_LONGE"));
     }
 
     @Test

@@ -1,38 +1,46 @@
-import { V_ALTURA, V_CAMINHO, V_LARGURA } from "./marca-dados";
+import { useId } from "react";
+import { V_ALTURA, V_CAMINHO, V_LARGURA, V_VAO } from "./marca-dados";
 
-/** O V da marca, sem aro, com o topo cheio. Pinta com a cor do texto, então acompanha o tema. */
+/** O V da marca, sem aro: contorno fechado em cima e vão aberto por dentro. Pinta com a cor do texto (acompanha o tema). */
 export function MarcaV({ className = "" }: { className?: string }) {
   return (
     <svg role="img" aria-label="Vestiarium" viewBox={`0 0 ${V_LARGURA} ${V_ALTURA}`} fill="currentColor" className={className}>
-      <path d={V_CAMINHO} />
+      <path d={V_CAMINHO} fillRule="evenodd" />
     </svg>
   );
 }
 
 /**
- * O V como carregamento: o contorno fica fraco e um traço claro percorre ele sem parar.
- * `pathLength=100` deixa o tamanho do traço independente do tamanho da tela.
+ * Carregamento: o vão do V é um recipiente e uma luz suave sobe de dentro da ponta até o topo, desacelera,
+ * e se dissolve para recomeçar. O contorno do V não mexe; só o miolo respira.
  */
 export function MarcaCarregando({ className = "" }: { className?: string }) {
-  const folga = 36; // o traço é grosso e sairia cortado nas pontas do V
+  const id = useId();
+  const clip = `${id}-vao`;
+  const brilho = `${id}-brilho`;
   return (
     <svg
       role="img"
       aria-label="Carregando"
-      viewBox={`${-folga} ${-folga} ${V_LARGURA + folga * 2} ${V_ALTURA + folga * 2}`}
+      viewBox={`0 0 ${V_LARGURA} ${V_ALTURA}`}
       className={className}
+      style={{ "--altura-v": `${V_ALTURA}px` } as React.CSSProperties}
     >
-      <path d={V_CAMINHO} fill="currentColor" fillOpacity={0.1} />
-      <path
-        d={V_CAMINHO}
-        pathLength={100}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={30}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        className="rastro-v"
-      />
+      <defs>
+        <clipPath id={clip}>
+          <path d={V_VAO} />
+        </clipPath>
+        <linearGradient id={brilho} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="currentColor" stopOpacity="1" />
+          <stop offset="0.8" stopColor="currentColor" stopOpacity="0.85" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={V_CAMINHO} fillRule="evenodd" fill="currentColor" />
+      <path d={V_VAO} fill="currentColor" fillOpacity={0.14} />
+      <g clipPath={`url(#${clip})`} className="v-enche-grupo">
+        <rect x="0" y="0" width={V_LARGURA} height={V_ALTURA * 1.35} fill={`url(#${brilho})`} className="v-enche" />
+      </g>
     </svg>
   );
 }

@@ -19,9 +19,9 @@ public class AgendaController {
     }
 
     @GetMapping
-    public List<AgendaDia> semana(@AuthenticationPrincipal Long usuarioId,
+    public List<AgendaDia> proximosDias(@AuthenticationPrincipal Long usuarioId,
                                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio) {
-        return service.semana(usuarioId, inicio);
+        return service.proximosDias(usuarioId, inicio);
     }
 
     @PutMapping("/{data}")

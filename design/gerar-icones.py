@@ -70,50 +70,77 @@ def _simplifica(pts, eps):
 
 
 def marca_v():
-    """Só o V, sem aro nem arara, como caminho SVG. A arte vira uma silhueta: em cada linha vale do primeiro ao
-    último pixel de tinta, então a fenda do aro e o vão interno somem. O SVG serve ao cabeçalho, ao login e à
-    animação de carregamento (o traço percorre o contorno)."""
+    """Só o V, sem aro nem arara, como caminho SVG de duas partes: o contorno externo e o vão interno do V.
+    Na arte, o aro deixa uma fresta na barra de cima; aqui a fresta é fechada (o topo fica liso) e o vão do V
+    continua aberto, igual ao original. Também sai um caminho só do vão, que o carregamento usa como recipiente."""
     im = Image.open(ARTES["claro"]).convert("L")
-    x0, x1, y0, y1 = 560, 1440, 1172, 1850  # só o V (abaixo do aro)
+    x0, x1, y0, y1 = 560, 1440, 1181, 1850  # só o V: começa abaixo da fresta/haste do aro
     tinta = im.crop((x0, y0, x1, y1)).point(lambda v: 255 if v < 128 else 0)
     larg, alt = tinta.size
     dados = tinta.load()
-    esq, dir_ = [], []
-    for y in range(alt):
-        xs = [x for x in range(larg) if dados[x, y]]
-        if not xs:
-            esq.append(None)
-            dir_.append(None)
-            continue
-        esq.append(xs[0])
-        dir_.append(xs[-1] + 1)
-        if not PREENCHER_MIOLO:
-            raise SystemExit("PREENCHER_MIOLO=False ainda não implementado: use o contorno com vão")
-    linhas = [y for y in range(alt) if esq[y] is not None]
-    ymin, ymax = linhas[0], linhas[-1] + 1
-    # suaviza o ruído de 1 px da borda (média de 5 linhas) e amostra de 3 em 3 linhas
-    def media(v, y):
-        viz = [v[k] for k in range(max(ymin, y - 2), min(ymax, y + 3)) if v[k] is not None]
-        return sum(viz) / len(viz)
-    amostra = list(range(ymin, ymax, 3)) + [ymax - 1]
-    lado_e = [(media(esq, y), y) for y in amostra]
-    lado_d = [(media(dir_, y), y) for y in amostra]
-    contorno = _simplifica(lado_e, 1.1) + _simplifica(list(reversed(lado_d)), 1.1)
-    xs = [p[0] for p in contorno]
-    ys = [p[1] for p in contorno]
+
+    def trechos(y):
+        t, dentro = [], False
+        for x in range(larg):
+            if dados[x, y] and not dentro:
+                ini, dentro = x, True
+            elif not dados[x, y] and dentro:
+                t.append((ini, x))
+                dentro = False
+        if dentro:
+            t.append((ini, larg))
+        return t
+
+    linhas = {y: trechos(y) for y in range(alt)}
+    util = [y for y, t in linhas.items() if t]
+    ymin, ymax = util[0], util[-1] + 1
+    # o vão começa na primeira linha em que o buraco entre os braços passa de 100 px; acima dele só há a fresta
+    topo_vao = next(y for y in util if len(linhas[y]) >= 2 and linhas[y][1][0] - linhas[y][0][1] > 100)
+
+    ext_e, ext_d, vao_e, vao_d = [], [], [], []
+    for y in util:
+        t = linhas[y]
+        ext_e.append((t[0][0], y))
+        ext_d.append((t[-1][1], y))
+        if y >= topo_vao and len(t) >= 2 and t[1][0] - t[0][1] >= 3:
+            vao_e.append((t[0][1], y))
+            vao_d.append((t[1][0], y))
+
+    def suave(pts):
+        # média móvel de 5 linhas tira o ruído de 1 px do JPEG; amostra de 3 em 3 linhas
+        por_y = {y: x for x, y in pts}
+        ys = sorted(por_y)
+        out = []
+        for k in range(0, len(ys), 3):
+            viz = [por_y[v] for v in ys[max(0, k - 2): k + 3]]
+            out.append((sum(viz) / len(viz), ys[k]))
+        if out[-1][1] != ys[-1]:
+            out.append((por_y[ys[-1]], ys[-1]))
+        return out
+
+    ext = _simplifica(suave(ext_e), 1.1) + _simplifica(list(reversed(suave(ext_d))), 1.1)
+    vao = _simplifica(suave(vao_e), 1.1) + _simplifica(list(reversed(suave(vao_d))), 1.1)
+    # o vão acaba em ponta: a última linha esquerda e direita se encontram
+    xs = [p[0] for p in ext]
+    ys = [p[1] for p in ext]
     ox, oy = min(xs), min(ys)
     w, h = max(xs) - ox, max(ys) - oy
-    pts = [(round(x - ox, 1), round(y - oy, 1)) for x, y in contorno]
-    d = "M" + " L".join(f"{x:g} {y:g}" for x, y in pts) + " Z"
+
+    def caminho(pts):
+        return "M" + " L".join(f"{round(x - ox, 1):g} {round(y - oy, 1):g}" for x, y in pts) + " Z"
+
     destino = RAIZ / "web/src/components/marca-dados.ts"
     destino.write_text(
         "// Gerado por design/gerar-icones.py a partir da arte do ícone claro. Não edite à mão.\n"
         f"export const V_LARGURA = {round(w)};\n"
         f"export const V_ALTURA = {round(h)};\n"
-        f'export const V_CAMINHO = "{d}";\n',
+        f'/** Contorno externo + vão do V. Use com fillRule="evenodd". */\n'
+        f'export const V_CAMINHO = "{caminho(ext)} {caminho(vao)}";\n'
+        f'/** Só o vão do V (o recipiente do carregamento). */\n'
+        f'export const V_VAO = "{caminho(vao)}";\n',
         encoding="utf-8",
     )
-    print("marca V:", round(w), "x", round(h), "|", len(pts), "pontos")
+    print("marca V:", round(w), "x", round(h), "| externo", len(ext), "pts | vão", len(vao), "pts")
 
 
 def logo_completa():
