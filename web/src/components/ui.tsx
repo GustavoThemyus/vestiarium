@@ -10,7 +10,7 @@ type Tamanho = "normal" | "pequeno";
 
 const VARIANTES: Record<Variante, string> = {
   primario: "bg-vinho text-sobre-vinho active:bg-vinho-escuro disabled:opacity-50",
-  secundario: "border border-linha bg-cartao text-tinta active:bg-linha/40 disabled:opacity-50",
+  secundario: "border border-borda bg-cartao text-tinta active:bg-linha/40 disabled:opacity-50",
   perigo: "border border-red-300 dark:border-red-800 bg-cartao text-red-700 dark:text-red-300 active:bg-red-50 dark:active:bg-red-950/50 disabled:opacity-50",
   fantasma: "text-vinho active:bg-linha/50 disabled:opacity-50",
 };
@@ -47,7 +47,7 @@ export function Chip({
   onRemover?: () => void;
   children: ReactNode;
 }) {
-  const base = ativo ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao text-tinta";
+  const base = ativo ? "border-vinho bg-vinho text-sobre-vinho" : "border-borda bg-cartao text-tinta";
   return (
     <span className={`inline-flex shrink-0 items-center rounded-full border transition-colors ${base}`}>
       <button type="button" onClick={onClick} className={`h-10 text-sm ${onRemover ? "pl-4 pr-2" : "px-4"}`}>
@@ -60,6 +60,27 @@ export function Chip({
       )}
     </span>
   );
+}
+
+/** Bolinha de opção escolhida (lista de opções de escolha única): anel vazio, ou anel com miolo cheio quando marcada. */
+export function IndicadorRadio({ ativo, className = "" }: { ativo: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+        ativo ? "border-vinho" : "border-borda"
+      } ${className}`}
+    >
+      {ativo && <span className="h-3 w-3 rounded-full bg-vinho" />}
+    </span>
+  );
+}
+
+/** Classes de uma opção de escolha única: marcada = borda forte de vinho e fundo do cartão; as outras, preenchidas e sem borda. */
+export function classeOpcao(ativa: boolean) {
+  return ativa
+    ? "border-vinho bg-cartao ring-1 ring-vinho text-tinta"
+    : "border-transparent bg-linha/60 text-tinta/70";
 }
 
 /** Interruptor acessivel (ativar/desativar valores de catalogo). */
@@ -104,7 +125,7 @@ export function Campo({ rotulo, erro, children }: { rotulo: string; erro?: strin
 }
 
 export const CLASSE_INPUT =
-  "h-14 w-full rounded-2xl border border-linha bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
+  "h-14 w-full rounded-2xl border border-borda bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
 
 /** Superficie padrao: cartao branco grande, sem borda. */
 export const CLASSE_CARTAO = "rounded-3xl bg-cartao";

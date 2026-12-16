@@ -116,7 +116,7 @@ export default function DetalheLook() {
             </Botao>
             <Link
               href={`/montar?editar=${l.id}`}
-              className="flex h-14 flex-1 items-center justify-center rounded-full border border-linha bg-cartao text-[15px] font-medium"
+              className="flex h-14 flex-1 items-center justify-center rounded-full border border-borda bg-cartao text-[15px] font-medium"
             >
               Editar
             </Link>

@@ -64,7 +64,7 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
               type="button"
               onClick={() => setFormalidade(n)}
               className={`h-12 flex-1 rounded-full border ${
-                formalidade === n ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao"
+                formalidade === n ? "border-vinho bg-vinho text-sobre-vinho" : "border-borda bg-cartao"
               }`}
             >
               {n}
@@ -81,7 +81,7 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
               type="button"
               onClick={() => setAmbiente(a)}
               className={`h-12 flex-1 rounded-full border ${
-                ambiente === a ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao"
+                ambiente === a ? "border-vinho bg-vinho text-sobre-vinho" : "border-borda bg-cartao"
               }`}
             >
               {AMBIENTE_ROTULO[a]}

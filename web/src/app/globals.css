@@ -15,6 +15,7 @@
   --creme: #faf6f1;
   --cartao: #ffffff;
   --linha: #e7ded4;
+  --borda: #cbbdae; /* bordas de campos, botões e opções: mais marcadas que as divisórias (--linha) */
   --tinta: #2a2220;
   color-scheme: light;
 }
@@ -26,6 +27,7 @@
   --creme: #0c0305;
   --cartao: #170709;
   --linha: #2e1519;
+  --borda: #5a343c;
   --tinta: #f3ede4;
   color-scheme: dark;
 }
@@ -37,6 +39,7 @@
   --color-creme: var(--creme);
   --color-cartao: var(--cartao);
   --color-linha: var(--linha);
+  --color-borda: var(--borda);
   --color-tinta: var(--tinta);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
@@ -79,46 +82,24 @@ textarea {
   mask: url("/logo-completa.png") center / contain no-repeat;
 }
 
-/* Borda de vidro: um fio de luz de 1px, mais claro nos cantos de cima e de baixo e suave no meio, mais um brilho no alto */
+/* Borda de vidro: um fio de 1px igual em todos os lados, com sombra bem leve */
 .vidro {
   position: relative;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 8px 20px -14px rgb(63 7 20 / 0.28);
+  box-shadow: 0 4px 10px -8px rgb(63 7 20 / 0.14);
 }
 .vidro::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    150deg,
-    rgb(255 255 255 / 1),
-    rgb(63 7 20 / 0.24) 38%,
-    rgb(63 7 20 / 0.11) 62%,
-    rgb(255 255 255 / 0.9)
-  );
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
+  border: 1px solid rgb(63 7 20 / 0.14);
   pointer-events: none;
 }
 .dark .vidro {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
-    0 10px 24px -16px rgb(0 0 0 / 0.8);
+  box-shadow: 0 10px 24px -16px rgb(0 0 0 / 0.8);
 }
 .dark .vidro::before {
-  background: linear-gradient(
-    150deg,
-    rgb(255 255 255 / 0.28),
-    rgb(255 255 255 / 0.05) 40%,
-    rgb(255 255 255 / 0.03) 62%,
-    rgb(255 255 255 / 0.18)
-  );
+  border-color: rgb(255 255 255 / 0.14);
 }
 
 /* Carregamento: uma faixa de luz percorre o V da ponta ao topo; onde ela passa o V se preenche */

@@ -1,7 +1,6 @@
 "use client";
 
-import { CabecalhoTela, CLASSE_CARTAO } from "@/components/ui";
-import { IconeCheck } from "@/components/icones";
+import { CabecalhoTela, CLASSE_CARTAO, IndicadorRadio, classeOpcao } from "@/components/ui";
 import { salvarIcone, salvarTema, useIcone, useTema, type IconeApp, type Tema } from "@/lib/aparencia";
 
 const TEMAS: { valor: Tema; rotulo: string; ajuda: string }[] = [
@@ -25,7 +24,7 @@ export default function Aparencia() {
       <div className="flex flex-col gap-3 px-5 pb-8 pt-1">
         <section aria-label="Tema" className={`${CLASSE_CARTAO} flex flex-col gap-3 p-5`}>
           <h2 className="text-base font-medium">Tema</h2>
-          <div role="radiogroup" aria-label="Tema" className="grid grid-cols-3 gap-2">
+          <div role="radiogroup" aria-label="Tema" className="flex flex-col gap-2">
             {TEMAS.map((t) => {
               const ativo = tema === t.valor;
               return (
@@ -35,12 +34,13 @@ export default function Aparencia() {
                   role="radio"
                   aria-checked={ativo}
                   onClick={() => salvarTema(t.valor)}
-                  className={`flex min-h-20 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 text-center transition-colors ${
-                    ativo ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao text-tinta"
-                  }`}
+                  className={`flex min-h-16 items-center gap-3 rounded-2xl border px-4 text-left transition-colors ${classeOpcao(ativo)}`}
                 >
-                  <span className="text-[15px] font-medium">{t.rotulo}</span>
-                  <span className={`text-[11px] leading-tight ${ativo ? "opacity-80" : "text-tinta/55"}`}>{t.ajuda}</span>
+                  <span className="flex flex-1 flex-col">
+                    <span className="text-[15px] font-medium">{t.rotulo}</span>
+                    <span className="text-xs leading-tight text-tinta/55">{t.ajuda}</span>
+                  </span>
+                  <IndicadorRadio ativo={ativo} />
                 </button>
               );
             })}
@@ -59,9 +59,7 @@ export default function Aparencia() {
                   role="radio"
                   aria-checked={ativo}
                   onClick={() => salvarIcone(i.valor)}
-                  className={`relative flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors ${
-                    ativo ? "border-vinho" : "border-linha"
-                  }`}
+                  className={`relative flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors ${classeOpcao(ativo)}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -69,14 +67,10 @@ export default function Aparencia() {
                     alt=""
                     width={96}
                     height={96}
-                    className="h-24 w-24 rounded-[1.4rem] border border-linha"
+                    className="h-24 w-24 rounded-[1.4rem] border border-borda"
                   />
                   <span className="text-[15px]">{i.rotulo}</span>
-                  {ativo && (
-                    <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-vinho text-sobre-vinho">
-                      <IconeCheck width={14} height={14} />
-                    </span>
-                  )}
+                  <IndicadorRadio ativo={ativo} className="absolute right-2.5 top-2.5" />
                 </button>
               );
             })}

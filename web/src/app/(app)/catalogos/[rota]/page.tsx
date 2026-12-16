@@ -112,7 +112,7 @@ function FormItem({
                 value={hex}
                 onChange={(e) => setHex(e.target.value.toUpperCase())}
                 aria-label="Escolher cor"
-                className="h-14 w-16 rounded-2xl border border-linha bg-cartao p-1.5"
+                className="h-14 w-16 rounded-2xl border border-borda bg-cartao p-1.5"
               />
               <input value={hex} onChange={(e) => setHex(e.target.value)} maxLength={7} className={CLASSE_INPUT} />
             </div>
