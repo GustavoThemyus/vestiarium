@@ -229,3 +229,8 @@ html[data-returning] [data-screen] > * {
     animation: none;
   }
 }
+
+/* Lucide icons with the same stroke as the ones in components/icons.tsx */
+.lucide {
+  stroke-width: 1.6;
+}

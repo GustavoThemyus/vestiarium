@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { TrashIcon, PlusIcon } from "@/components/icons";
 import {
@@ -118,6 +119,7 @@ function OccasionForm({ occasion, onDismiss }: { occasion?: Occasion; onDismiss:
       </div>
       {error && <ErrorBanner message={error} />}
       <Button type="submit" disabled={save.isPending}>
+        <Check />
         {save.isPending ? t("Salvando…") : t("Salvar")}
       </Button>
     </form>

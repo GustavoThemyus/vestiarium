@@ -1,5 +1,6 @@
 "use client";
 
+import { UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/avatar";
@@ -71,6 +72,7 @@ export default function ChooseAccount() {
       </ul>
 
       <Button variant="secondary" onClick={() => router.push("/login")}>
+        <UserPlus />
         {t("Entrar com outra conta")}
       </Button>
 

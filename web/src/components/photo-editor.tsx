@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, RotateCw, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Sheet } from "./ui";
 import { tr, useT } from "@/lib/i18n";
@@ -177,9 +178,11 @@ function Editor({ file, onCancel, onSave }: { file: File; onCancel: () => void; 
       </label>
       <div className="flex gap-3">
         <Button variant="secondary" size="small" className="flex-1" onClick={() => change({ rotation: ((adjustment.rotation + 90 + 540) % 360) - 180 })}>
+          <RotateCw />
           {t("Girar 90°")}
         </Button>
         <Button variant="secondary" size="small" className="flex-1" onClick={() => setAdjustment(INITIAL)}>
+          <Undo2 />
           {t("Restaurar")}
         </Button>
       </div>
@@ -187,9 +190,11 @@ function Editor({ file, onCancel, onSave }: { file: File; onCancel: () => void; 
       {error && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/50 dark:text-red-200">{error}</p>}
       <div className="flex gap-3">
         <Button variant="secondary" className="flex-1" onClick={onCancel} disabled={saving}>
+          <X />
           {t("Cancelar")}
         </Button>
         <Button className="flex-1" onClick={save} disabled={!img || saving}>
+          <Check />
           {saving ? t("Salvando…") : t("Usar foto")}
         </Button>
       </div>

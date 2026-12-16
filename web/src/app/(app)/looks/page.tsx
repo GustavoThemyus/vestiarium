@@ -1,5 +1,6 @@
 "use client";
 
+import { Layers } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { LookCard } from "@/components/look-card";
@@ -34,7 +35,8 @@ export default function MyLooks() {
             text={favorites ? t("Marque um look com o coração para achá-lo aqui.") : t("Monte um look e salve para reabrir depois.")}
           >
             {!favorites && (
-              <Link href="/build" className="mt-3 flex h-14 items-center rounded-full bg-wine px-8 text-[15px] font-medium text-on-wine">
+              <Link href="/build" className="mt-3 flex h-14 items-center gap-2 rounded-full bg-wine px-8 text-[15px] font-medium text-on-wine">
+                <Layers size={20} />
                 {t("Montar um look")}
               </Link>
             )}

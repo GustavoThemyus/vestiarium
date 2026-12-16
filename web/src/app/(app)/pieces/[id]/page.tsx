@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, RotateCcw, Shirt, Trash2, Undo2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { PieceForm } from "@/components/piece-form";
@@ -117,9 +118,11 @@ export default function PieceDetail() {
 
         <div className="flex gap-2">
           <Button className="flex-1" onClick={toggleUse} disabled={availability.isPending}>
+            {p.available ? <Shirt /> : <RotateCcw />}
             {p.available ? t("Marcar como usada") : t("Marcar como disponível")}
           </Button>
           <Button variant="secondary" onClick={() => setEditing(true)}>
+            <Pencil />
             {t("Editar")}
           </Button>
         </div>
@@ -167,15 +170,18 @@ export default function PieceDetail() {
                   setInLooks(null);
                 }}
               >
+                <Undo2 />
                 {t("Manter")}
               </Button>
               <Button variant="danger" className="flex-1" onClick={() => destroy(inLooks !== null)} disabled={remove.isPending}>
+                <Trash2 />
                 {inLooks ? t("Excluir mesmo assim") : t("Excluir")}
               </Button>
             </div>
           </div>
         ) : (
           <Button variant="danger" onClick={() => setConfirming(true)}>
+            <Trash2 />
             {t("Excluir peça")}
           </Button>
         )}

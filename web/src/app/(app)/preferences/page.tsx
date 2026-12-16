@@ -1,5 +1,6 @@
 "use client";
 
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useState } from "react";
 import { Button, ScreenHeader, CARD_CLASS, INPUT_CLASS, Field, Loading, ErrorBanner, errorMessage } from "@/components/ui";
 import { TrashIcon } from "@/components/icons";
@@ -142,10 +143,12 @@ export default function PreferencesPage() {
             </select>
           </Field>
           <div className="flex gap-2">
-            <Button className="flex-1" disabled={!canSave} onClick={() => save("COMBINA")}>
+            <Button className="flex-1 !gap-1.5 !px-2" disabled={!canSave} onClick={() => save("COMBINA")}>
+              <ThumbsUp />
               {t("Combina")}
             </Button>
-            <Button className="flex-1" variant="secondary" disabled={!canSave} onClick={() => save("NAO_COMBINA")}>
+            <Button className="flex-1 !gap-1.5 !px-2" variant="secondary" disabled={!canSave} onClick={() => save("NAO_COMBINA")}>
+              <ThumbsDown />
               {t("Não combina")}
             </Button>
           </div>

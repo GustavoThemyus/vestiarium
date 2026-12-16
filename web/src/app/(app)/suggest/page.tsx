@@ -1,5 +1,6 @@
 "use client";
 
+import { Bookmark, ChevronDown, Lightbulb, LoaderCircle, Pin, Shuffle, ThumbsDown, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Collage, Thumbnail } from "@/components/collage";
@@ -78,9 +79,11 @@ function LookTile({
         {error && <ErrorBanner message={error} />}
         <div className="flex gap-2">
           <Button className="flex-1" onClick={saveLook} disabled={save.isPending}>
+            <Bookmark />
             {save.isPending ? t("Salvando…") : t("Salvar look")}
           </Button>
           <Button variant="secondary" onClick={onDiscard}>
+            <ThumbsDown />
             {t("Descartar")}
           </Button>
         </div>
@@ -116,6 +119,7 @@ function PickPiece({ open, onDismiss, onPick }: { open: boolean; onDismiss: () =
           </ul>
           {pieces.hasNextPage && (
             <Button variant="secondary" onClick={() => pieces.fetchNextPage()} disabled={pieces.isFetchingNextPage}>
+              <ChevronDown />
               {pieces.isFetchingNextPage ? t("Carregando…") : t("Ver mais")}
             </Button>
           )}
@@ -241,11 +245,13 @@ export default function SuggestPage() {
                   />
                   <span className="min-w-0 flex-1 truncate text-sm">{pinnedOne.name ?? t("Peça escolhida")}</span>
                   <Button variant="ghost" size="small" onClick={() => setPinned(null)}>
+                    <X />
                     {t("Tirar")}
                   </Button>
                 </div>
               ) : (
                 <Button variant="secondary" onClick={() => setPicking(true)}>
+                  <Pin />
                   {t("Escolher peça")}
                 </Button>
               )}
@@ -265,6 +271,7 @@ export default function SuggestPage() {
         </details>
 
         <Button onClick={generate} disabled={chosenOnes.length === 0 || suggest.isPending}>
+          {suggest.isPending ? <LoaderCircle className="animate-spin" /> : result ? <Shuffle /> : <Lightbulb />}
           {suggest.isPending ? t("Pensando…") : result ? t("Gerar outras opções") : t("Sugerir looks")}
         </Button>
         {chosenOnes.length === 0 && <p className="px-1 text-xs text-ink/55">{t("Escolha ao menos uma ocasião.")}</p>}

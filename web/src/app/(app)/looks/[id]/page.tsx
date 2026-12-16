@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarCheck, CalendarPlus, Check, LoaderCircle, Pencil, RotateCcw, Shirt, Sparkles, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -99,8 +100,9 @@ export default function LookDetail() {
                   setNewName(l.name ?? "");
                   setRenaming(true);
                 }}
-                className="mt-1.5 shrink-0 rounded-full border border-edge bg-card px-4 py-1.5 text-sm"
+                className="mt-1.5 flex shrink-0 items-center gap-1.5 rounded-full border border-edge bg-card px-4 py-1.5 text-sm"
               >
+                <Pencil size={14} />
                 {l.name ? t("Renomear") : t("Dar nome")}
               </button>
             )}
@@ -120,6 +122,7 @@ export default function LookDetail() {
             {tip.data?.tip && <p className={`${CARD_CLASS} p-4 text-sm`}>{tip.data.tip}</p>}
             {tip.isError && <ErrorBanner message={errorMessage(tip.error)} />}
             <Button variant="secondary" disabled={tip.isPending} onClick={() => tip.mutate(l.id)}>
+              {tip.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
               {tip.isPending ? t("Pensando…") : t("Dica da IA")}
             </Button>
           </div>
@@ -132,6 +135,7 @@ export default function LookDetail() {
               disabled={usage.isPending}
               onClick={() => run(() => usage.mutateAsync({ id: l.id, use: false }), t("Peças liberadas."))}
             >
+              <RotateCcw />
               {t("Liberar as peças")}
             </Button>
           ) : (
@@ -139,17 +143,20 @@ export default function LookDetail() {
               disabled={usage.isPending || l.incomplete}
               onClick={() => run(() => usage.mutateAsync({ id: l.id, use: true }), t("Peças marcadas como usadas."))}
             >
+              <Shirt />
               {t("Usei este look")}
             </Button>
           )}
           <div className="flex gap-2">
             <Button variant="secondary" className="flex-1" disabled={l.incomplete} onClick={() => setScheduling(true)}>
+              <CalendarPlus />
               {t("Agendar")}
             </Button>
             <Link
               href={`/build?edit=${l.id}`}
-              className="flex h-14 flex-1 items-center justify-center rounded-full border border-edge bg-card text-[15px] font-medium"
+              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full border border-edge bg-card text-[15px] font-medium"
             >
+              <Pencil size={20} />
               {t("Editar")}
             </Link>
           </div>
@@ -160,6 +167,7 @@ export default function LookDetail() {
             <p className="text-sm">{t("Excluir este look? As peças continuam no armário.")}</p>
             <div className="flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>
+                <Undo2 />
                 {t("Manter")}
               </Button>
               <Button
@@ -173,12 +181,14 @@ export default function LookDetail() {
                   })
                 }
               >
+                <Trash2 />
                 {t("Excluir")}
               </Button>
             </div>
           </div>
         ) : (
           <Button variant="danger" onClick={() => setConfirming(true)}>
+            <Trash2 />
             {t("Excluir look")}
           </Button>
         )}
@@ -206,6 +216,7 @@ export default function LookDetail() {
               })
             }
           >
+            <Check />
             {save.isPending ? t("Salvando…") : t("Salvar nome")}
           </Button>
         </div>
@@ -235,6 +246,7 @@ export default function LookDetail() {
               })
             }
           >
+            <CalendarCheck />
             {book.isPending ? t("Agendando…") : t("Agendar")}
           </Button>
         </div>

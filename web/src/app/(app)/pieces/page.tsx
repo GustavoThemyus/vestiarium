@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -142,7 +143,8 @@ function Grid() {
           }
         >
           {!(activeOnes.length || filter.search || filter.available) && (
-            <Link href="/pieces/new" className="mt-3 flex h-14 items-center rounded-full bg-wine px-8 text-[15px] font-medium text-on-wine">
+            <Link href="/pieces/new" className="mt-3 flex h-14 items-center gap-2 rounded-full bg-wine px-8 text-[15px] font-medium text-on-wine">
+              <Plus size={20} />
               {t("Cadastrar peça")}
             </Link>
           )}
@@ -166,6 +168,7 @@ function Grid() {
               disabled={pieces.isFetchingNextPage}
               onClick={() => pieces.fetchNextPage()}
             >
+              <ChevronDown />
               {pieces.isFetchingNextPage ? t("Carregando…") : t("Carregar mais")}
             </Button>
           )}

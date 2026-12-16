@@ -1,5 +1,6 @@
 "use client";
 
+import { Bookmark, Check } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -259,6 +260,7 @@ function Builder({ initial }: { initial?: Look }) {
       <div className="fade-above sticky bottom-(--bar) z-10 mt-4 after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream flex items-center gap-3 bg-cream px-5 pb-3 pt-3">
         <p className="min-w-0 flex-1 text-sm text-ink/70">{t(missingText ?? "Look completo")}</p>
         <Button className="min-w-40" disabled={!!missingText} onClick={() => setSaving(true)}>
+          <Bookmark />
           {t("Salvar look")}
         </Button>
       </div>
@@ -283,6 +285,7 @@ function Builder({ initial }: { initial?: Look }) {
           </div>
           {error && <ErrorBanner message={error} />}
           <Button onClick={confirm} disabled={save.isPending}>
+            <Check />
             {save.isPending ? t("Salvando…") : t("Salvar")}
           </Button>
         </div>

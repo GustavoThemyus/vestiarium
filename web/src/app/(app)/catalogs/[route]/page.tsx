@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -140,6 +141,7 @@ function ItemForm({
 
       {error && <ErrorBanner message={error} />}
       <Button type="submit" disabled={submitting}>
+        <Check />
         {submitting ? t("Salvando…") : t("Salvar")}
       </Button>
     </form>

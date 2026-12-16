@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, KeyRound, Trash2, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -40,6 +41,7 @@ export default function Account() {
             <PasswordSection hasPassword={account.data.hasPassword} google={account.data.google} />
             <section className="flex flex-col gap-3">
               <Button variant="secondary" onClick={() => router.push("/accounts")}>
+                <Users />
                 {t("Trocar de conta")}
               </Button>
               <Button variant="danger" onClick={leave}>
@@ -80,6 +82,7 @@ function Photo({ name, photoUrl }: { name: string; photoUrl: string | null }) {
         </Button>
         {photoUrl && (
           <Button variant="danger" size="small" onClick={removeItem} disabled={photo.isPending}>
+            <Trash2 />
             {t("Remover")}
           </Button>
         )}
@@ -137,6 +140,7 @@ function NameField({ currentName, email }: { currentName: string; email: string 
       {error && <ErrorBanner message={error} />}
       {saved && <p className="text-sm text-ink/60">{t("Nome salvo.")}</p>}
       <Button type="submit" disabled={rename.isPending || !name.trim() || name.trim() === currentName}>
+        <Check />
         {rename.isPending ? t("Salvando…") : t("Salvar nome")}
       </Button>
     </form>
@@ -186,6 +190,7 @@ function PasswordSection({ hasPassword, google }: { hasPassword: boolean; google
       {error && <ErrorBanner message={error} />}
       {done && <p className="text-sm text-ink/60">{t("Senha salva.")}</p>}
       <Button type="submit" variant="secondary" disabled={swap.isPending || (hasPassword && !current) || newOne.length < 8}>
+        <KeyRound />
         {swap.isPending ? t("Salvando…") : hasPassword ? t("Trocar senha") : t("Definir senha")}
       </Button>
     </form>

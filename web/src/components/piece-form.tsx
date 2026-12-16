@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, CopyPlus, LoaderCircle, Plus, ScanSearch, WandSparkles, Sparkles } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -360,6 +361,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
               )}
               {versions.ia && (
                 <Chip active={currentVersion === "ia"} onClick={() => pickVersion(versions.ia!, "ia")}>
+                  <Sparkles size={14} aria-hidden className="mr-1.5 inline-block align-[-2px]" />
                   {t("IA")}
                 </Chip>
               )}
@@ -371,6 +373,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
           {versions && assistantOn && (
             <div className="flex flex-col gap-1 px-3">
               <Button variant="secondary" onClick={fillFromPhoto} disabled={processing || describe.isPending}>
+                {describe.isPending ? <LoaderCircle className="animate-spin" /> : <ScanSearch />}
                 {describe.isPending ? t("A IA está olhando a foto…") : t("Preencher detalhes com IA")}
               </Button>
               {describeNote && !describeNote.ok && <ErrorBanner message={describeNote.text} />}
@@ -381,6 +384,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
           {versions && aiConfig.data?.active && (
             <div className="flex flex-col gap-1 px-3">
               <Button variant="secondary" onClick={improve} disabled={processing || aiImprove.isPending || !effectiveSlot}>
+                {aiImprove.isPending ? <LoaderCircle className="animate-spin" /> : <WandSparkles />}
                 {aiImprove.isPending ? t("A IA está arrumando a foto…") : versions.ia ? t("Refazer com IA") : t("Melhorar com IA")}
               </Button>
               {!effectiveSlot && <p className="px-2 text-xs font-medium text-ink/70">{t("Escolha a categoria abaixo para a IA saber que tipo de peça é.")}</p>}
@@ -577,6 +581,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
                 className={INPUT_CLASS}
               />
               <Button variant="secondary" onClick={addTag}>
+                <Plus />
                 {t("Criar")}
               </Button>
             </div>
@@ -592,6 +597,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
 
       <div className="fade-above sticky bottom-(--bar) z-10 mt-4 after:absolute after:inset-x-0 after:top-full after:h-(--bar) after:bg-cream -mx-5 flex gap-2 bg-cream px-5 pb-3 pt-3">
         <Button type="submit" className="flex-1" disabled={save.isPending || uploadPhoto.isPending || processing}>
+          <Check />
           {save.isPending ? t("Salvando…") : t("Salvar")}
         </Button>
         {!editingItem && (
@@ -601,6 +607,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
             disabled={save.isPending || uploadPhoto.isPending || processing}
             onClick={upload(true)}
           >
+            <CopyPlus />
             {t("Salvar e outra")}
           </Button>
         )}

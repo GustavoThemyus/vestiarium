@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useState, type ButtonHTMLAttributes, type ReactNode, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { LogoV } from "./logo";
@@ -18,8 +19,8 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const SIZES: Record<Size, string> = {
-  normal: "h-14 px-5 text-[15px]",
-  small: "h-11 px-5 text-sm",
+  normal: "h-14 px-5 text-[15px] [&>svg]:size-5 [&>svg]:shrink-0",
+  small: "h-11 px-5 text-sm [&>svg]:size-[18px] [&>svg]:shrink-0",
 };
 
 export function Button({
@@ -271,9 +272,11 @@ export function ConfirmDelete({
         {error && <ErrorBanner message={error} />}
         <div className="flex gap-3">
           <Button variant="secondary" className="flex-1" onClick={close} disabled={deleting}>
+            <X />
             {t("Cancelar")}
           </Button>
           <Button variant="danger" className="flex-1" onClick={confirm} disabled={deleting}>
+            <Trash2 />
             {deleting ? t("Aguarde…") : confirmLabel ?? t("Apagar")}
           </Button>
         </div>

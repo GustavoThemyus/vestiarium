@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftRight, ChevronDown, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useState } from "react";
 import { Thumbnail } from "@/components/collage";
 import { CloseIcon } from "@/components/icons";
@@ -60,6 +61,7 @@ export function VerdictSection({ pieceId }: { pieceId: number }) {
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-base font-medium">{t("Combina com…")}</h2>
         <Button size="small" variant="secondary" onClick={() => setAberto(true)}>
+          <Plus />
           {t("Registrar")}
         </Button>
       </div>
@@ -109,14 +111,17 @@ export function VerdictSection({ pieceId }: { pieceId: number }) {
             </div>
             {error && <ErrorBanner message={error} />}
             <div className="flex gap-2">
-              <Button className="flex-1" disabled={register.isPending} onClick={() => choose("COMBINA")}>
+              <Button className="flex-1 !gap-1.5 !px-2" disabled={register.isPending} onClick={() => choose("COMBINA")}>
+                <ThumbsUp />
                 {t("Combina")}
               </Button>
-              <Button variant="secondary" className="flex-1" disabled={register.isPending} onClick={() => choose("NAO_COMBINA")}>
+              <Button variant="secondary" className="flex-1 !gap-1.5 !px-2" disabled={register.isPending} onClick={() => choose("NAO_COMBINA")}>
+                <ThumbsDown />
                 {t("Não combina")}
               </Button>
             </div>
             <Button variant="ghost" onClick={() => setOther(null)}>
+              <ArrowLeftRight />
               {t("Escolher outra peça")}
             </Button>
           </div>
@@ -142,6 +147,7 @@ export function VerdictSection({ pieceId }: { pieceId: number }) {
             </ul>
             {pieces.hasNextPage && (
               <Button variant="secondary" className="mt-4 w-full" disabled={pieces.isFetchingNextPage} onClick={() => pieces.fetchNextPage()}>
+                <ChevronDown />
                 {t("Mostrar mais")}
               </Button>
             )}

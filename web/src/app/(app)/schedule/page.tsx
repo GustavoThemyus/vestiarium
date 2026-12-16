@@ -1,5 +1,6 @@
 "use client";
 
+import { BellRing, CalendarCheck, Layers, LoaderCircle, Plus, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { Collage } from "@/components/collage";
 import { CloseIcon } from "@/components/icons";
@@ -49,7 +50,8 @@ function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
           </button>
         </>
       ) : (
-        <button type="button" onClick={onChoose} className="flex h-16 flex-1 items-center justify-center rounded-2xl border border-dashed border-edge text-sm text-ink/60">
+        <button type="button" onClick={onChoose} className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl border border-dashed border-edge text-sm text-ink/60">
+          <Plus size={18} />
           {t("Dia livre · escolher look")}
         </button>
       )}
@@ -106,6 +108,7 @@ export default function Schedule() {
             )}
             {reminders.isError && <ErrorBanner message={errorMessage(reminders.error)} />}
             <Button variant="secondary" disabled={reminders.isPending} onClick={() => reminders.mutate()}>
+              {reminders.isPending ? <LoaderCircle className="animate-spin" /> : <BellRing />}
               {reminders.isPending ? t("Pensando…") : t("Lembretes da semana (IA)")}
             </Button>
           </div>
@@ -130,7 +133,8 @@ export default function Schedule() {
             <Loading />
           ) : validOnes.length === 0 ? (
             <EmptyState title={t("Nenhum look salvo")} text={t("Monte e salve um look para poder agendá-lo.")}>
-              <Link href="/build" className="mt-2 flex h-12 items-center rounded-full bg-wine px-6 text-sm font-medium text-on-wine">
+              <Link href="/build" className="mt-2 flex h-12 items-center gap-2 rounded-full bg-wine px-6 text-sm font-medium text-on-wine">
+                <Layers size={18} />
                 {t("Montar um look")}
               </Link>
             </EmptyState>
@@ -139,6 +143,7 @@ export default function Schedule() {
               {assistantOn && (
                 <li className="flex flex-col gap-2">
                   <Button disabled={pickDay.isPending} onClick={() => picking && pickDay.mutate(picking)}>
+                    {pickDay.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
                     {pickDay.isPending ? t("Pensando…") : t("Deixar a IA escolher")}
                   </Button>
                   {pickDay.isError && <ErrorBanner message={errorMessage(pickDay.error)} />}
@@ -154,6 +159,7 @@ export default function Schedule() {
                         </span>
                       </div>
                       <Button variant="secondary" disabled={book.isPending} onClick={() => choose(picked.id)}>
+                        <CalendarCheck />
                         {t("Agendar este")}
                       </Button>
                     </div>
@@ -178,6 +184,7 @@ export default function Schedule() {
             </ul>
           )}
           <Button variant="secondary" onClick={() => openPicker(null)}>
+            <X />
             {t("Cancelar")}
           </Button>
         </div>

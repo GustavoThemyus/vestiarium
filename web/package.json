@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^7.0.20",
     "@tanstack/react-query": "^5.108.7",
     "browser-image-compression": "^2.0.2",
+    "lucide-react": "^1.93.0",
     "next": "16.5.2",
     "onnxruntime-web": "^1.31.1",
     "react": "19.3.1",

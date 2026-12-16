@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Eraser } from "lucide-react";
 import { useState } from "react";
 import { Button, Chip, Sheet } from "@/components/ui";
 import { useCatalog, useTags } from "@/lib/queries";
@@ -133,9 +134,11 @@ export function FilterSheet({
           className="flex-1"
           onClick={() => setF({ search: f.search, available: f.available })}
         >
+          <Eraser />
           {t("Limpar")}
         </Button>
         <Button className="flex-1" onClick={() => onApply(f)}>
+          <Check />
           {t("Aplicar")}
         </Button>
       </div>

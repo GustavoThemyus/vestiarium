@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle, LogIn, UserPlus, Users } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -118,14 +119,17 @@ export default function Login() {
         </Field>
         {error && <ErrorBanner message={error} />}
         <Button type="submit" disabled={submitting} className="mt-2">
+          {submitting ? <LoaderCircle className="animate-spin" /> : creating ? <UserPlus /> : <LogIn />}
           {submitting ? t("Aguarde…") : creating ? t("Criar conta") : t("Entrar")}
         </Button>
         <GoogleButton onReceive={signInWithGoogle} />
         <Button variant="ghost" size="small" onClick={() => setCreating((v) => !v)}>
+          {creating ? <LogIn /> : <UserPlus />}
           {creating ? t("Já tenho conta") : t("Ainda não tenho conta")}
         </Button>
         {hasAccounts() && (
           <Button variant="ghost" size="small" onClick={() => router.push("/accounts")}>
+            <Users />
             {t("Escolher uma conta deste aparelho")}
           </Button>
         )}
