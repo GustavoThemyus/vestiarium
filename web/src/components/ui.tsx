@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { MarcaV } from "./marca";
 import { IconeFechar, IconeVoltar } from "./icones";
 
 type Variante = "primario" | "secundario" | "perigo" | "fantasma";
 type Tamanho = "normal" | "pequeno";
 
 const VARIANTES: Record<Variante, string> = {
-  primario: "bg-vinho text-white active:bg-vinho-escuro disabled:opacity-50",
-  secundario: "border border-linha bg-white text-tinta active:bg-linha/40 disabled:opacity-50",
-  perigo: "border border-red-300 bg-white text-red-700 active:bg-red-50 disabled:opacity-50",
+  primario: "bg-vinho text-sobre-vinho active:bg-vinho-escuro disabled:opacity-50",
+  secundario: "border border-linha bg-cartao text-tinta active:bg-linha/40 disabled:opacity-50",
+  perigo: "border border-red-300 dark:border-red-800 bg-cartao text-red-700 dark:text-red-300 active:bg-red-50 dark:active:bg-red-950/50 disabled:opacity-50",
   fantasma: "text-vinho active:bg-linha/50 disabled:opacity-50",
 };
 
@@ -46,7 +47,7 @@ export function Chip({
   onRemover?: () => void;
   children: ReactNode;
 }) {
-  const base = ativo ? "border-vinho bg-vinho text-white" : "border-linha bg-white text-tinta";
+  const base = ativo ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao text-tinta";
   return (
     <span className={`inline-flex shrink-0 items-center rounded-full border transition-colors ${base}`}>
       <button type="button" onClick={onClick} className={`h-10 text-sm ${onRemover ? "pl-4 pr-2" : "px-4"}`}>
@@ -85,7 +86,7 @@ export function Interruptor({
     >
       <span className={`relative h-7 w-12 rounded-full transition-colors ${ligado ? "bg-vinho" : "bg-linha"}`}>
         <span
-          className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-all ${ligado ? "left-[1.4rem]" : "left-0.5"}`}
+          className={`absolute top-0.5 h-6 w-6 rounded-full bg-cartao shadow-sm transition-all ${ligado ? "left-[1.4rem]" : "left-0.5"}`}
         />
       </span>
     </button>
@@ -97,16 +98,16 @@ export function Campo({ rotulo, erro, children }: { rotulo: string; erro?: strin
     <label className="block">
       <span className="mb-1.5 block text-sm text-tinta/70">{rotulo}</span>
       {children}
-      {erro && <span className="mt-1 block text-sm text-red-700">{erro}</span>}
+      {erro && <span className="mt-1 block text-sm text-red-700 dark:text-red-300">{erro}</span>}
     </label>
   );
 }
 
 export const CLASSE_INPUT =
-  "h-14 w-full rounded-2xl border border-linha bg-white px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
+  "h-14 w-full rounded-2xl border border-linha bg-cartao px-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho";
 
 /** Superficie padrao: cartao branco grande, sem borda. */
-export const CLASSE_CARTAO = "rounded-3xl bg-white";
+export const CLASSE_CARTAO = "rounded-3xl bg-cartao";
 
 export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
   return (
@@ -119,7 +120,7 @@ export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
 
 export function Erro({ mensagem }: { mensagem: string }) {
   return (
-    <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
+    <p role="alert" className="rounded-2xl bg-red-50 dark:bg-red-950/50 px-4 py-3 text-sm text-red-800 dark:text-red-200">
       {mensagem}
     </p>
   );
@@ -162,7 +163,7 @@ export function Sheet({
             type="button"
             onClick={onFechar}
             aria-label="Fechar"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-cartao"
           >
             <IconeFechar width={20} height={20} />
           </button>
@@ -182,7 +183,7 @@ export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?:
   if (voltar) {
     return (
       <header className={`sticky top-0 z-10 grid grid-cols-[3rem_1fr_3rem] items-center gap-2 bg-creme/95 px-4 pb-3 backdrop-blur ${topo}`}>
-        <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-white">
+        <Link href={voltar} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao">
           <IconeVoltar width={22} height={22} />
         </Link>
         <h1 className="truncate text-center text-base font-medium">{titulo}</h1>
@@ -192,7 +193,10 @@ export function CabecalhoTela({ titulo, acao, voltar }: { titulo: string; acao?:
   }
   return (
     <header className={`sticky top-0 z-10 flex items-center justify-between gap-3 bg-creme/95 px-5 pb-3 backdrop-blur ${topo}`}>
-      <h1 className="titulo-serif text-[1.75rem] leading-tight">{titulo}</h1>
+      <div className="flex min-w-0 items-center gap-3">
+        <MarcaV className="h-8 shrink-0 text-vinho" />
+        <h1 className="titulo-serif truncate text-[1.75rem] leading-tight">{titulo}</h1>
+      </div>
       {acao}
     </header>
   );

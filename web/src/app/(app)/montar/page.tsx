@@ -92,7 +92,7 @@ function Carrossel({
       {pecas.isPending ? (
         <p className="px-5 text-sm text-tinta/55">Carregando…</p>
       ) : pecas.isError ? (
-        <p className="px-5 text-sm text-red-700">{mensagemDeErro(pecas.error)}</p>
+        <p className="px-5 text-sm text-red-700 dark:text-red-300">{mensagemDeErro(pecas.error)}</p>
       ) : pecas.data.length === 0 ? (
         <p className="px-5 text-sm text-tinta/55">
           Nenhuma peça nesta posição ainda.{" "}
@@ -115,12 +115,12 @@ function Carrossel({
                 >
                   <Miniatura peca={resumo(p)} className={`aspect-[4/5] ${p.disponivel ? "" : "opacity-50"}`} />
                   {ativa && (
-                    <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-vinho text-white">
+                    <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-vinho text-sobre-vinho">
                       <IconeCheck width={14} height={14} />
                     </span>
                   )}
                   {!p.disponivel && (
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium">
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-cartao/90 px-2 py-0.5 text-[10px] font-medium">
                       Usada
                     </span>
                   )}
@@ -293,10 +293,10 @@ function Tela() {
         titulo="Montar"
         acao={
           <div className="flex gap-2">
-            <Link href="/looks" className="flex h-11 items-center rounded-full border border-linha bg-white px-5 text-sm">
+            <Link href="/looks" className="flex h-11 items-center rounded-full border border-linha bg-cartao px-5 text-sm">
               Meus looks
             </Link>
-            <Link href="/sugerir" className="flex h-11 items-center rounded-full bg-vinho px-5 text-sm font-medium text-white">
+            <Link href="/sugerir" className="flex h-11 items-center rounded-full bg-vinho px-5 text-sm font-medium text-sobre-vinho">
               Sugerir
             </Link>
           </div>

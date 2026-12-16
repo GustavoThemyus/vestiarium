@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { api, setToken } from "@/lib/api";
 import { useToken } from "@/lib/auth";
+import { MarcaV } from "@/components/marca";
 import { Botao, Campo, CLASSE_INPUT, Erro, mensagemDeErro } from "@/components/ui";
 
 const esquema = z.object({
@@ -58,7 +59,8 @@ export default function Login() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-between gap-8 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))]">
       <div className="text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-vinho">Vestiarium</p>
+        <MarcaV className="h-20 text-vinho" />
+        <p className="mt-4 text-xs uppercase tracking-[0.3em] text-vinho">Vestiarium</p>
         <h1 className="titulo-serif mt-5 text-[2.5rem]">
           {criando ? "Crie seu armário digital" : "Seu guarda-roupa, organizado"}
         </h1>

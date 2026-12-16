@@ -95,7 +95,7 @@ function Nivel({ valor, onChange }: { valor: number | undefined; onChange: (n: n
           type="button"
           onClick={() => onChange(valor === n ? undefined : n)}
           className={`h-12 flex-1 rounded-full border text-base ${
-            valor === n ? "border-vinho bg-vinho text-white" : "border-linha bg-white"
+            valor === n ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao"
           }`}
         >
           {n}
@@ -258,12 +258,12 @@ export function PecaForm({ peca }: { peca?: Peca }) {
   return (
     <form onSubmit={enviar(false)} className="flex flex-col gap-4 px-5 py-2" noValidate>
       {aviso && (
-        <p role="status" className="rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-800">
+        <p role="status" className="rounded-2xl bg-green-50 dark:bg-green-950/50 px-4 py-3 text-sm text-green-800 dark:text-green-200">
           {aviso}
         </p>
       )}
 
-        <section aria-label="Foto" className="flex flex-col gap-3 rounded-3xl bg-white p-2 pb-4">
+        <section aria-label="Foto" className="flex flex-col gap-3 rounded-3xl bg-cartao p-2 pb-4">
           <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[1.25rem] bg-creme">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -310,7 +310,7 @@ export function PecaForm({ peca }: { peca?: Peca }) {
           </p>
         </section>
 
-      <section aria-label="Categoria" className="flex flex-col gap-3 rounded-3xl bg-white p-5">
+      <section aria-label="Categoria" className="flex flex-col gap-3 rounded-3xl bg-cartao p-5">
         <h2 className="text-base font-medium">Categoria</h2>
         {categorias.isPending ? (
           <p className="text-sm text-tinta/60">Carregando categorias…</p>
@@ -329,7 +329,7 @@ export function PecaForm({ peca }: { peca?: Peca }) {
         {slotEfetivo && <p className="text-xs text-tinta/60">Posição no look: {SLOT_ROTULO[slotEfetivo]}</p>}
       </section>
 
-      <section aria-label="Cor" className="flex flex-col gap-3 rounded-3xl bg-white p-5">
+      <section aria-label="Cor" className="flex flex-col gap-3 rounded-3xl bg-cartao p-5">
         <h2 className="text-base font-medium">Cor principal</h2>
         {corSugerida && (
           <p className="text-xs text-tinta/60">Sugerida pela foto: {corSugerida}. Toque em outra para corrigir.</p>
@@ -337,7 +337,7 @@ export function PecaForm({ peca }: { peca?: Peca }) {
         <Escolha opcoes={cores.data ?? []} valor={v.corPrimariaId} onChange={(id) => set("corPrimariaId", id)} cor />
       </section>
 
-      <details className="rounded-3xl bg-white p-5">
+      <details className="rounded-3xl bg-cartao p-5">
         <summary className="flex h-10 cursor-pointer items-center text-base font-medium">Mais detalhes (opcional)</summary>
         <div className="mt-4 flex flex-col gap-5">
           <Campo rotulo="Nome">

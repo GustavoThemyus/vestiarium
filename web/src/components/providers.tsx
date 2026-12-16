@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ApiError, getServidorLento, subscribeServidorLento } from "@/lib/api";
+import { aplicarIcone, aplicarTema, lerIcone, lerTema } from "@/lib/aparencia";
 
 function AvisoServidor() {
   const lento = useSyncExternalStore(subscribeServidorLento, getServidorLento, () => false);
@@ -10,7 +11,7 @@ function AvisoServidor() {
   return (
     <div
       role="status"
-      className="fixed inset-x-0 top-0 z-50 bg-vinho px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-sm text-white"
+      className="fixed inset-x-0 top-0 z-50 bg-vinho px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-center text-sm text-sobre-vinho"
     >
       Acordando o servidor… a primeira abertura do dia pode levar até 30 segundos.
     </div>
@@ -30,6 +31,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }),
   );
+
+  // Reaplica a aparência guardada: ícone nos links do <head> e, no tema "sistema", segue o aparelho.
+  useEffect(() => {
+    aplicarIcone(lerIcone());
+    aplicarTema(lerTema());
+    const escuroDoSistema = window.matchMedia("(prefers-color-scheme: dark)");
+    const seguir = () => lerTema() === "sistema" && aplicarTema("sistema");
+    escuroDoSistema.addEventListener("change", seguir);
+    return () => escuroDoSistema.removeEventListener("change", seguir);
+  }, []);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {

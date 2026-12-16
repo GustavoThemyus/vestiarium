@@ -63,7 +63,7 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
               type="button"
               onClick={() => setFormalidade(n)}
               className={`h-12 flex-1 rounded-full border ${
-                formalidade === n ? "border-vinho bg-vinho text-white" : "border-linha bg-white"
+                formalidade === n ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao"
               }`}
             >
               {n}
@@ -80,7 +80,7 @@ function FormOcasiao({ ocasiao, aoFechar }: { ocasiao?: Ocasiao; aoFechar: () =>
               type="button"
               onClick={() => setAmbiente(a)}
               className={`h-12 flex-1 rounded-full border ${
-                ambiente === a ? "border-vinho bg-vinho text-white" : "border-linha bg-white"
+                ambiente === a ? "border-vinho bg-vinho text-sobre-vinho" : "border-linha bg-cartao"
               }`}
             >
               {AMBIENTE_ROTULO[a]}
@@ -148,7 +148,7 @@ export default function Ocasioes() {
             type="button"
             aria-label="Nova ocasião"
             onClick={() => setEditando("nova")}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-vinho text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-vinho text-sobre-vinho"
           >
             <IconeMais width={22} height={22} />
           </button>

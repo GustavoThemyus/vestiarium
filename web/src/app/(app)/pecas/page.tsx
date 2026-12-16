@@ -65,7 +65,7 @@ function Grade() {
           <Link
             href="/pecas/nova"
             aria-label="Cadastrar peça"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-vinho text-white active:bg-vinho-escuro"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-vinho text-sobre-vinho active:bg-vinho-escuro"
           >
             <IconeMais width={24} height={24} />
           </Link>
@@ -89,7 +89,7 @@ function Grade() {
             type="search"
             defaultValue={filtro.busca ?? ""}
             placeholder="Buscar por nome ou etiqueta"
-            className="h-12 w-full rounded-full border border-linha bg-white pl-12 pr-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho"
+            className="h-12 w-full rounded-full border border-linha bg-cartao pl-12 pr-4 text-base outline-none placeholder:text-tinta/40 focus:border-vinho"
           />
         </form>
 
@@ -140,7 +140,7 @@ function Grade() {
           }
         >
           {!(ativos.length || filtro.busca || filtro.disponivel) && (
-            <Link href="/pecas/nova" className="mt-3 flex h-14 items-center rounded-full bg-vinho px-8 text-[15px] font-medium text-white">
+            <Link href="/pecas/nova" className="mt-3 flex h-14 items-center rounded-full bg-vinho px-8 text-[15px] font-medium text-sobre-vinho">
               Cadastrar peça
             </Link>
           )}

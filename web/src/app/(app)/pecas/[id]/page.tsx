@@ -88,7 +88,7 @@ export default function DetalhePeca() {
     <>
       <CabecalhoTela titulo={nome(categorias.data, p.categoriaId) ?? "Peça"} voltar="/pecas" />
       <div className="flex flex-col gap-5 px-5 py-2">
-        <div className="rounded-3xl bg-white p-2">
+        <div className="rounded-3xl bg-cartao p-2">
           <div
             className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[1.25rem] ring-1 ring-inset ring-black/10"
             style={{ backgroundColor: p.fotoUrl ? undefined : (corPrimaria?.hex ?? "#e7ded4") }}
@@ -96,7 +96,7 @@ export default function DetalhePeca() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {p.fotoUrl && <img src={p.fotoUrl} alt={p.nome ?? "Peça"} className="h-full w-full object-cover" />}
             {!p.disponivel && (
-              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium">Usada</span>
+              <span className="absolute left-3 top-3 rounded-full bg-cartao/90 px-3 py-1 text-xs font-medium">Usada</span>
             )}
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function DetalhePeca() {
           </Botao>
         </div>
 
-        <dl className="rounded-3xl bg-white px-5 py-1">
+        <dl className="rounded-3xl bg-cartao px-5 py-1">
           <Linha rotulo="Posição no look" valor={SLOT_ROTULO[p.slot]} />
           <Linha rotulo="Categoria" valor={nome(categorias.data, p.categoriaId)} />
           <Linha rotulo="Cor principal" valor={nome(cores.data, p.corPrimariaId)} />
@@ -149,7 +149,7 @@ export default function DetalhePeca() {
         {erro && <Erro mensagem={erro} />}
 
         {confirmando ? (
-          <div className="flex flex-col gap-3 rounded-3xl bg-red-50 p-4">
+          <div className="flex flex-col gap-3 rounded-3xl bg-red-50 dark:bg-red-950/50 p-4">
             <p className="text-sm">{emLooks ?? "Excluir esta peça? Não dá para desfazer."}</p>
             <div className="flex gap-2">
               <Botao

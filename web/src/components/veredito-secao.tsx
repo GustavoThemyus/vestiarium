@@ -79,7 +79,7 @@ export function VereditoSecao({ pecaId }: { pecaId: number }) {
                 <span className="min-w-0 flex-1 truncate text-sm">{par.nome ?? "Peça"}</span>
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                    v.veredito === "COMBINA" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"
+                    v.veredito === "COMBINA" ? "bg-green-50 dark:bg-green-950/50 text-green-800 dark:text-green-200" : "bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300"
                   }`}
                 >
                   {ROTULO[v.veredito]}
@@ -130,7 +130,7 @@ export function VereditoSecao({ pecaId }: { pecaId: number }) {
                   <button type="button" onClick={() => setOutra(p)} className="relative block w-full" aria-label={p.nome ?? "Peça"}>
                     <Miniatura peca={paraResumo(p)} className="aspect-[4/5]" rotulo />
                     {jaRegistradas.has(p.id) && (
-                      <span className="absolute left-1.5 top-1.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium">
+                      <span className="absolute left-1.5 top-1.5 rounded-full bg-cartao/90 px-2 py-0.5 text-[10px] font-medium">
                         Registrado
                       </span>
                     )}

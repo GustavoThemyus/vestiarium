@@ -10,7 +10,7 @@ export function PecaCard({ peca, categorias, cores }: { peca: Peca; categorias: 
   return (
     <Link
       href={`/pecas/${peca.id}`}
-      className={`block rounded-3xl bg-white p-2 transition-opacity active:opacity-80 ${peca.disponivel ? "" : "opacity-60"}`}
+      className={`block rounded-3xl bg-cartao p-2 transition-opacity active:opacity-80 ${peca.disponivel ? "" : "opacity-60"}`}
     >
       <div
         className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] ring-1 ring-inset ring-black/10"
@@ -19,7 +19,7 @@ export function PecaCard({ peca, categorias, cores }: { peca: Peca; categorias: 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {peca.fotoUrl && <img src={peca.fotoUrl} alt={titulo} className="absolute inset-0 h-full w-full object-cover" />}
         {!peca.disponivel && (
-          <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-tinta">
+          <span className="absolute left-2 top-2 rounded-full bg-cartao/90 px-2.5 py-1 text-[11px] font-medium text-tinta">
             Usada
           </span>
         )}

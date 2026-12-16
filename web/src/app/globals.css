@@ -1,11 +1,42 @@
 @import "tailwindcss";
 
+/* Modo escuro por classe (o app escolhe: claro, escuro ou o do aparelho). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Paleta. O vinho é o mesmo dos ícones do app: #3f0714 no traço e #2b060d no fundo escuro.
+ * No escuro o destaque vira o creme do ícone escuro, e o texto sobre ele vira vinho.
+ */
+:root {
+  --vinho: #3f0714;
+  --vinho-escuro: #2b060d;
+  --sobre-vinho: #fffaf3;
+  --creme: #faf6f1;
+  --cartao: #ffffff;
+  --linha: #e7ded4;
+  --tinta: #2a2220;
+  color-scheme: light;
+}
+
+.dark {
+  --vinho: #f1e9dd;
+  --vinho-escuro: #d6c9ba;
+  --sobre-vinho: #2b060d;
+  --creme: #1b0609;
+  --cartao: #2a0d13;
+  --linha: #4a2a31;
+  --tinta: #f3ede4;
+  color-scheme: dark;
+}
+
 @theme inline {
-  --color-vinho: #722f37;
-  --color-vinho-escuro: #5a252c;
-  --color-creme: #faf6f1;
-  --color-linha: #e7ded4;
-  --color-tinta: #2a2220;
+  --color-vinho: var(--vinho);
+  --color-vinho-escuro: var(--vinho-escuro);
+  --color-sobre-vinho: var(--sobre-vinho);
+  --color-creme: var(--creme);
+  --color-cartao: var(--cartao);
+  --color-linha: var(--linha);
+  --color-tinta: var(--tinta);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
 }
@@ -19,8 +50,8 @@
 }
 
 html {
-  background: var(--color-creme);
-  color: var(--color-tinta);
+  background: var(--creme);
+  color: var(--tinta);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -36,6 +67,15 @@ select,
 input,
 textarea {
   font: inherit;
+}
+
+/* O V pendurado, a identidade do app: a arte é só uma máscara e a cor vem do texto (muda com o tema) */
+.marca-v {
+  display: inline-block;
+  aspect-ratio: 429 / 480;
+  background-color: currentColor;
+  -webkit-mask: url("/marca-v.png") center / contain no-repeat;
+  mask: url("/marca-v.png") center / contain no-repeat;
 }
 
 .rolagem-horizontal {

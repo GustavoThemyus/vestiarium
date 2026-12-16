@@ -32,7 +32,7 @@ export default function MeusLooks() {
             texto={favoritos ? "Marque um look com o coração para achá-lo aqui." : "Monte um look e salve para reabrir depois."}
           >
             {!favoritos && (
-              <Link href="/montar" className="mt-3 flex h-14 items-center rounded-full bg-vinho px-8 text-[15px] font-medium text-white">
+              <Link href="/montar" className="mt-3 flex h-14 items-center rounded-full bg-vinho px-8 text-[15px] font-medium text-sobre-vinho">
                 Montar um look
               </Link>
             )}

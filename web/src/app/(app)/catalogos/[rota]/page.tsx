@@ -111,7 +111,7 @@ function FormItem({
                 value={hex}
                 onChange={(e) => setHex(e.target.value.toUpperCase())}
                 aria-label="Escolher cor"
-                className="h-14 w-16 rounded-2xl border border-linha bg-white p-1.5"
+                className="h-14 w-16 rounded-2xl border border-linha bg-cartao p-1.5"
               />
               <input value={hex} onChange={(e) => setHex(e.target.value)} maxLength={7} className={CLASSE_INPUT} />
             </div>
@@ -185,7 +185,7 @@ export default function PaginaCatalogo() {
             type="button"
             aria-label="Novo valor"
             onClick={() => setEditando("novo")}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-vinho text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-vinho text-sobre-vinho"
           >
             <IconeMais width={22} height={22} />
           </button>

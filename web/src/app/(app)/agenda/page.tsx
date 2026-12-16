@@ -99,7 +99,7 @@ export default function Agenda() {
             <Carregando />
           ) : validos.length === 0 ? (
             <Vazio titulo="Nenhum look salvo" texto="Monte e salve um look para poder agendá-lo.">
-              <Link href="/montar" className="mt-2 flex h-12 items-center rounded-full bg-vinho px-6 text-sm font-medium text-white">
+              <Link href="/montar" className="mt-2 flex h-12 items-center rounded-full bg-vinho px-6 text-sm font-medium text-sobre-vinho">
                 Montar um look
               </Link>
             </Vazio>
@@ -111,7 +111,7 @@ export default function Agenda() {
                     type="button"
                     disabled={agendar.isPending}
                     onClick={() => escolher(l.id)}
-                    className="flex w-full items-center gap-3 rounded-3xl bg-white p-3 text-left disabled:opacity-60"
+                    className="flex w-full items-center gap-3 rounded-3xl bg-cartao p-3 text-left disabled:opacity-60"
                   >
                     <div className="w-16 shrink-0 rounded-2xl bg-creme p-1">
                       <Colagem itens={l.itens} />

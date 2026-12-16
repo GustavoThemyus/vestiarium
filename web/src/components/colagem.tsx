@@ -26,7 +26,7 @@ export function Miniatura({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {peca.fotoUrl && <img src={peca.fotoUrl} alt={nome} className="absolute inset-0 h-full w-full object-cover" />}
       {rotulo && (
-        <span className="absolute inset-x-1.5 bottom-1.5 truncate rounded-full bg-white/90 px-2 py-0.5 text-center text-[11px]">
+        <span className="absolute inset-x-1.5 bottom-1.5 truncate rounded-full bg-cartao/90 px-2 py-0.5 text-center text-[11px]">
           {nome}
         </span>
       )}

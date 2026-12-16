@@ -55,7 +55,7 @@ function CartaoDoLook({
         </p>
 
         {look.alertas.length > 0 && (
-          <ul role="status" className="flex flex-col gap-1 rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <ul role="status" className="flex flex-col gap-1 rounded-2xl bg-amber-50 dark:bg-amber-950/50 px-4 py-3 text-xs text-amber-900 dark:text-amber-100">
             {look.alertas.map((a) => (
               <li key={a}>{a}</li>
             ))}
@@ -266,7 +266,7 @@ export default function Sugerir() {
         {escolhidas.length === 0 && <p className="px-1 text-xs text-tinta/55">Escolha ao menos uma ocasião.</p>}
         {erro && <Erro mensagem={erro} />}
         {avisoClima && (
-          <p role="status" className="rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <p role="status" className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 px-4 py-3 text-xs text-amber-900 dark:text-amber-100">
             {avisoClima}
           </p>
         )}

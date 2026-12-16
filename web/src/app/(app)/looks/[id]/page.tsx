@@ -62,7 +62,7 @@ export default function DetalheLook() {
             aria-label={l.favorito ? "Tirar dos favoritos" : "Favoritar"}
             aria-pressed={l.favorito}
             onClick={() => executar(() => favoritar.mutateAsync({ id: l.id, favorito: !l.favorito }))}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-vinho"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-cartao text-vinho"
           >
             <IconeCoracao cheio={l.favorito} width={22} height={22} />
           </button>
@@ -70,7 +70,7 @@ export default function DetalheLook() {
       />
       <div className="flex flex-col gap-5 px-5 py-2">
         {l.incompleto && (
-          <div role="alert" className="rounded-3xl bg-red-50 p-4 text-sm">
+          <div role="alert" className="rounded-3xl bg-red-50 dark:bg-red-950/50 p-4 text-sm">
             Este look perdeu peças porque elas foram excluídas. Edite para escolher outras e voltar a usá-lo.
           </div>
         )}
@@ -87,7 +87,7 @@ export default function DetalheLook() {
         </div>
 
         {aviso && (
-          <p role="status" className="rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-800">
+          <p role="status" className="rounded-2xl bg-green-50 dark:bg-green-950/50 px-4 py-3 text-sm text-green-800 dark:text-green-200">
             {aviso}
           </p>
         )}
@@ -116,7 +116,7 @@ export default function DetalheLook() {
             </Botao>
             <Link
               href={`/montar?editar=${l.id}`}
-              className="flex h-14 flex-1 items-center justify-center rounded-full border border-linha bg-white text-[15px] font-medium"
+              className="flex h-14 flex-1 items-center justify-center rounded-full border border-linha bg-cartao text-[15px] font-medium"
             >
               Editar
             </Link>
@@ -124,7 +124,7 @@ export default function DetalheLook() {
         </div>
 
         {confirmando ? (
-          <div className="flex flex-col gap-3 rounded-3xl bg-red-50 p-4">
+          <div className="flex flex-col gap-3 rounded-3xl bg-red-50 dark:bg-red-950/50 p-4">
             <p className="text-sm">Excluir este look? As peças continuam no armário.</p>
             <div className="flex gap-2">
               <Botao variante="secundario" className="flex-1" onClick={() => setConfirmando(false)}>

@@ -14,7 +14,7 @@ const ABAS = [
 export function BarraInferior() {
   const caminho = usePathname();
   // As telas de catalogo e ocasiao pertencem a aba "Mais".
-  const abaAtiva = ["/catalogos", "/ocasioes", "/estatisticas"].some((p) => caminho.startsWith(p))
+  const abaAtiva = ["/catalogos", "/ocasioes", "/estatisticas", "/preferencias", "/aparencia"].some((p) => caminho.startsWith(p))
     ? "/mais"
     : caminho.startsWith("/looks")
       ? "/montar"
@@ -22,7 +22,7 @@ export function BarraInferior() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_var(--color-linha)]"
+      className="fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-cartao pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_var(--color-linha)]"
     >
       <ul className="mx-auto flex max-w-xl px-2">
         {ABAS.map(({ href, rotulo, Icone }) => {
