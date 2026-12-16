@@ -75,16 +75,13 @@ export default function Aparencia() {
               );
             })}
           </div>
-          <div className="flex flex-col gap-2 text-xs leading-relaxed text-tinta/65">
-            <p>
-              A escolha vale na hora de <strong className="font-medium">adicionar o app à tela inicial</strong>, pelo navegador ou
-              pela opção de instalar. O sistema lê o ícone nesse momento.
-            </p>
-            <p>
-              Para trocar um app que já está na tela inicial: escolha aqui, remova o ícone antigo e adicione de novo (no
-              iPhone, Safari, Compartilhar, Adicionar à Tela de Início). No Android, o Chrome pode atualizar o ícone sozinho
-              depois de alguns dias e pedir sua confirmação.
-            </p>
+          <div className="flex flex-col gap-2 rounded-2xl bg-linha/60 p-4 text-sm leading-relaxed">
+            <p className="font-medium">O ícone que já está na tela inicial não muda sozinho.</p>
+            <ol className="list-decimal pl-5 text-tinta/75">
+              <li>Escolha o ícone aqui.</li>
+              <li>Apague o Vestiarium da tela inicial.</li>
+              <li>Abra o site no navegador e use “Adicionar à Tela de Início” (no iPhone, pelo botão Compartilhar do Safari).</li>
+            </ol>
           </div>
         </section>
       </div>

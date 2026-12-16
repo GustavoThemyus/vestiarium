@@ -22,9 +22,9 @@ export function BarraInferior() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-cartao pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_var(--color-linha)]"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 mx-auto max-w-md rounded-full border border-tinta/10 bg-cartao shadow-[0_4px_16px_rgb(0_0_0/0.08)]"
     >
-      <ul className="mx-auto flex max-w-xl px-2">
+      <ul className="flex gap-1 p-1.5">
         {ABAS.map(({ href, rotulo, Icone }) => {
           const ativa = abaAtiva === href || abaAtiva.startsWith(href + "/");
           return (
@@ -32,11 +32,11 @@ export function BarraInferior() {
               <Link
                 href={href}
                 aria-current={ativa ? "page" : undefined}
-                className={`flex h-[4.25rem] flex-col items-center justify-center gap-1 text-[11px] ${
-                  ativa ? "font-semibold text-vinho" : "text-tinta/50"
+                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-full text-[11px] transition-colors ${
+                  ativa ? "bg-tinta/[0.05] font-semibold text-tinta dark:bg-tinta/10" : "text-tinta/55"
                 }`}
               >
-                <Icone width={24} height={24} strokeWidth={ativa ? 2 : 1.6} />
+                <Icone width={24} height={24} strokeWidth={ativa ? 2.2 : 1.6} />
                 {rotulo}
               </Link>
             </li>

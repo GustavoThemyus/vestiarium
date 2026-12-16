@@ -2,7 +2,7 @@ import { useId } from "react";
 import { V_ALTURA, V_CAMINHO, V_LARGURA } from "./marca-dados";
 
 /** Altura da faixa de luz do carregamento (em unidades do desenho do V). */
-const BANDA = Math.round(V_ALTURA * 0.7);
+const BANDA = Math.round(V_ALTURA * 1.15);
 
 /** O V da marca, sem aro: contorno fechado em cima e vão aberto por dentro. Pinta com a cor do texto (acompanha o tema). */
 export function MarcaV({ className = "" }: { className?: string }) {
@@ -35,8 +35,15 @@ export function MarcaCarregando({ className = "" }: { className?: string }) {
         </clipPath>
         <linearGradient id={luz} x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="currentColor" stopOpacity="0" />
-          <stop offset="0.4" stopColor="currentColor" stopOpacity="1" />
-          <stop offset="0.6" stopColor="currentColor" stopOpacity="1" />
+          <stop offset="0.1" stopColor="currentColor" stopOpacity="0.02" />
+          <stop offset="0.2" stopColor="currentColor" stopOpacity="0.1" />
+          <stop offset="0.3" stopColor="currentColor" stopOpacity="0.3" />
+          <stop offset="0.4" stopColor="currentColor" stopOpacity="0.68" />
+          <stop offset="0.5" stopColor="currentColor" stopOpacity="0.92" />
+          <stop offset="0.6" stopColor="currentColor" stopOpacity="0.68" />
+          <stop offset="0.7" stopColor="currentColor" stopOpacity="0.3" />
+          <stop offset="0.8" stopColor="currentColor" stopOpacity="0.1" />
+          <stop offset="0.9" stopColor="currentColor" stopOpacity="0.02" />
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </linearGradient>
       </defs>

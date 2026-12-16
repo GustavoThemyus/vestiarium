@@ -232,7 +232,7 @@ function Montador({ inicial }: { inicial?: Look }) {
         </p>
       </div>
 
-      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] flex items-center gap-3 bg-creme/95 px-5 pb-3 pt-3 backdrop-blur">
+      <div className="sticky bottom-(--barra) after:absolute after:inset-x-0 after:top-full after:h-(--barra) after:bg-creme flex items-center gap-3 bg-creme/95 px-5 pb-3 pt-3 backdrop-blur">
         <p className="min-w-0 flex-1 text-sm text-tinta/70">{falta ?? "Look completo"}</p>
         <Botao className="min-w-40" disabled={!!falta} onClick={() => setSalvando(true)}>
           Salvar look
