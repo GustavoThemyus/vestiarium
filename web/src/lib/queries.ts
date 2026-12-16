@@ -191,7 +191,7 @@ export function useSavePiece() {
 export function useAiPhotoConfig() {
   return useQuery({
     queryKey: ["ia-foto-config"],
-    queryFn: () => api<{ active: boolean; provider: string }>("/ai/photo/config"),
+    queryFn: () => api<{ active: boolean }>("/ai/photo/config"),
     staleTime: 10 * 60_000,
     retry: false,
   });

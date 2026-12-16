@@ -88,7 +88,7 @@ use um monitor externo, como o <https://cron-job.org>: chamada a `https://vestia
 2. No painel, abra **Workers AI → Use REST API**: copie o **Account ID** e crie o token (**Create a Workers AI API Token**).
 3. No Render, serviço da API → **Environment** → adicione `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` → **Save Changes**.
 
-Com as duas variáveis, o botão usa a Cloudflare (FLUX.2 klein) no lugar do Gemini. A cota gratuita é de 10.000 neurônios por dia.
+Com as duas variáveis, o botão **Melhorar com IA** aparece e usa o FLUX.2 klein. A cota gratuita é de 10.000 neurônios por dia.
 
 ## IA de texto (opcional, Gemini gratuito)
 
@@ -96,12 +96,3 @@ Com `GEMINI_API_KEY` no Render, o app preenche os detalhes da peça pela foto, s
 look de um dia e resume os lembretes da semana. Usa os modelos `gemini-3.1-flash-lite` e, se ele falhar,
 `gemini-flash-lite-latest`, que têm cota gratuita (limite de 60 pedidos por hora por pessoa). No plano gratuito o
 Google pode usar o que é enviado para melhorar os produtos dele.
-
-## Melhorar foto com IA (opcional, Gemini)
-
-O botão "Melhorar com IA" no cadastro de peça só aparece quando o servidor tem a chave do Gemini. A foto é enviada ao Google; a chave fica só no servidor (Render) e nunca vai ao navegador. Há limite de 20 pedidos por hora por pessoa para proteger a cota.
-
-1. Abra <https://aistudio.google.com/apikey> com a conta Google e crie uma chave de API (**Create API key**).
-2. No Render, serviço da API → **Environment** → adicione `GEMINI_API_KEY` com a chave → **Save Changes**.
-3. Confira: `curl -H "Authorization: Bearer SEU_TOKEN" https://vestiarium-api.onrender.com/ai/photo/config` deve devolver `{"active":true}`.
-4. Se aparecer "A cota gratuita do Gemini acabou", o plano gratuito não cobre modelos de imagem na sua conta. Ative a cobrança no projeto do Google (custa uns US$ 0,03 por foto) ou use só a foto padronizada. O modelo pode ser trocado com `GEMINI_MODELO`.

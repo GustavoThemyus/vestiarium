@@ -28,11 +28,14 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Same request as {@link GeminiPhoto}, answered by FLUX.2 klein on Cloudflare Workers AI, which has a free daily
- * allowance. Only enabled with CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN; the token stays on the server.
+ * Asks FLUX.2 klein on Cloudflare Workers AI, which has a free daily allowance, to redo a piece photo. Only
+ * enabled with CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN; the token stays on the server.
  */
 @Component
 public class CloudflarePhoto {
+
+    public record Image(byte[] bytes, String type) {
+    }
 
     private static final Logger log = LoggerFactory.getLogger(CloudflarePhoto.class);
     /** The model only takes input images smaller than 512x512. */
@@ -61,7 +64,7 @@ public class CloudflarePhoto {
         return !account.isEmpty() && !token.isEmpty();
     }
 
-    public GeminiPhoto.Image improve(byte[] photo, String photoType, String prompt) {
+    public Image improve(byte[] photo, String photoType, String prompt) {
         try {
             String boundary = "vestiarium-" + UUID.randomUUID();
             HttpRequest req = HttpRequest.newBuilder(URI.create(base + "/accounts/" + account + "/ai/run/" + model))
@@ -147,7 +150,7 @@ public class CloudflarePhoto {
     }
 
     /** The image comes as base64 in result.image (or image), or as the bytes themselves. */
-    private GeminiPhoto.Image extract(byte[] body, String contentType) {
+    private Image extract(byte[] body, String contentType) {
         byte[] bytes = body;
         if (!contentType.startsWith("image/")) {
             JsonNode root = json.readTree(body);
@@ -159,6 +162,6 @@ public class CloudflarePhoto {
             bytes = Base64.getDecoder().decode(data);
         }
         boolean png = bytes.length > 1 && (bytes[0] & 0xff) == 0x89 && bytes[1] == 'P';
-        return new GeminiPhoto.Image(bytes, png ? "image/png" : "image/jpeg");
+        return new Image(bytes, png ? "image/png" : "image/jpeg");
     }
 }

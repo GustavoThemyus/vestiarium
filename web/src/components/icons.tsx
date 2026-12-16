@@ -127,9 +127,3 @@ export const TrashIcon = (p: P) => (
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.2a1 1 0 0 0 1 .8h8a1 1 0 0 0 1-.8L18 7M9 7V4.5h6V7" />
   </Bottom>
 );
-
-export const ChartIcon = (p: P) => (
-  <Bottom {...p}>
-    <path d="M5 20V10M12 20V4M19 20v-7" />
-  </Bottom>
-);

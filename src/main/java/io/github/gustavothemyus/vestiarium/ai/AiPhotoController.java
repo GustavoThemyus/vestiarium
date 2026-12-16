@@ -26,7 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/ai/photo")
 public class AiPhotoController {
 
-    public record Config(boolean active, String provider) {
+    public record Config(boolean active) {
     }
 
     public record ImageResponse(String image, String type) {
@@ -35,27 +35,23 @@ public class AiPhotoController {
     private static final int MAX_PER_HOUR = 20;
     private static final Set<String> TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
-    private final GeminiPhoto gemini;
+    private final CloudflarePhoto cloudflare;
     private final Map<Long, Deque<Instant>> usages = new HashMap<>();
 
-    private final CloudflarePhoto cloudflare;
-
-    public AiPhotoController(GeminiPhoto gemini, CloudflarePhoto cloudflare) {
-        this.gemini = gemini;
+    public AiPhotoController(CloudflarePhoto cloudflare) {
         this.cloudflare = cloudflare;
     }
 
     /** The front end only shows the button when this returns active = true. */
     @GetMapping("/config")
     public Config config() {
-        String provider = cloudflare.active() ? "Cloudflare" : "Google Gemini";
-        return new Config(cloudflare.active() || gemini.active(), provider);
+        return new Config(cloudflare.active());
     }
 
     @PostMapping(value = "/improve", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ImageResponse improve(@AuthenticationPrincipal Long userId, @RequestPart("file") MultipartFile file,
                                  @RequestParam(required = false) Slot slot) throws IOException {
-        if (!cloudflare.active() && !gemini.active()) {
+        if (!cloudflare.active()) {
             throw new BusinessException(HttpStatus.NOT_FOUND, "AI_UNAVAILABLE", "A melhoria de foto com IA não está ativa", null);
         }
         String type = file.getContentType();
@@ -63,10 +59,7 @@ public class AiPhotoController {
             throw new BusinessException(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "PHOTO_TYPE_INVALID", "Envie uma foto JPEG, PNG ou WebP", "file");
         }
         throttle(userId);
-        String prompt = PhotoPrompt.of(slot);
-        GeminiPhoto.Image img = cloudflare.active()
-                ? cloudflare.improve(file.getBytes(), type, prompt)
-                : gemini.improve(file.getBytes(), type, prompt);
+        CloudflarePhoto.Image img = cloudflare.improve(file.getBytes(), type, PhotoPrompt.of(slot));
         return new ImageResponse(Base64.getEncoder().encodeToString(img.bytes()), img.type());
     }
 

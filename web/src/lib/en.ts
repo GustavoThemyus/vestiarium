@@ -308,7 +308,7 @@ export const EN: Record<string, string> = {
   "Lembretes da semana (IA)": "Week reminders (AI)",
   "Deixar a IA escolher": "Let the AI choose",
   "Agendar este": "Schedule this one",
-  "Esta foto é enviada à IA ({0}). Pode levar até meio minuto.": "This photo is sent to the AI ({0}). It can take up to half a minute.",
+  "Esta foto é enviada à IA da Cloudflare. Pode levar até meio minuto.": "This photo is sent to Cloudflare's AI. It can take up to half a minute.",
   "Tirar foto": "Take photo",
   "Galeria": "Gallery",
   "A peça é recortada do fundo, centralizada em uma moldura 4:5 branca com sombra e reduzida para até 300 KB no seu celular antes de subir. Peça esticada em fundo liso fica melhor.": "The piece is cut from the background, centered in a white 4:5 frame with a shadow and reduced to 300 KB on your phone before uploading. A stretched piece on a plain background looks best.",

@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import io.github.gustavothemyus.vestiarium.ai.GeminiPhoto;
+import io.github.gustavothemyus.vestiarium.ai.CloudflarePhoto;
 import io.github.gustavothemyus.vestiarium.ai.PhotoPrompt;
 import io.github.gustavothemyus.vestiarium.piece.Slot;
 import java.util.UUID;
@@ -28,7 +28,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * AI photo improvement: requires login, validates the type, limits per hour and returns the image (Gemini
+ * AI photo improvement: requires login, validates the type, limits per hour and returns the image (Cloudflare
  * replaced by a fake).
  */
 @SpringBootTest
@@ -44,7 +44,7 @@ class AiPhotoIntegrationTest {
     MockMvc mvc;
 
     @MockitoBean
-    GeminiPhoto gemini;
+    CloudflarePhoto cloudflare;
 
     private String newToken() throws Exception {
         String body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/auth/register")
@@ -61,7 +61,7 @@ class AiPhotoIntegrationTest {
     @Test
     void configRequiresLoginAndSaysIfActive() throws Exception {
         mvc.perform(get("/ai/photo/config")).andExpect(status().isUnauthorized());
-        when(gemini.active()).thenReturn(true);
+        when(cloudflare.active()).thenReturn(true);
         mvc.perform(get("/ai/photo/config").header("Authorization", "Bearer " + newToken()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.active").value(true));
     }
@@ -69,8 +69,8 @@ class AiPhotoIntegrationTest {
     @Test
     void improvesReturningBase64AndValidatesType() throws Exception {
         String t = newToken();
-        when(gemini.active()).thenReturn(true);
-        doReturn(new GeminiPhoto.Image(new byte[] {7, 7}, "image/png")).when(gemini).improve(any(), eq("image/jpeg"), eq(PhotoPrompt.of(Slot.CALCADO)));
+        when(cloudflare.active()).thenReturn(true);
+        doReturn(new CloudflarePhoto.Image(new byte[] {7, 7}, "image/png")).when(cloudflare).improve(any(), eq("image/jpeg"), eq(PhotoPrompt.of(Slot.CALCADO)));
         mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).param("slot", "CALCADO").header("Authorization", "Bearer " + t))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.image").value("Bwc=")).andExpect(jsonPath("$.type").value("image/png"));
         mvc.perform(multipart("/ai/photo/improve").file(photo("application/pdf")).header("Authorization", "Bearer " + t))
@@ -81,8 +81,8 @@ class AiPhotoIntegrationTest {
     @Test
     void limitsTwentyImprovementsPerHourPerPerson() throws Exception {
         String t = newToken();
-        when(gemini.active()).thenReturn(true);
-        doReturn(new GeminiPhoto.Image(new byte[] {1}, "image/png")).when(gemini).improve(any(), any(), any());
+        when(cloudflare.active()).thenReturn(true);
+        doReturn(new CloudflarePhoto.Image(new byte[] {1}, "image/png")).when(cloudflare).improve(any(), any(), any());
         for (int i = 0; i < 20; i++) {
             mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).header("Authorization", "Bearer " + t)).andExpect(status().isOk());
         }
@@ -94,7 +94,7 @@ class AiPhotoIntegrationTest {
 
     @Test
     void disabledIsRefused() throws Exception {
-        when(gemini.active()).thenReturn(false);
+        when(cloudflare.active()).thenReturn(false);
         mvc.perform(multipart("/ai/photo/improve").file(photo("image/jpeg")).header("Authorization", "Bearer " + newToken()))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("AI_UNAVAILABLE"));
     }

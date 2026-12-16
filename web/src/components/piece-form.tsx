@@ -385,7 +385,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
               </Button>
               {!effectiveSlot && <p className="px-2 text-xs font-medium text-ink/70">{t("Escolha a categoria abaixo para a IA saber que tipo de peça é.")}</p>}
               {aiError && <ErrorBanner message={aiError} />}
-              <p className="px-2 text-xs text-ink/55">{t("Esta foto é enviada à IA ({0}). Pode levar até meio minuto.", aiConfig.data.provider)}</p>
+              <p className="px-2 text-xs text-ink/55">{t("Esta foto é enviada à IA da Cloudflare. Pode levar até meio minuto.")}</p>
             </div>
           )}
           {versions && !versions.standard && (

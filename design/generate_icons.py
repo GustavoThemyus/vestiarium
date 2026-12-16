@@ -3,7 +3,7 @@
 design/icons/). Usage (needs Pillow): python3 design/generate_icons.py An app icon square must reach
 the edge (Android and iOS apply their own mask), so the script takes the background to the corners.
 In the dark icon the background is redone darker and the light strokes are thinned. Outputs:
-web/public/icons/{claro,escuro}/*.png, web/public/logo-full.png, web/src/components/logo-data.ts and
+web/public/icons/{claro,escuro}/*.png, design/logo-full.png, web/src/components/logo-data.ts and
 web/src/app/favicon.ico."""
 import math
 from pathlib import Path
@@ -216,8 +216,6 @@ the loading animation as its container."""
         f"export const V_HEIGHT = {round(h)};\n"
         f'/** Contorno externo + vão do V. Use com fillRule="evenodd". */\n'
         f'export const V_PATH = "{caminho(ext)} {caminho(vao)}";\n'
-        f'/** Só o vão do V (o recipiente do carregamento). */\n'
-        f'export const V_GAP = "{caminho(vao)}";\n',
         encoding="utf-8",
     )
     print("marca V:", round(w), "x", round(h), "| externo", len(ext), "pts | vão", len(vao), "pts")
@@ -234,7 +232,7 @@ def logo_completa():
     alfa = alfa.resize((round(alfa.width * altura / alfa.height), altura), Image.LANCZOS)
     saida = Image.new("RGBA", alfa.size, (0, 0, 0, 0))
     saida.putalpha(alfa)
-    saida.save(RAIZ / "web/public/logo-full.png", optimize=True)
+    saida.save(RAIZ / "design/logo-full.png", optimize=True)
     print("logo completa", saida.size)
 
 
