@@ -12,15 +12,15 @@ A API roda em plano gratuito e dorme quando fica parada: o primeiro acesso do di
 
 | Peças | Cadastro com foto | Montar look | Sugestões |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/pecas.jpg" width="200" alt="Grade de peças do guarda-roupa"> | <img src="docs/screenshots/nova-peca.jpg" width="200" alt="Peça nova já recortada do fundo"> | <img src="docs/screenshots/montar.jpg" width="200" alt="Montagem de um look com prévia"> | <img src="docs/screenshots/sugestoes.jpg" width="200" alt="Sugestão de look para o escritório"> |
+| <img src="docs/screenshots/pecas.jpg" width="200" alt="Grade de peças do guarda-roupa"> | <img src="docs/screenshots/nova-peca.jpg" width="200" alt="Peça nova já recortada do fundo"> | <img src="docs/screenshots/montar.jpg" width="200" alt="Montagem de um look com prévia"> | <img src="docs/screenshots/sugestoes.jpg" width="200" alt="Sugestão de look para o escritório, ordenada pelo gosto da pessoa"> |
 
 | Agenda | A IA escolhe o dia | Dica de look | Tema escuro |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/agenda.jpg" width="200" alt="Agenda com os looks da semana"> | <img src="docs/screenshots/escolha-ia.jpg" width="200" alt="IA escolhendo um look e explicando o motivo"> | <img src="docs/screenshots/dica.jpg" width="200" alt="Dica de uso de um look"> | <img src="docs/screenshots/escuro.jpg" width="200" alt="Grade de peças no tema escuro"> |
 
-| Treinar a IA por chat |
-|:---:|
-| <img src="docs/screenshots/treino-ia.jpg" width="200" alt="Conversa com a IA e as notas de gosto que ela aprendeu"> |
+| Treinar a IA por chat | Tela Mais |
+|:---:|:---:|
+| <img src="docs/screenshots/treino-ia.jpg" width="200" alt="Conversa com a IA e as notas de gosto que ela aprendeu"> | <img src="docs/screenshots/mais.jpg" width="200" alt="Tela Mais, com ícones em cada opção"> |
 
 As imagens usam um guarda-roupa de demonstração, com peças desenhadas.
 
@@ -45,12 +45,13 @@ As imagens usam um guarda-roupa de demonstração, com peças desenhadas.
 - Preenche os detalhes da peça pela foto, sugere nome e dica de look, escolhe o look de um dia e resume os
   lembretes da semana (Google Gemini).
 - Treino por chat: a IA pergunta sobre o seu estilo, anota o que você disse (você vê e apaga cada nota) e usa isso
-  na dica do look, na escolha do dia e na ordem das sugestões. Cores e regras continuam calculadas pelo app.
+  na dica do look, na escolha do dia e na ordem das sugestões (botão "Ordenar pelo meu gosto", com o motivo de
+  cada look). Cores e regras continuam calculadas pelo app. Atalhos para o treino ficam ao lado dos botões de IA.
 - Refaz a foto da peça como foto de catálogo (FLUX.2 klein, na Cloudflare).
 - Sem as chaves, os botões não aparecem e o resto funciona igual.
 
 **Geral**
-- PWA instalável no celular, em português e inglês, com tema claro e escuro.
+- PWA instalável no celular, em português e inglês, com tema claro e escuro e ícones (Lucide) nos botões e nos menus.
 - Conta com e-mail e senha (e com Google, quando configurado).
 
 ## Tecnologias
