@@ -1,5 +1,6 @@
 "use client";
 
+import { Bookmark, CalendarHeart, ChartColumn, Droplet, Flower2, type LucideIcon, Palette, Ruler, Scissors, Shirt, Sparkles, SunMoon, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -13,24 +14,24 @@ import { useT } from "@/lib/i18n";
 import { useAssistantActive } from "@/lib/assistant";
 
 const USO = [
-  { href: "/looks", label: "Meus looks", help: "Looks salvos e favoritos" },
-  { href: "/stats", label: "Uso das peças", help: "Mais usadas, último uso e nunca usadas" },
-  { href: "/preferences", label: "Seu gosto de cores", help: "O que combina, o que não, e o que o app aprendeu" },
-  { href: "/taste", label: "Treinar a IA", help: "Converse para a IA conhecer o seu gosto de roupa", ai: true },
+  { href: "/looks", label: "Meus looks", icon: Bookmark, help: "Looks salvos e favoritos" },
+  { href: "/stats", label: "Uso das peças", icon: ChartColumn, help: "Mais usadas, último uso e nunca usadas" },
+  { href: "/preferences", label: "Seu gosto de cores", icon: Palette, help: "O que combina, o que não, e o que o app aprendeu" },
+  { href: "/taste", label: "Treinar a IA", icon: Sparkles, help: "Converse para a IA conhecer o seu gosto de roupa", ai: true },
 ];
 
 const CONFIGURACAO = [
-  { href: "/account", label: "Conta", help: "Foto de perfil, nome, senha e trocar de conta" },
-  { href: "/appearance", label: "Aparência", help: "Modo escuro, idioma e ícone do app" },
+  { href: "/account", label: "Conta", icon: UserRound, help: "Foto de perfil, nome, senha e trocar de conta" },
+  { href: "/appearance", label: "Aparência", icon: SunMoon, help: "Modo escuro, idioma e ícone do app" },
 ];
 
 const ITEMS = [
-  { href: "/catalogs/categories", label: "Categorias", help: "Blusa, calça, blazer…" },
-  { href: "/catalogs/colors", label: "Cores", help: "Sua paleta, com hexadecimal" },
-  { href: "/catalogs/patterns", label: "Estampas", help: "Listrada, xadrez, floral…" },
-  { href: "/catalogs/fabrics", label: "Tecidos", help: "Algodão, linho, malha…" },
-  { href: "/catalogs/sleeve-lengths", label: "Comprimentos de manga", help: "Do mais curto ao mais longo" },
-  { href: "/occasions", label: "Ocasiões", help: "Dress code de cada ocasião" },
+  { href: "/catalogs/categories", label: "Categorias", icon: Shirt, help: "Blusa, calça, blazer…" },
+  { href: "/catalogs/colors", label: "Cores", icon: Droplet, help: "Sua paleta, com hexadecimal" },
+  { href: "/catalogs/patterns", label: "Estampas", icon: Flower2, help: "Listrada, xadrez, floral…" },
+  { href: "/catalogs/fabrics", label: "Tecidos", icon: Scissors, help: "Algodão, linho, malha…" },
+  { href: "/catalogs/sleeve-lengths", label: "Comprimentos de manga", icon: Ruler, help: "Do mais curto ao mais longo" },
+  { href: "/occasions", label: "Ocasiões", icon: CalendarHeart, help: "Dress code de cada ocasião" },
 ];
 
 export default function MorePage() {
@@ -72,7 +73,7 @@ export default function MorePage() {
   );
 }
 
-function ListPage({ title, items }: { title: string; items: { href: string; label: string; help: string; ai?: boolean }[] }) {
+function ListPage({ title, items }: { title: string; items: { href: string; label: string; help: string; icon: LucideIcon; ai?: boolean }[] }) {
   const t = useT();
   return (
         <section>
@@ -81,6 +82,9 @@ function ListPage({ title, items }: { title: string; items: { href: string; labe
             {items.map((i) => (
               <li key={i.href} className="border-b border-line/70 last:border-0">
                 <Link href={i.href} className="flex min-h-[4.25rem] items-center gap-3 px-5 py-3 active:bg-cream">
+                  <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-wine">
+                    <i.icon size={20} />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base">{t(i.label)}</span>
                     <span className="block truncate text-xs text-ink/55">{t(i.help)}</span>
