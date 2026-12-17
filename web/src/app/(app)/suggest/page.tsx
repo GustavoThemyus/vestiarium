@@ -1,7 +1,6 @@
 "use client";
 
 import { Bookmark, ChevronDown, Lightbulb, LoaderCircle, Pin, Shuffle, Sparkles, ThumbsDown, X } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Collage, Thumbnail } from "@/components/collage";
@@ -10,8 +9,8 @@ import { todayForecast } from "@/lib/weather";
 import { useCatalog, useOccasions, usePieces, useRefuseLook, useSaveLook, useSuggest } from "@/lib/queries";
 import type { ProposedLook, Piece, Suggestion } from "@/lib/types";
 import { useT } from "@/lib/i18n";
+import { TasteLink } from "@/components/taste-link";
 import { useAssistantActive, useRankLooks } from "@/lib/assistant";
-import { ApiError } from "@/lib/api";
 
 function LookTile({
   look,
@@ -150,7 +149,7 @@ export default function SuggestPage() {
   const assistantOn = useAssistantActive();
   const rank = useRankLooks();
   const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [rankError, setRankError] = useState<{ message: string; noTaste: boolean } | null>(null);
+  const [rankError, setRankError] = useState<string | null>(null);
 
   const [chosenOnes, setChosen] = useState<number[]>([]);
   const [layer, setLayer] = useState(false);
@@ -175,7 +174,7 @@ export default function SuggestPage() {
       setReasons(Object.fromEntries(r.order.map((o) => [lookKey(result.looks[o.index]), o.reason])));
       setResult({ ...result, looks: news });
     } catch (e) {
-      setRankError({ message: errorMessage(e), noTaste: e instanceof ApiError && e.code === "NO_TASTE" });
+      setRankError(errorMessage(e));
     }
   }
 
@@ -344,13 +343,8 @@ export default function SuggestPage() {
                   {rank.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
                   {t("Ordenar pelo meu gosto (IA)")}
                 </Button>
-                {rankError && <ErrorBanner message={rankError.message} />}
-                {rankError?.noTaste && (
-                  <Link href="/taste" className="flex h-11 items-center justify-center gap-2 rounded-full border border-edge bg-card text-sm">
-                    <Sparkles size={18} />
-                    {t("Treinar a IA")}
-                  </Link>
-                )}
+                {rankError && <ErrorBanner message={rankError} />}
+                <TasteLink />
               </div>
             )}
             {result.looks.length > 0 && (

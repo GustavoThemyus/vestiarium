@@ -10,6 +10,7 @@ import { useSchedule, useBookSchedule, useLooks, useOccasions, useUnschedule } f
 import type { ScheduleDay } from "@/lib/types";
 import Link from "next/link";
 import { useLang, useT } from "@/lib/i18n";
+import { TasteLink } from "@/components/taste-link";
 import { useAssistantActive, usePickDay, useWeekReminders } from "@/lib/assistant";
 
 function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
@@ -146,6 +147,7 @@ export default function Schedule() {
                     {pickDay.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
                     {pickDay.isPending ? t("Pensando…") : t("Deixar a IA escolher")}
                   </Button>
+                  <TasteLink />
                   {pickDay.isError && <ErrorBanner message={errorMessage(pickDay.error)} />}
                   {picked && (
                     <div className={`${CARD_CLASS} flex flex-col gap-3 p-3`}>

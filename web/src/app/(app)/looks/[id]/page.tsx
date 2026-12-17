@@ -10,6 +10,7 @@ import { Button, ScreenHeader, Field, CARD_CLASS, INPUT_CLASS, Loading, Chip, Er
 import { tomorrowIso, todayIso, plusDaysIso, LAST_SCHEDULE_DAY } from "@/lib/dates";
 import { useSaveLook, useBookSchedule, useDeleteLook, useFavoriteLook, useLook, useOccasions, useLookUsage } from "@/lib/queries";
 import { useT } from "@/lib/i18n";
+import { TasteLink } from "@/components/taste-link";
 import { useAssistantActive, useLookTip } from "@/lib/assistant";
 
 export default function LookDetail() {
@@ -125,6 +126,7 @@ export default function LookDetail() {
               {tip.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
               {tip.isPending ? t("Pensando…") : t("Dica da IA")}
             </Button>
+            <TasteLink />
           </div>
         )}
 

@@ -1,5 +1,7 @@
 // English texts, keyed by the Portuguese ones. The last block holds the default catalog names.
 export const EN: Record<string, string> = {
+  "Ensinar mais sobre o meu gosto": "Teach more about my taste",
+  "A IA ainda não conhece o seu gosto. Toque para conversar com ela.": "The AI does not know your taste yet. Tap to chat with it.",
   "Treinar a IA": "Train the AI",
   "Converse para a IA conhecer o seu gosto de roupa": "Chat so the AI gets to know your clothing taste",
   "Oi! Vou te fazer algumas perguntas sobre o seu jeito de se vestir, para as dicas e sugestões ficarem mais a sua cara. Para começar: como você descreveria o seu estilo?": "Hi! I will ask you a few questions about how you like to dress, so the tips and suggestions feel more like you. To start: how would you describe your style?",
