@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import type { Slot } from "./types";
+import type { Forecast } from "./weather";
 
 export type PieceSuggestion = {
   name: string | null;
@@ -52,12 +53,22 @@ export function useLookTip() {
 
 export function usePickDay() {
   return useMutation({
-    mutationFn: (date: string) => api<{ lookId: number; reason: string }>(`/ai/assistant/day/${date}`, { method: "POST" }),
+    mutationFn: ({ date, forecast }: { date: string; forecast?: Forecast }) =>
+      api<{ lookId: number; reason: string }>(`/ai/assistant/day/${date}`, {
+        method: "POST",
+        params: forecast ? { maxTemp: forecast.maxTemp, minTemp: forecast.minTemp } : undefined,
+      }),
   });
 }
 
 export function useWeekReminders() {
-  return useMutation({ mutationFn: () => api<{ reminders: string[] }>("/ai/assistant/week", { method: "POST" }) });
+  return useMutation({
+    mutationFn: (forecasts?: Record<string, Forecast>) =>
+      api<{ reminders: string[] }>("/ai/assistant/week", {
+        method: "POST",
+        body: forecasts ? { days: Object.entries(forecasts).map(([date, f]) => ({ date, ...f })) } : undefined,
+      }),
+  });
 }
 
 export type TasteNote = { id: number; text: string };

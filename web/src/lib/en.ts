@@ -257,6 +257,8 @@ export const EN: Record<string, string> = {
   "Incluir acessórios": "Include accessories",
   "Completa o look com até 2 acessórios que combinam. Desligado, só entra o que você fixar.": "Completes the look with up to 2 matching accessories. When off, only what you pin goes in.",
   "Considerar o clima de hoje": "Consider today's weather",
+  "Mostrar a previsão do tempo": "Show the weather forecast",
+  "Buscando a previsão…": "Fetching the forecast…",
   "Usa a previsão do dia (Open-Meteo) pela sua localização aproximada. Calor tira peça pesada; frio pede terceira peça.": "Uses today's forecast (Open-Meteo) for your approximate location. Heat drops heavy pieces; cold asks for a third piece.",
   "Peça escolhida": "Chosen piece",
   "Tirar": "Remove",

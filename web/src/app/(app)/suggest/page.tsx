@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Collage, Thumbnail } from "@/components/collage";
 import { Button, ScreenHeader, CARD_CLASS, Loading, Chip, ErrorBanner, Toggle, Sheet, errorMessage } from "@/components/ui";
-import { todayForecast } from "@/lib/weather";
+import { todayForecast, useWeatherPref } from "@/lib/weather";
 import { useCatalog, useOccasions, usePieces, useRefuseLook, useSaveLook, useSuggest } from "@/lib/queries";
 import type { ProposedLook, Piece, Suggestion } from "@/lib/types";
 import { useT } from "@/lib/i18n";
@@ -155,7 +155,7 @@ export default function SuggestPage() {
   const [layer, setLayer] = useState(false);
   const [withoutCategories, setWithoutCategories] = useState<number[]>([]);
   const [accessories, setAccessories] = useState(true);
-  const [weather, setWeather] = useState(false);
+  const [weather, setWeather] = useWeatherPref();
   const [weatherNotice, setWeatherNotice] = useState<string | null>(null);
   const [pinnedOne, setPinned] = useState<Piece | null>(null);
   const [picking, setPicking] = useState(false);

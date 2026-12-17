@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -186,5 +187,42 @@ class AssistantIntegrationTest {
         ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
         verify(gemini, org.mockito.Mockito.atLeastOnce()).ask(prompt.capture(), any());
         org.junit.jupiter.api.Assertions.assertTrue(prompt.getAllValues().stream().anyMatch(p -> p.contains("Nunca usa salto alto") && p.contains("personal stylist")));
+    }
+
+    private long newLook(String t) throws Exception {
+        long top = newPiece(t, "TOPO");
+        long bottom = newPiece(t, "BASE");
+        long shoes = newPiece(t, "CALCADO");
+        String look = mvc.perform(post("/looks").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"pieceIds\":[" + top + "," + bottom + "," + shoes + "]}")
+                .header("Authorization", "Bearer " + t)).andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(look, "$.id")).longValue();
+    }
+
+    @Test
+    void theDayPickAndTheWeekRemindersReceiveTheForecastWhenSent() throws Exception {
+        String t = newToken();
+        long look = newLook(t);
+        String day = java.time.LocalDate.now().plusDays(2).toString();
+        mvc.perform(put("/schedule/" + day).contentType(MediaType.APPLICATION_JSON).content("{\"lookId\":" + look + "}")
+                .header("Authorization", "Bearer " + t)).andExpect(status().isOk());
+
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree("{\"lookId\":\"" + look + "\",\"reason\":\"Ok\"}"));
+        mvc.perform(post("/ai/assistant/day/" + day + "?maxTemp=31.4&minTemp=19").header("Authorization", "Bearer " + t))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.lookId").value(look));
+        mvc.perform(post("/ai/assistant/day/" + day + "?maxTemp=900").header("Authorization", "Bearer " + t)).andExpect(status().isOk());
+
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree("{\"reminders\":[]}"));
+        mvc.perform(post("/ai/assistant/week").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"days\":[{\"date\":\"" + day + "\",\"maxTemp\":30,\"minTemp\":12}]}")
+                        .header("Authorization", "Bearer " + t))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(gemini, org.mockito.Mockito.atLeast(3)).ask(prompt.capture(), any());
+        var all = prompt.getAllValues();
+        org.junit.jupiter.api.Assertions.assertTrue(all.stream().anyMatch(p -> p.contains("Forecast for that day: high of 31 °C, low of 19 °C")));
+        org.junit.jupiter.api.Assertions.assertEquals(1, all.stream().filter(p -> p.contains("Forecast for that day")).count());
+        org.junit.jupiter.api.Assertions.assertTrue(all.stream().anyMatch(p -> p.contains(day + ": high of 30 °C, low of 12 °C")));
     }
 }

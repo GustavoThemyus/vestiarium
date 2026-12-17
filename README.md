@@ -16,7 +16,7 @@ A API roda em plano gratuito e dorme quando fica parada: o primeiro acesso do di
 
 | Agenda | A IA escolhe o dia | Dica de look | Tema escuro |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/agenda.jpg" width="200" alt="Agenda com os looks da semana"> | <img src="docs/screenshots/escolha-ia.jpg" width="200" alt="IA escolhendo um look e explicando o motivo"> | <img src="docs/screenshots/dica.jpg" width="200" alt="Dica de uso de um look"> | <img src="docs/screenshots/escuro.jpg" width="200" alt="Grade de peças no tema escuro"> |
+| <img src="docs/screenshots/agenda.jpg" width="200" alt="Agenda com os looks da semana e a previsão do tempo de cada dia"> | <img src="docs/screenshots/escolha-ia.jpg" width="200" alt="IA escolhendo um look e explicando o motivo"> | <img src="docs/screenshots/dica.jpg" width="200" alt="Dica de uso de um look"> | <img src="docs/screenshots/escuro.jpg" width="200" alt="Grade de peças no tema escuro"> |
 
 | Treinar a IA por chat | Tela Mais |
 |:---:|:---:|
@@ -40,10 +40,12 @@ As imagens usam um guarda-roupa de demonstração, com peças desenhadas.
 
 **Agenda**
 - Um look por dia, com aviso de peças indisponíveis.
+- Previsão do tempo de cada dia (opcional, fica salva no aparelho): a máxima e a mínima aparecem ao lado da data, e as
+  sugestões e a IA levam o clima em conta. Vem do Open-Meteo, direto do navegador, com a localização arredondada.
 
 **IA (opcional)**
 - Preenche os detalhes da peça pela foto, sugere nome e dica de look, escolhe o look de um dia e resume os
-  lembretes da semana (Google Gemini).
+  lembretes da semana (Google Gemini). A escolha do dia e os lembretes consideram a previsão do tempo quando ela está ligada.
 - Treino por chat: a IA pergunta sobre o seu estilo, anota o que você disse (você vê e apaga cada nota) e usa isso
   na dica do look, na escolha do dia e na ordem das sugestões (botão "Ordenar pelo meu gosto", com o motivo de
   cada look). Cores e regras continuam calculadas pelo app. Atalhos para o treino ficam ao lado dos botões de IA.

@@ -1,10 +1,11 @@
 "use client";
 
-import { BellRing, CalendarCheck, Layers, LoaderCircle, Plus, Sparkles, X } from "lucide-react";
+import { BellRing, CalendarCheck, CloudSun, Layers, LoaderCircle, Plus, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { Collage } from "@/components/collage";
 import { CloseIcon } from "@/components/icons";
-import { Button, ScreenHeader, CARD_CLASS, Loading, ErrorBanner, Sheet, EmptyState, errorMessage } from "@/components/ui";
+import { Button, ScreenHeader, CARD_CLASS, Loading, ErrorBanner, Sheet, EmptyState, Toggle, errorMessage } from "@/components/ui";
+import { useForecast, useWeatherPref, type Forecast } from "@/lib/weather";
 import { dayLabel } from "@/lib/dates";
 import { useSchedule, useBookSchedule, useLooks, useOccasions, useUnschedule } from "@/lib/queries";
 import type { ScheduleDay } from "@/lib/types";
@@ -13,7 +14,7 @@ import { useLang, useT } from "@/lib/i18n";
 import { TasteLink } from "@/components/taste-link";
 import { useAssistantActive, usePickDay, useWeekReminders } from "@/lib/assistant";
 
-function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
+function Day({ day, forecast, onChoose }: { day: ScheduleDay; forecast?: Forecast; onChoose: () => void }) {
   const t = useT();
   const removeItem = useUnschedule();
   const occasions = useOccasions(true);
@@ -27,6 +28,12 @@ function Day({ day, onChoose }: { day: ScheduleDay; onChoose: () => void }) {
       <div className="w-[4.5rem] shrink-0 pl-2">
         <p className="title-serif text-xl leading-tight">{main}</p>
         <p className="text-xs text-ink/55">{secondary}</p>
+        {forecast && (
+          <p className="mt-1 flex items-center gap-1 text-xs text-ink/65">
+            <CloudSun size={13} aria-hidden />
+            {Math.round(forecast.minTemp)}–{Math.round(forecast.maxTemp)}°
+          </p>
+        )}
       </div>
       {day.look ? (
         <>
@@ -82,6 +89,9 @@ export default function Schedule() {
   const assistantOn = useAssistantActive();
   const pickDay = usePickDay();
   const reminders = useWeekReminders();
+  const [useWeather, setUseWeather] = useWeatherPref();
+  const forecast = useForecast(useWeather);
+  const forecastDays = forecast.data;
   const picked = looks.data?.find((l) => l.id === pickDay.data?.lookId);
 
   function openPicker(date: string | null) {
@@ -97,6 +107,15 @@ export default function Schedule() {
       <ScreenHeader title={t("Agenda")} />
       <div className="flex flex-col gap-3 px-5 py-2">
         <p className="px-1 text-xs text-ink/55">{t("Próximos 30 dias. Agendar não deixa as peças indisponíveis hoje.")}</p>
+        <div className="flex items-center justify-between gap-3 px-1">
+          <span className="flex items-center gap-2 text-sm">
+            <CloudSun size={18} aria-hidden />
+            {t("Mostrar a previsão do tempo")}
+          </span>
+          <Toggle enabledOn={useWeather} onChange={setUseWeather} label={t("Mostrar a previsão do tempo")} />
+        </div>
+        {useWeather && forecast.isError && <ErrorBanner message={errorMessage(forecast.error)} />}
+        {useWeather && forecast.isFetching && <p className="px-1 text-xs text-ink/55">{t("Buscando a previsão…")}</p>}
         {error && !picking && <ErrorBanner message={error} />}
         {assistantOn && (
           <div className="flex flex-col gap-2">
@@ -108,7 +127,7 @@ export default function Schedule() {
               </ul>
             )}
             {reminders.isError && <ErrorBanner message={errorMessage(reminders.error)} />}
-            <Button variant="secondary" disabled={reminders.isPending} onClick={() => reminders.mutate()}>
+            <Button variant="secondary" disabled={reminders.isPending} onClick={() => reminders.mutate(forecastDays)}>
               {reminders.isPending ? <LoaderCircle className="animate-spin" /> : <BellRing />}
               {reminders.isPending ? t("Pensando…") : t("Lembretes da semana (IA)")}
             </Button>
@@ -121,7 +140,7 @@ export default function Schedule() {
         ) : (
           <ul className="flex flex-col gap-3">
             {schedule.data.map((d) => (
-              <Day key={d.date} day={d} onChoose={() => openPicker(d.date)} />
+              <Day key={d.date} day={d} forecast={useWeather ? forecastDays?.[d.date] : undefined} onChoose={() => openPicker(d.date)} />
             ))}
           </ul>
         )}
@@ -143,7 +162,7 @@ export default function Schedule() {
             <ul className="flex flex-col gap-2">
               {assistantOn && (
                 <li className="flex flex-col gap-2">
-                  <Button disabled={pickDay.isPending} onClick={() => picking && pickDay.mutate(picking)}>
+                  <Button disabled={pickDay.isPending} onClick={() => picking && pickDay.mutate({ date: picking, forecast: forecastDays?.[picking] })}>
                     {pickDay.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
                     {pickDay.isPending ? t("Pensando…") : t("Deixar a IA escolher")}
                   </Button>

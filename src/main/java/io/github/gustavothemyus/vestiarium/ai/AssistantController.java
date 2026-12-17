@@ -46,6 +46,9 @@ public class AssistantController {
     public record RankRequest(@NotEmpty(message = "Informe os looks") List<@NotEmpty(message = "Informe as peças do look") List<@NotNull Long>> looks) {
     }
 
+    public record WeekRequest(List<AssistantService.DayForecast> days) {
+    }
+
     public record Ranking(List<AssistantService.Ranked> order) {
     }
 
@@ -97,15 +100,17 @@ public class AssistantController {
 
     @PostMapping("/day/{date}")
     public AssistantService.DayPick day(@AuthenticationPrincipal Long userId,
-                                        @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+                                        @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                        @RequestParam(required = false) Double maxTemp,
+                                        @RequestParam(required = false) Double minTemp) {
         throttle(userId);
-        return service.pickForDay(userId, date);
+        return service.pickForDay(userId, date, maxTemp, minTemp);
     }
 
     @PostMapping("/week")
-    public Reminders week(@AuthenticationPrincipal Long userId) {
+    public Reminders week(@AuthenticationPrincipal Long userId, @RequestBody(required = false) WeekRequest req) {
         throttle(userId);
-        return new Reminders(service.weekReminders(userId));
+        return new Reminders(service.weekReminders(userId, req == null ? null : req.days()));
     }
 
     /** What the AI learned about the person's taste. */

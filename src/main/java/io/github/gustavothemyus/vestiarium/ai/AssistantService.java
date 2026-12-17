@@ -39,6 +39,10 @@ public class AssistantService {
     public record DayPick(Long lookId, String reason) {
     }
 
+    /** The forecast of one day, sent by the app (it is read from the device's own location). */
+    public record DayForecast(LocalDate date, Double maxTemp, Double minTemp) {
+    }
+
     private final GeminiText gemini;
     private final CatalogService catalogs;
     private final OccasionService occasions;
@@ -116,7 +120,7 @@ public class AssistantService {
     }
 
     /** Chooses one of the saved looks for a day of the calendar, avoiding what was worn around it. */
-    public DayPick pickForDay(Long userId, LocalDate date) {
+    public DayPick pickForDay(Long userId, LocalDate date, Double maxTemp, Double minTemp) {
         List<LookResponse> options = looks.list(userId, false).stream()
                 .filter(l -> !l.incomplete() && !l.items().isEmpty()).limit(30).toList();
         if (options.isEmpty()) {
@@ -135,7 +139,8 @@ public class AssistantService {
                 .map(d -> d.date() + ": id " + d.look().id()).collect(Collectors.joining("; "));
         JsonNode a = gemini.ask("Choose one outfit for " + date + " (" + date.getDayOfWeek() + "). Prefer one fit for "
                 + "that kind of day, with all pieces available and not already scheduled close to it, and the one that best fits "
-                + "the person's taste when it is known." + taste.forPrompt(userId) + "\nScheduled around: "
+                + "the person's taste when it is known." + weatherRule(forecastLine(maxTemp, minTemp)) + taste.forPrompt(userId)
+                + "\nScheduled around: "
                 + (around.isEmpty() ? "nothing" : around) + "\nOutfits:\n" + list + "Give the reason in one short sentence in "
                 + language() + ", without mentioning ids.",
                 object(Map.of("lookId", Map.of("type", "STRING",
@@ -189,7 +194,7 @@ public class AssistantService {
     }
 
     /** What to prepare for the looks of the next seven days. */
-    public List<String> weekReminders(Long userId) {
+    public List<String> weekReminders(Long userId, List<DayForecast> forecasts) {
         List<ScheduleDay> week = schedule.nextDays(userId, Dates.today()).stream().limit(7).toList();
         StringBuilder plan = new StringBuilder();
         for (ScheduleDay d : week) {
@@ -204,10 +209,49 @@ public class AssistantService {
                 + "Write up to 4 short reminders, only about real problems visible in the list: a piece marked IN USE that "
                 + "must be washed or freed before its day, or the same top, bottom or dress repeated on days close to each "
                 + "other (shoes, bags and accessories may repeat). Never tell the person to check or wash anything else. "
-                + "If there is no such problem, answer an empty list. Name the day by weekday.\n" + plan + "Write in " + language() + ".",
+                + "If there is no such problem, answer an empty list. Name the day by weekday." + weekWeather(forecasts) + "\n" + plan
+                + "Write in " + language() + ".",
                 object(Map.of("reminders", Map.of("type", "ARRAY", "items", text())), "reminders"));
         List<String> reminders = lines(a.path("reminders"), 4, 200);
         return reminders.isEmpty() ? List.of(Lang.t("Tudo certo para os looks agendados nesta semana.")) : reminders;
+    }
+
+    private static final double HOT = 28.0;
+    private static final double COLD = 15.0;
+
+    /** "high of 30 °C, low of 18 °C" from what the app sent, or empty when it is missing or absurd. */
+    private static String forecastLine(Double max, Double min) {
+        boolean okMax = max != null && max > -60 && max < 60;
+        boolean okMin = min != null && min > -60 && min < 60;
+        if (!okMax && !okMin) {
+            return "";
+        }
+        return (okMax ? "high of " + Math.round(max) + " °C" : "") + (okMax && okMin ? ", " : "")
+                + (okMin ? "low of " + Math.round(min) + " °C" : "");
+    }
+
+    private static String weatherRule(String forecast) {
+        if (forecast.isEmpty()) {
+            return "";
+        }
+        return "\nForecast for that day: " + forecast + ". The warmth of each piece goes from 1 (airy) to 5 (heavy coat): "
+                + "with a high of " + (int) HOT + " °C or more avoid pieces of warmth 4 or 5, and with a low of "
+                + (int) COLD + " °C or less prefer an outfit with a warm layer. Weigh this with the rest.";
+    }
+
+    private static String weekWeather(List<DayForecast> forecasts) {
+        if (forecasts == null || forecasts.isEmpty()) {
+            return "";
+        }
+        String lines = forecasts.stream().filter(f -> f != null && f.date() != null).limit(14)
+                .map(f -> f.date() + ": " + forecastLine(f.maxTemp(), f.minTemp())).filter(s -> !s.endsWith(": "))
+                .collect(Collectors.joining("\n"));
+        if (lines.isEmpty()) {
+            return "";
+        }
+        return " A reminder is also allowed when a scheduled outfit clearly does not fit that day's forecast: pieces of warmth "
+                + "4 or 5 on a day with a high of " + (int) HOT + " °C or more, or only airy pieces (warmth 1 or 2) "
+                + "with a low of " + (int) COLD + " °C or less.\nForecast:\n" + lines;
     }
 
     private String items(Long userId, LookResponse look) {
@@ -221,6 +265,9 @@ public class AssistantService {
         add(parts, userId, CatalogType.COLOR, p.primaryColorId());
         add(parts, userId, CatalogType.PATTERN, p.patternId());
         add(parts, userId, CatalogType.FABRIC, p.fabricId());
+        if (p.thermalBand() != null) {
+            parts.add("warmth " + p.thermalBand());
+        }
         if (p.name() != null) {
             parts.add("\"" + p.name() + "\"");
         }
