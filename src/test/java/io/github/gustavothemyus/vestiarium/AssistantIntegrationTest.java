@@ -3,7 +3,10 @@ package io.github.gustavothemyus.vestiarium;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -12,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import io.github.gustavothemyus.vestiarium.ai.GeminiText;
 import java.util.UUID;
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -80,5 +84,107 @@ class AssistantIntegrationTest {
         mvc.perform(post("/ai/assistant/week").header("Authorization", "Bearer " + t))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.reminders[0]").value("Nenhum look agendado nos próximos 7 dias."));
         mvc.perform(post("/ai/assistant/week")).andExpect(status().isUnauthorized());
+    }
+
+    private long newPiece(String t, String slot) throws Exception {
+        String cats = mvc.perform(get("/catalogs/categories").header("Authorization", "Bearer " + t)).andReturn().getResponse().getContentAsString();
+        java.util.List<Number> ids = JsonPath.read(cats, "$[?(@.defaultSlot=='" + slot + "')].id");
+        long category = ids.getFirst().longValue();
+        String body = mvc.perform(post("/pieces").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"categoryId\":" + category + ",\"slot\":\"" + slot + "\",\"name\":\"Peca " + slot + "\"}")
+                        .header("Authorization", "Bearer " + t)).andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    private void chat(String t, String message) throws Exception {
+        mvc.perform(post("/ai/assistant/taste/chat").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"messages\":[{\"role\":\"user\",\"text\":\"" + message + "\"}]}")
+                        .header("Authorization", "Bearer " + t))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void trainingChatSavesNotesAndForgetsWhatThePersonTookBack() throws Exception {
+        String t = newToken();
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree(
+                "{\"reply\":\"E cores?\",\"learn\":[\"Gosta de roupas largas\",\"gosta de roupas largas!\",\"Evita amarelo\"]}"));
+        mvc.perform(post("/ai/assistant/taste/chat").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"messages\":[{\"role\":\"user\",\"text\":\"Gosto de roupa larga e odeio amarelo\"}]}")
+                        .header("Authorization", "Bearer " + t))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reply").value("E cores?"))
+                .andExpect(jsonPath("$.notes.length()").value(2))
+                .andExpect(jsonPath("$.notes[0].text").value("Gosta de roupas largas"));
+
+        String notes = mvc.perform(get("/ai/assistant/taste").header("Authorization", "Bearer " + t)).andReturn().getResponse().getContentAsString();
+        long first = ((Number) JsonPath.read(notes, "$.notes[0].id")).longValue();
+        long second = ((Number) JsonPath.read(notes, "$.notes[1].id")).longValue();
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree(
+                "{\"reply\":\"Anotado.\",\"forget\":[\"" + first + "\",\"999999\"]}"));
+        chat(t, "Na verdade nao gosto de roupa larga");
+        mvc.perform(get("/ai/assistant/taste").header("Authorization", "Bearer " + t))
+                .andExpect(jsonPath("$.notes.length()").value(1)).andExpect(jsonPath("$.notes[0].id").value(second));
+
+        mvc.perform(delete("/ai/assistant/taste/" + second).header("Authorization", "Bearer " + t)).andExpect(status().isNoContent());
+        mvc.perform(delete("/ai/assistant/taste/" + second).header("Authorization", "Bearer " + t)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void chatNeedsAPersonMessageAndNotesAreNotSharedBetweenPeople() throws Exception {
+        String t = newToken();
+        String other = newToken();
+        mvc.perform(post("/ai/assistant/taste/chat").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"messages\":[{\"role\":\"ai\",\"text\":\"Oi\"}]}").header("Authorization", "Bearer " + t))
+                .andExpect(status().isBadRequest());
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree("{\"reply\":\"Ok\",\"learn\":[\"Gosta de azul\"]}"));
+        chat(t, "Gosto de azul");
+        String notes = mvc.perform(get("/ai/assistant/taste").header("Authorization", "Bearer " + t)).andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(notes, "$.notes[0].id")).longValue();
+        mvc.perform(get("/ai/assistant/taste").header("Authorization", "Bearer " + other)).andExpect(jsonPath("$.notes.length()").value(0));
+        mvc.perform(delete("/ai/assistant/taste/" + id).header("Authorization", "Bearer " + other)).andExpect(status().isNotFound());
+        mvc.perform(delete("/ai/assistant/taste").header("Authorization", "Bearer " + t)).andExpect(status().isNoContent());
+        mvc.perform(get("/ai/assistant/taste").header("Authorization", "Bearer " + t)).andExpect(jsonPath("$.notes.length()").value(0));
+    }
+
+    @Test
+    void rankingNeedsTasteThenReordersOnlyWhatWasProposed() throws Exception {
+        String t = newToken();
+        long top = newPiece(t, "TOPO");
+        long bottom = newPiece(t, "BASE");
+        String body = "{\"looks\":[[" + top + "],[" + bottom + "]]}";
+        mvc.perform(post("/ai/assistant/rank").contentType(MediaType.APPLICATION_JSON).content(body).header("Authorization", "Bearer " + t))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("NO_TASTE"));
+
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree("{\"reply\":\"Ok\",\"learn\":[\"Prefere visual neutro\"]}"));
+        chat(t, "Prefiro neutro");
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree(
+                "{\"ranking\":[{\"index\":\"1\",\"reason\":\"Mais neutro\"},{\"index\":\"1\",\"reason\":\"repetido\"},{\"index\":\"7\",\"reason\":\"nao existe\"}]}"));
+        mvc.perform(post("/ai/assistant/rank").contentType(MediaType.APPLICATION_JSON).content(body).header("Authorization", "Bearer " + t))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.order.length()").value(2))
+                .andExpect(jsonPath("$.order[0].index").value(1))
+                .andExpect(jsonPath("$.order[0].reason").value("Mais neutro"))
+                .andExpect(jsonPath("$.order[1].index").value(0))
+                .andExpect(jsonPath("$.order[1].reason").value(""));
+        mvc.perform(post("/ai/assistant/rank").contentType(MediaType.APPLICATION_JSON).content("{\"looks\":[[999999]]}")
+                        .header("Authorization", "Bearer " + t)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void whatThePersonTaughtGoesIntoTheTipPrompt() throws Exception {
+        String t = newToken();
+        long top = newPiece(t, "TOPO");
+        long bottom = newPiece(t, "BASE");
+        long shoes = newPiece(t, "CALCADO");
+        String look = mvc.perform(post("/looks").contentType(MediaType.APPLICATION_JSON).content("{\"pieceIds\":[" + top + "," + bottom + "," + shoes + "]}")
+                .header("Authorization", "Bearer " + t)).andReturn().getResponse().getContentAsString();
+        long lookId = ((Number) JsonPath.read(look, "$.id")).longValue();
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree("{\"reply\":\"Ok\",\"learn\":[\"Nunca usa salto alto\"]}"));
+        chat(t, "Nunca uso salto alto");
+        when(gemini.ask(anyString(), any())).thenReturn(json.readTree("{\"tip\":\"Dica\"}"));
+        mvc.perform(post("/ai/assistant/look-tip/" + lookId).header("Authorization", "Bearer " + t)).andExpect(status().isOk());
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(gemini, org.mockito.Mockito.atLeastOnce()).ask(prompt.capture(), any());
+        org.junit.jupiter.api.Assertions.assertTrue(prompt.getAllValues().stream().anyMatch(p -> p.contains("Nunca usa salto alto") && p.contains("personal stylist")));
     }
 }

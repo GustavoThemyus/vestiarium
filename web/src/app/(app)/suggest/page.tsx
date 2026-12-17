@@ -1,6 +1,7 @@
 "use client";
 
-import { Bookmark, ChevronDown, Lightbulb, LoaderCircle, Pin, Shuffle, ThumbsDown, X } from "lucide-react";
+import { Bookmark, ChevronDown, Lightbulb, LoaderCircle, Pin, Shuffle, Sparkles, ThumbsDown, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Collage, Thumbnail } from "@/components/collage";
@@ -9,16 +10,20 @@ import { todayForecast } from "@/lib/weather";
 import { useCatalog, useOccasions, usePieces, useRefuseLook, useSaveLook, useSuggest } from "@/lib/queries";
 import type { ProposedLook, Piece, Suggestion } from "@/lib/types";
 import { useT } from "@/lib/i18n";
+import { useAssistantActive, useRankLooks } from "@/lib/assistant";
+import { ApiError } from "@/lib/api";
 
 function LookTile({
   look,
   index,
   occasionIds,
+  aiReason,
   onDiscard,
 }: {
   look: ProposedLook;
   index: number;
   occasionIds: number[];
+  aiReason?: string;
   onDiscard: () => void;
 }) {
   const t = useT();
@@ -46,6 +51,13 @@ function LookTile({
           <h2 className="text-base font-medium">{t("Opção")}{" "}{index + 1}</h2>
           <span className="text-sm text-ink/60">{look.score === 1 ? t("1 ponto") : t("{0} pontos", look.score)}</span>
         </div>
+
+        {aiReason && (
+          <p className="flex items-start gap-2 rounded-2xl bg-cream px-3 py-2 text-xs leading-relaxed">
+            <Sparkles size={14} aria-hidden className="mt-0.5 shrink-0" />
+            {aiReason}
+          </p>
+        )}
 
         <p className="text-xs leading-relaxed text-ink/65">
           {look.formality != null && <>{t("Formalidade")}{" "}{look.formality}. </>}
@@ -135,6 +147,10 @@ export default function SuggestPage() {
   const categories = useCatalog("categories");
   const suggest = useSuggest();
   const refuse = useRefuseLook();
+  const assistantOn = useAssistantActive();
+  const rank = useRankLooks();
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [rankError, setRankError] = useState<{ message: string; noTaste: boolean } | null>(null);
 
   const [chosenOnes, setChosen] = useState<number[]>([]);
   const [layer, setLayer] = useState(false);
@@ -147,10 +163,26 @@ export default function SuggestPage() {
   const [result, setResult] = useState<Suggestion | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const lookKey = (l: ProposedLook) => l.items.map((p) => p.id).join("-");
   const toggle = (list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+  async function orderByTaste() {
+    if (!result) return;
+    setRankError(null);
+    try {
+      const r = await rank.mutateAsync(result.looks.map((l) => l.items.map((p) => p.id)));
+      const news = r.order.map((o) => result.looks[o.index]);
+      setReasons(Object.fromEntries(r.order.map((o) => [lookKey(result.looks[o.index]), o.reason])));
+      setResult({ ...result, looks: news });
+    } catch (e) {
+      setRankError({ message: errorMessage(e), noTaste: e instanceof ApiError && e.code === "NO_TASTE" });
+    }
+  }
 
   async function generate() {
     setError(null);
+    setReasons({});
+    setRankError(null);
     setWeatherNotice(null);
     let forecast: { maxTemp: number; minTemp: number } | null = null;
     if (weather) {
@@ -297,13 +329,29 @@ export default function SuggestPage() {
             ) : (
               result.looks.map((l, i) => (
                 <LookTile
-                  key={l.items.map((p) => p.id).join("-")}
+                  key={lookKey(l)}
                   look={l}
                   index={i}
                   occasionIds={chosenOnes}
+                  aiReason={reasons[lookKey(l)]}
                   onDiscard={() => discard(i)}
                 />
               ))
+            )}
+            {assistantOn && result.looks.length > 1 && (
+              <div className="flex flex-col gap-2">
+                <Button variant="secondary" disabled={rank.isPending} onClick={orderByTaste}>
+                  {rank.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
+                  {t("Ordenar pelo meu gosto (IA)")}
+                </Button>
+                {rankError && <ErrorBanner message={rankError.message} />}
+                {rankError?.noTaste && (
+                  <Link href="/taste" className="flex h-11 items-center justify-center gap-2 rounded-full border border-edge bg-card text-sm">
+                    <Sparkles size={18} />
+                    {t("Treinar a IA")}
+                  </Link>
+                )}
+              </div>
             )}
             {result.looks.length > 0 && (
               <p className="px-1 text-xs leading-relaxed text-ink/55">

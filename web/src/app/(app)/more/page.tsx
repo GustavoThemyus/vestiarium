@@ -10,11 +10,13 @@ import { Avatar } from "@/components/avatar";
 import { Button, ScreenHeader, CARD_CLASS } from "@/components/ui";
 import { LogoutIcon, ArrowIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n";
+import { useAssistantActive } from "@/lib/assistant";
 
 const USO = [
   { href: "/looks", label: "Meus looks", help: "Looks salvos e favoritos" },
   { href: "/stats", label: "Uso das peças", help: "Mais usadas, último uso e nunca usadas" },
   { href: "/preferences", label: "Seu gosto de cores", help: "O que combina, o que não, e o que o app aprendeu" },
+  { href: "/taste", label: "Treinar a IA", help: "Converse para a IA conhecer o seu gosto de roupa", ai: true },
 ];
 
 const CONFIGURACAO = [
@@ -37,6 +39,7 @@ export default function MorePage() {
   const qc = useQueryClient();
 
   const account = useAccount();
+  const aiActive = useAssistantActive();
 
   function leave() {
     if (account.data) signOut(account.data.id);
@@ -58,7 +61,7 @@ export default function MorePage() {
           <ArrowIcon width={20} height={20} className="shrink-0 text-ink/35" />
         </Link>
         <ListPage title={t("Configuração")} items={CONFIGURACAO} />
-        <ListPage title={t("Looks e uso")} items={USO} />
+        <ListPage title={t("Looks e uso")} items={USO.filter((i) => !i.ai || aiActive)} />
         <ListPage title={t("Suas listas, você cria e edita")} items={ITEMS} />
         <Button variant="secondary" onClick={leave}>
           <LogoutIcon width={20} height={20} />
@@ -69,7 +72,7 @@ export default function MorePage() {
   );
 }
 
-function ListPage({ title, items }: { title: string; items: { href: string; label: string; help: string }[] }) {
+function ListPage({ title, items }: { title: string; items: { href: string; label: string; help: string; ai?: boolean }[] }) {
   const t = useT();
   return (
         <section>

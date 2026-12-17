@@ -40,16 +40,30 @@ public class AssistantController {
     public record Reminders(List<String> reminders) {
     }
 
+    public record ChatRequest(@NotEmpty(message = "Escreva uma mensagem") List<TasteService.Message> messages) {
+    }
+
+    public record RankRequest(@NotEmpty(message = "Informe os looks") List<@NotEmpty(message = "Informe as peças do look") List<@NotNull Long>> looks) {
+    }
+
+    public record Ranking(List<AssistantService.Ranked> order) {
+    }
+
+    public record TasteNotes(List<TasteRepository.Note> notes) {
+    }
+
     private static final int MAX_PER_HOUR = 60;
     private static final Set<String> TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final GeminiText gemini;
     private final AssistantService service;
+    private final TasteService taste;
     private final Map<Long, Deque<Instant>> usages = new HashMap<>();
 
-    public AssistantController(GeminiText gemini, AssistantService service) {
+    public AssistantController(GeminiText gemini, AssistantService service, TasteService taste) {
         this.gemini = gemini;
         this.service = service;
+        this.taste = taste;
     }
 
     /** The front end only shows the AI buttons when this returns active = true. */
@@ -92,6 +106,38 @@ public class AssistantController {
     public Reminders week(@AuthenticationPrincipal Long userId) {
         throttle(userId);
         return new Reminders(service.weekReminders(userId));
+    }
+
+    /** What the AI learned about the person's taste. */
+    @GetMapping("/taste")
+    public TasteNotes tasteNotes(@AuthenticationPrincipal Long userId) {
+        return new TasteNotes(taste.list(userId));
+    }
+
+    /** One turn of the training chat. */
+    @PostMapping("/taste/chat")
+    public TasteService.Reply tasteChat(@AuthenticationPrincipal Long userId, @Valid @RequestBody ChatRequest req) {
+        throttle(userId);
+        return taste.chat(userId, req.messages());
+    }
+
+    @DeleteMapping("/taste/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void forget(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
+        taste.remove(userId, id);
+    }
+
+    @DeleteMapping("/taste")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void forgetAll(@AuthenticationPrincipal Long userId) {
+        taste.clear(userId);
+    }
+
+    /** Orders the looks the rules proposed by the person's taste. */
+    @PostMapping("/rank")
+    public Ranking rank(@AuthenticationPrincipal Long userId, @Valid @RequestBody RankRequest req) {
+        throttle(userId);
+        return new Ranking(service.rank(userId, req.looks()));
     }
 
     /** Protects the free quota, shared by everyone: at most 60 questions per hour per person. */

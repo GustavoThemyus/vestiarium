@@ -18,6 +18,10 @@ A API roda em plano gratuito e dorme quando fica parada: o primeiro acesso do di
 |:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/agenda.jpg" width="200" alt="Agenda com os looks da semana"> | <img src="docs/screenshots/escolha-ia.jpg" width="200" alt="IA escolhendo um look e explicando o motivo"> | <img src="docs/screenshots/dica.jpg" width="200" alt="Dica de uso de um look"> | <img src="docs/screenshots/escuro.jpg" width="200" alt="Grade de peças no tema escuro"> |
 
+| Treinar a IA por chat |
+|:---:|
+| <img src="docs/screenshots/treino-ia.jpg" width="200" alt="Conversa com a IA e as notas de gosto que ela aprendeu"> |
+
 As imagens usam um guarda-roupa de demonstração, com peças desenhadas.
 
 ## O que o app faz
@@ -40,12 +44,14 @@ As imagens usam um guarda-roupa de demonstração, com peças desenhadas.
 **IA (opcional)**
 - Preenche os detalhes da peça pela foto, sugere nome e dica de look, escolhe o look de um dia e resume os
   lembretes da semana (Google Gemini).
+- Treino por chat: a IA pergunta sobre o seu estilo, anota o que você disse (você vê e apaga cada nota) e usa isso
+  na dica do look, na escolha do dia e na ordem das sugestões. Cores e regras continuam calculadas pelo app.
 - Refaz a foto da peça como foto de catálogo (FLUX.2 klein, na Cloudflare).
 - Sem as chaves, os botões não aparecem e o resto funciona igual.
 
 **Geral**
 - PWA instalável no celular, em português e inglês, com tema claro e escuro.
-- Conta com e-mail e senha (e com Google, quando configurado) e exclusão da conta pelo próprio app.
+- Conta com e-mail e senha (e com Google, quando configurado).
 
 ## Tecnologias
 

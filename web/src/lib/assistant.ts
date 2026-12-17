@@ -1,5 +1,5 @@
 /** Text AI (Gemini, free tier): registration from the photo, look names and tips, and help with the schedule. */
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 import type { Slot } from "./types";
 
@@ -58,4 +58,40 @@ export function usePickDay() {
 
 export function useWeekReminders() {
   return useMutation({ mutationFn: () => api<{ reminders: string[] }>("/ai/assistant/week", { method: "POST" }) });
+}
+
+export type TasteNote = { id: number; text: string };
+export type ChatMessage = { role: "user" | "ai"; text: string };
+
+const TASTE_KEY = ["ai-taste"];
+
+/** What the AI learned about the person's taste in the training chat. */
+export function useTaste() {
+  return useQuery({ queryKey: TASTE_KEY, queryFn: () => api<{ notes: TasteNote[] }>("/ai/assistant/taste") });
+}
+
+/** One turn of the training chat: the answer comes with the updated notes. */
+export function useTasteChat() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (messages: ChatMessage[]) =>
+      api<{ reply: string; notes: TasteNote[] }>("/ai/assistant/taste/chat", { method: "POST", body: { messages } }),
+    onSuccess: (r) => qc.setQueryData(TASTE_KEY, { notes: r.notes }),
+  });
+}
+
+export function useForgetTaste() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number | null) => api<void>(id === null ? "/ai/assistant/taste" : `/ai/assistant/taste/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: TASTE_KEY }),
+  });
+}
+
+/** Orders the looks the rules proposed by the person's taste; `index` points into the list that was sent. */
+export function useRankLooks() {
+  return useMutation({
+    mutationFn: (looks: number[][]) =>
+      api<{ order: { index: number; reason: string }[] }>("/ai/assistant/rank", { method: "POST", body: { looks } }),
+  });
 }

@@ -45,15 +45,17 @@ public class AssistantService {
     private final PieceService pieces;
     private final LookService looks;
     private final ScheduleService schedule;
+    private final TasteService taste;
 
     public AssistantService(GeminiText gemini, CatalogService catalogs, OccasionService occasions, PieceService pieces,
-                            LookService looks, ScheduleService schedule) {
+                            LookService looks, ScheduleService schedule, TasteService taste) {
         this.gemini = gemini;
         this.catalogs = catalogs;
         this.occasions = occasions;
         this.pieces = pieces;
         this.looks = looks;
         this.schedule = schedule;
+        this.taste = taste;
     }
 
     /** Fills in the registration form from the photo, choosing only among the person's own catalog values. */
@@ -97,7 +99,7 @@ public class AssistantService {
         String items = pieceIds.stream().distinct().limit(10)
                 .map(id -> describe(userId, pieces.detail(userId, id))).collect(Collectors.joining("\n"));
         JsonNode a = gemini.ask("Suggest 3 short and different names (up to 4 words each) for an outfit made of:\n"
-                + items + "\nWrite in " + language() + ".",
+                + items + taste.forPrompt(userId) + "\nWrite in " + language() + ".",
                 object(Map.of("names", Map.of("type", "ARRAY", "items", text())), "names"));
         return lines(a.path("names"), 3, 120);
     }
@@ -107,7 +109,8 @@ public class AssistantService {
         LookResponse look = looks.detail(userId, lookId);
         JsonNode a = gemini.ask("You are a personal stylist. In up to 2 short sentences, give one practical tip about "
                 + "this outfit (how to wear it, or what would complete it). Do not praise, do not invent pieces the "
-                + "person has. Outfit:\n" + items(userId, look) + "\nWrite in " + language() + ".",
+                + "person has. If the person's taste is known, let it shape the tip. Outfit:\n" + items(userId, look)
+                + taste.forPrompt(userId) + "\nWrite in " + language() + ".",
                 object(Map.of("tip", text()), "tip"));
         return a.path("tip").asString("");
     }
@@ -131,7 +134,8 @@ public class AssistantService {
                 .filter(d -> d.look() != null && Math.abs(d.date().toEpochDay() - date.toEpochDay()) <= 3)
                 .map(d -> d.date() + ": id " + d.look().id()).collect(Collectors.joining("; "));
         JsonNode a = gemini.ask("Choose one outfit for " + date + " (" + date.getDayOfWeek() + "). Prefer one fit for "
-                + "that kind of day, with all pieces available and not already scheduled close to it.\nScheduled around: "
+                + "that kind of day, with all pieces available and not already scheduled close to it, and the one that best fits "
+                + "the person's taste when it is known." + taste.forPrompt(userId) + "\nScheduled around: "
                 + (around.isEmpty() ? "nothing" : around) + "\nOutfits:\n" + list + "Give the reason in one short sentence in "
                 + language() + ", without mentioning ids.",
                 object(Map.of("lookId", Map.of("type", "STRING",
@@ -140,6 +144,48 @@ public class AssistantService {
         long chosen = a.path("lookId").asLong(0);
         LookResponse look = options.stream().filter(l -> l.id() == chosen).findFirst().orElse(options.getFirst());
         return new DayPick(look.id(), look.id() == chosen ? a.path("reason").asString("") : "");
+    }
+
+    public record Ranked(int index, String reason) {
+    }
+
+    /**
+     * Puts the looks the rules proposed in the order that fits the person's taste. It only reorders what it
+     * received: every piece is read with the person's id and an index that does not exist is dropped.
+     */
+    public List<Ranked> rank(Long userId, List<List<Long>> proposed) {
+        if (taste.list(userId).isEmpty()) {
+            throw new BusinessException(HttpStatus.CONFLICT, "NO_TASTE", "Ensine o seu gosto à IA no chat antes de ordenar", null);
+        }
+        List<List<Long>> options = proposed.stream().limit(8).toList();
+        StringBuilder list = new StringBuilder();
+        for (int i = 0; i < options.size(); i++) {
+            list.append("index ").append(i).append(":\n");
+            options.get(i).stream().distinct().limit(10)
+                    .forEach(id -> list.append("- ").append(describe(userId, pieces.detail(userId, id))).append("\n"));
+        }
+        List<String> indices = java.util.stream.IntStream.range(0, options.size()).mapToObj(String::valueOf).toList();
+        JsonNode a = gemini.ask("Order these outfits from the best to the worst fit for this person's taste, using every "
+                + "index once. Give for each a reason of one short sentence about how it fits or not their taste, in "
+                + language() + ", without mentioning indexes." + taste.forPrompt(userId) + "\nOutfits:\n" + list,
+                object(Map.of("ranking", Map.of("type", "ARRAY", "items", object(Map.of(
+                        "index", Map.of("type", "STRING", "enum", indices), "reason", text()), "index", "reason"))),
+                        "ranking"));
+        List<Ranked> out = new ArrayList<>();
+        java.util.Set<Integer> seen = new java.util.HashSet<>();
+        for (JsonNode n : a.path("ranking")) {
+            int i = n.path("index").asInt(-1);
+            if (i >= 0 && i < options.size() && seen.add(i)) {
+                String reason = n.path("reason").asString("").trim();
+                out.add(new Ranked(i, reason.substring(0, Math.min(200, reason.length()))));
+            }
+        }
+        for (int i = 0; i < options.size(); i++) {
+            if (seen.add(i)) {
+                out.add(new Ranked(i, ""));
+            }
+        }
+        return out;
     }
 
     /** What to prepare for the looks of the next seven days. */
