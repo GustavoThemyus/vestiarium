@@ -268,6 +268,31 @@ class CatalogPieceIntegrationTest {
     }
 
     @Test
+    void pieceAcceptsAnOptionalSecondaryFabric() throws Exception {
+        String token = register();
+        long blouse = idOf(token, "categories", "Blusa");
+        long cotton = idOf(token, "fabrics", "Algodão");
+        long linen = idOf(token, "fabrics", "Linho");
+        String both = "{\"categoryId\":" + blouse + ",\"fabricId\":" + cotton + ",\"secondaryFabricId\":" + linen + "}";
+
+        long id = createPiece(token, both);
+        query(token, "/pieces/" + id)
+                .andExpect(jsonPath("$.fabricId").value(cotton))
+                .andExpect(jsonPath("$.secondaryFabricId").value(linen));
+        query(token, "/pieces?fabric=" + linen).andExpect(jsonPath("$.total").value(1));
+        mvc.perform(delete("/catalogs/fabrics/" + linen).header("Authorization", "Bearer " + token))
+                .andExpect(status().isConflict());
+
+        upload("POST", token, "/pieces", "{\"categoryId\":" + blouse + ",\"secondaryFabricId\":" + linen + "}")
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.field").value("secondaryFabricId"));
+        upload("PUT", token, "/pieces/" + id,
+                "{\"categoryId\":" + blouse + ",\"fabricId\":" + linen + ",\"secondaryFabricId\":" + linen + "}")
+                .andExpect(status().isBadRequest());
+        upload("PUT", token, "/pieces/" + id, "{\"categoryId\":" + blouse + ",\"fabricId\":" + cotton + "}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.secondaryFabricId").doesNotExist());
+    }
+
+    @Test
     void newSleeveGetsNextOrderAutomatically() throws Exception {
         String token = register();
         upload("POST", token, "/catalogs/sleeve-lengths", "{\"name\":\"Ombro a ombro\"}")

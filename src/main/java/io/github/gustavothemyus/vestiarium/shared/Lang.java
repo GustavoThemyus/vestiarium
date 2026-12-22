@@ -163,6 +163,8 @@ public final class Lang {
             Map.entry("Nenhum look agendado nos próximos 7 dias.", "No look scheduled for the next 7 days."),
             Map.entry("Conte mais sobre o que você gosta de vestir.", "Tell me more about what you like to wear."),
             Map.entry("Nota não encontrada", "Note not found"),
+            Map.entry("O tecido secundário exige um principal diferente dele",
+                    "The secondary fabric needs a different main fabric"),
             Map.entry("Escreva uma mensagem", "Write a message"),
             Map.entry("Ensine o seu gosto à IA no chat antes de ordenar", "Teach the AI your taste in the chat before sorting"),
             Map.entry("Informe os looks", "Send the looks"),

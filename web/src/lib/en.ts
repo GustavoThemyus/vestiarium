@@ -158,6 +158,8 @@ export const EN: Record<string, string> = {
   "Faixa térmica": "Thermal band",
   "Estampa": "Pattern",
   "Tecido": "Fabric",
+  "Tecido secundário (opcional)": "Secondary fabric (optional)",
+  "Se a peça mistura tecidos, o de cima é o que tem em maior quantidade.": "If the piece mixes fabrics, the one above is the one it has most of.",
   "Manga": "Sleeve",
   "Comprimento": "Length",
   "Marca": "Brand",

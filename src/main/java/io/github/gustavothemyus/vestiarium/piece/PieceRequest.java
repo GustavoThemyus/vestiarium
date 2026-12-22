@@ -22,6 +22,7 @@ public record PieceRequest(
         Long secondaryColorId,
         Long patternId,
         Long fabricId,
+        Long secondaryFabricId,
         Long sleeveLengthId,
         @Size(max = 30, message = "Comprimento com no máximo 30 caracteres") String pieceLength,
         @Size(max = 80, message = "Marca com no máximo 80 caracteres") String brand,

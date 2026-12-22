@@ -135,7 +135,10 @@ export default function PieceDetail() {
           <Row label={t("Formalidade")} value={p.formality} />
           <Row label={t("Faixa térmica")} value={p.thermalBand} />
           <Row label={t("Estampa")} value={name(patterns.data, p.patternId)} />
-          <Row label={t("Tecido")} value={name(fabrics.data, p.fabricId)} />
+          <Row
+            label={t("Tecido")}
+            value={[name(fabrics.data, p.fabricId), name(fabrics.data, p.secondaryFabricId)].filter(Boolean).join(", ") || undefined}
+          />
           <Row label={t("Manga")} value={name(sleeves.data, p.sleeveLengthId)} />
           <Row label={t("Comprimento")} value={p.pieceLength} />
           <Row label={t("Marca")} value={p.brand} />

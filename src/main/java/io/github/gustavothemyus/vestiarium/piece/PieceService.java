@@ -166,6 +166,13 @@ public class PieceService {
         catalog.validateReference(CatalogType.COLOR, userId, r.secondaryColorId(), p.getSecondaryColorId(), "secondaryColorId");
         catalog.validateReference(CatalogType.PATTERN, userId, r.patternId(), p.getPatternId(), "patternId");
         catalog.validateReference(CatalogType.FABRIC, userId, r.fabricId(), p.getFabricId(), "fabricId");
+        catalog.validateReference(CatalogType.FABRIC, userId, r.secondaryFabricId(), p.getSecondaryFabricId(),
+                "secondaryFabricId");
+        if (r.secondaryFabricId() != null
+                && (r.fabricId() == null || r.secondaryFabricId().equals(r.fabricId()))) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "SECONDARY_FABRIC_INVALID",
+                    "O tecido secundário exige um principal diferente dele", "secondaryFabricId");
+        }
         catalog.validateReference(CatalogType.SLEEVE_LENGTH, userId, r.sleeveLengthId(),
                 p.getSleeveLengthId(), "sleeveLengthId");
 

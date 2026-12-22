@@ -23,6 +23,7 @@ const schema = z.object({
   secondaryColorId: z.number().optional(),
   patternId: z.number().optional(),
   fabricId: z.number().optional(),
+  secondaryFabricId: z.number().optional(),
   sleeveLengthId: z.number().optional(),
   formality: z.number().min(1).max(5).optional(),
   thermalBand: z.number().min(1).max(5).optional(),
@@ -49,6 +50,7 @@ function valuesOf(p: Piece): Partial<Values> {
     secondaryColorId: p.secondaryColorId ?? undefined,
     patternId: p.patternId ?? undefined,
     fabricId: p.fabricId ?? undefined,
+    secondaryFabricId: p.secondaryFabricId ?? undefined,
     sleeveLengthId: p.sleeveLengthId ?? undefined,
     formality: p.formality ?? undefined,
     thermalBand: p.thermalBand ?? undefined,
@@ -287,6 +289,7 @@ export function PieceForm({ piece }: { piece?: Piece }) {
       secondaryColorId: d.secondaryColorId ?? null,
       patternId: d.patternId ?? null,
       fabricId: d.fabricId ?? null,
+      secondaryFabricId: d.fabricId && d.secondaryFabricId !== d.fabricId ? (d.secondaryFabricId ?? null) : null,
       sleeveLengthId: d.sleeveLengthId ?? null,
       formality: d.formality ?? null,
       thermalBand: d.thermalBand ?? null,
@@ -504,8 +507,27 @@ export function PieceForm({ piece }: { piece?: Piece }) {
           </div>
           <div className="flex flex-col gap-2">
             <h3 className="text-sm text-ink/70">{t("Tecido")}</h3>
-            <ChoiceGroup options={fabrics.data ?? []} value={v.fabricId} onChange={(id) => set("fabricId", id)} />
+            <ChoiceGroup
+              options={fabrics.data ?? []}
+              value={v.fabricId}
+              onChange={(id) => {
+                set("fabricId", id);
+                // the secondary one only exists alongside a different main fabric
+                if (id === undefined || id === v.secondaryFabricId) set("secondaryFabricId", undefined);
+              }}
+            />
           </div>
+          {v.fabricId !== undefined && (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-sm text-ink/70">{t("Tecido secundário (opcional)")}</h3>
+              <p className="text-xs text-ink/55">{t("Se a peça mistura tecidos, o de cima é o que tem em maior quantidade.")}</p>
+              <ChoiceGroup
+                options={(fabrics.data ?? []).filter((f) => f.id !== v.fabricId)}
+                value={v.secondaryFabricId}
+                onChange={(id) => set("secondaryFabricId", id)}
+              />
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <h3 className="text-sm text-ink/70">{t("Comprimento da manga")}</h3>
             <ChoiceGroup options={sleeves.data ?? []} value={v.sleeveLengthId} onChange={(id) => set("sleeveLengthId", id)} />

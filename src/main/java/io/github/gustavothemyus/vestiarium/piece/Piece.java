@@ -48,6 +48,10 @@ public class Piece {
     @Column(name = "tecido_id")
     private Long fabricId;
 
+    /** Second fabric by concentration; only set together with {@code fabricId}. */
+    @Column(name = "tecido_secundario_id")
+    private Long secondaryFabricId;
+
     @Column(name = "comprimento_manga_id")
     private Long sleeveLengthId;
 
@@ -105,6 +109,7 @@ public class Piece {
         this.secondaryColorId = r.secondaryColorId();
         this.patternId = r.patternId();
         this.fabricId = r.fabricId();
+        this.secondaryFabricId = r.secondaryFabricId();
         this.sleeveLengthId = r.sleeveLengthId();
         this.pieceLength = blankToNull(r.pieceLength());
         this.brand = blankToNull(r.brand());
@@ -150,6 +155,7 @@ public class Piece {
     public Long getSecondaryColorId() { return secondaryColorId; }
     public Long getPatternId() { return patternId; }
     public Long getFabricId() { return fabricId; }
+    public Long getSecondaryFabricId() { return secondaryFabricId; }
     public Long getSleeveLengthId() { return sleeveLengthId; }
     public String getPieceLength() { return pieceLength; }
     public String getBrand() { return brand; }

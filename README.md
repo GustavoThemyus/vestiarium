@@ -31,6 +31,7 @@ As imagens usam um guarda-roupa de demonstração, com peças desenhadas.
   padronizada de até 300 KB.
 - Cor sugerida pela foto, filtros combináveis, etiquetas e controle do que está disponível ou em uso.
 - Categorias, cores, estampas, tecidos, mangas e ocasiões editáveis.
+- Peça com tecido misto: um tecido principal e um secundário opcional, em ordem de quantidade.
 
 **Looks**
 - Montagem manual com regras de composição (peça única, uma bolsa, até três acessórios).

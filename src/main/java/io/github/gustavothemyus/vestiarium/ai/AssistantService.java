@@ -265,6 +265,7 @@ public class AssistantService {
         add(parts, userId, CatalogType.COLOR, p.primaryColorId());
         add(parts, userId, CatalogType.PATTERN, p.patternId());
         add(parts, userId, CatalogType.FABRIC, p.fabricId());
+        add(parts, userId, CatalogType.FABRIC, p.secondaryFabricId());
         if (p.thermalBand() != null) {
             parts.add("warmth " + p.thermalBand());
         }

@@ -84,6 +84,7 @@ export interface Piece {
   secondaryColorId: number | null;
   patternId: number | null;
   fabricId: number | null;
+  secondaryFabricId: number | null;
   sleeveLengthId: number | null;
   pieceLength: string | null;
   brand: string | null;
@@ -107,6 +108,7 @@ export interface PieceBody {
   secondaryColorId?: number | null;
   patternId?: number | null;
   fabricId?: number | null;
+  secondaryFabricId?: number | null;
   sleeveLengthId?: number | null;
   pieceLength?: string;
   brand?: string;

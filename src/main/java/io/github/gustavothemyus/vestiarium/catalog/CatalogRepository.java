@@ -105,7 +105,7 @@ public class CatalogRepository {
             case CATEGORY -> "categoria_id = :id";
             case COLOR -> "(cor_primaria_id = :id OR cor_secundaria_id = :id)";
             case PATTERN -> "estampa_id = :id";
-            case FABRIC -> "tecido_id = :id";
+            case FABRIC -> "(tecido_id = :id OR tecido_secundario_id = :id)";
             case SLEEVE_LENGTH -> "comprimento_manga_id = :id";
         };
         return jdbc.sql("SELECT count(*) FROM peca WHERE usuario_id = :u AND " + condition)

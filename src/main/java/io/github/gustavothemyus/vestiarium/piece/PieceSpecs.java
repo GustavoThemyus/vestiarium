@@ -28,7 +28,10 @@ final class PieceSpecs {
             if (f.thermalBand() != null) ps.add(cb.equal(root.get("thermalBand"), f.thermalBand()));
             if (f.primaryColor() != null) ps.add(cb.equal(root.get("primaryColorId"), f.primaryColor()));
             if (f.pattern() != null) ps.add(cb.equal(root.get("patternId"), f.pattern()));
-            if (f.fabric() != null) ps.add(cb.equal(root.get("fabricId"), f.fabric()));
+            if (f.fabric() != null) {
+                ps.add(cb.or(cb.equal(root.get("fabricId"), f.fabric()),
+                        cb.equal(root.get("secondaryFabricId"), f.fabric())));
+            }
             if (f.sleeveLength() != null) ps.add(cb.equal(root.get("sleeveLengthId"), f.sleeveLength()));
             if (f.available() != null) ps.add(cb.equal(root.get("available"), f.available()));
 
