@@ -90,7 +90,9 @@ class CatalogPieceIntegrationTest {
                 .andExpect(jsonPath("$[?(@.name=='Mesclada')]").isNotEmpty());
         query(token, "/catalogs/fabrics")
                 .andExpect(jsonPath("$[?(@.name=='Couro legítimo')]").isNotEmpty())
-                .andExpect(jsonPath("$[?(@.name=='Couro sintético')]").isNotEmpty());
+                .andExpect(jsonPath("$[?(@.name=='Couro sintético')]").isNotEmpty())
+                .andExpect(jsonPath("$[?(@.name=='Poliéster')]").isNotEmpty())
+                .andExpect(jsonPath("$[?(@.name=='Tule')]").isNotEmpty());
         // "Não se enquadra" goes after "Longa" (the sleeve list follows its own order)
         query(token, "/catalogs/sleeve-lengths")
                 .andExpect(jsonPath("$[0].name").value("Sem manga"))

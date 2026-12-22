@@ -481,6 +481,8 @@ export const EN: Record<string, string> = {
   "Malha": "Knit",
   "Tricô": "Knitwear",
   "Viscose": "Viscose",
+  "Poliéster": "Polyester",
+  "Tule": "Tulle",
   "Seda": "Silk",
   "Couro legítimo": "Leather",
   "Couro sintético": "Faux leather",
