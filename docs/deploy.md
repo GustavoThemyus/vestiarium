@@ -55,10 +55,10 @@ Abra o app no celular, crie a conta, cadastre uma peça com foto e use **Adicion
 
 ## Observações
 
-- A primeira chamada depois de 15 min parada leva cerca de 30 s (o app mostra o aviso de servidor lento).
-  O workflow `.github/workflows/keepalive.yml` chama `/health` de 10 em 10 min entre 06h e 23h50 (Brasília) e evita isso
-  durante o dia. De madrugada a API hiberna de propósito. Se o GitHub pausar o agendamento (60 dias sem commit),
-  reative em Actions → Manter API acordada → Enable workflow.
+- A API dorme depois de 15 min sem uso, e a primeira chamada leva de 30 s a 1 min (o app mostra o aviso de servidor
+  lento). Não há despertador automático: as 750 horas gratuitas do mês são divididas entre todos os serviços do
+  workspace no Render, e manter a API acordada gastava a maior parte delas. Para acordar na mão, rode Actions →
+  Manter API acordada → Run workflow.
 - Para trocar a chave do JWT, mude `JWT_SECRET`: todo mundo precisa entrar de novo.
 - Backup: o Neon gratuito guarda 6 horas de histórico. Para um backup seu, `pg_dump` com a string de conexão.
 
@@ -73,12 +73,6 @@ O botão "Continuar com Google" só aparece quando o servidor tem o ID do client
 5. Confira: `curl https://vestiarium-api.onrender.com/auth/google/config` deve devolver `{"clientId":"...apps.googleusercontent.com"}` e o botão aparece na tela de login.
 
 Como funciona: quem entra pelo Google com um e-mail já cadastrado cai na mesma conta (o Google confirma o e-mail). Quem é novo ganha uma conta com os catálogos iniciais e, em **Mais → Conta**, pode definir uma senha para também entrar por e-mail e senha.
-
-## Se a primeira abertura demorar
-
-O agendamento do GitHub atrasa ou pula execuções (em 16/12/2026 rodou uma vez no dia). Para manter a API acordada,
-use um monitor externo, como o <https://cron-job.org>: chamada a `https://vestiarium-api.onrender.com/health` a cada
-10 minutos, das 06h às 23h50.
 
 ## Melhorar foto com IA pela Cloudflare (opcional, cota gratuita)
 

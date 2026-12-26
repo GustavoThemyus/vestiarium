@@ -1,12 +1,9 @@
-# Keeps the Render API awake during the day, so the first opening of the app does not wait ~50 s.
-# Only calls /health, which does not touch the database: Neon still suspends by itself (saves the free hours).
-# Schedule: 06:00 to 23:50 Brasília time (UTC-3), every 10 minutes. Overnight the API hibernates on purpose.
-# Note: GitHub pauses scheduled workflows of public repositories after 60 days without any commit.
+# Manual wake-up call for the Render API. It only calls /health, which does not touch the database.
+# There is no schedule on purpose: the free instance hours (750 a month) are shared by every service in the Render
+# workspace, and keeping the API awake used most of them and got all the services suspended.
 name: Manter API acordada
 
 on:
-  schedule:
-    - cron: "*/10 0-2,9-23 * * *"
   workflow_dispatch:
 
 permissions: {}
